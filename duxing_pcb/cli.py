@@ -1,0 +1,90 @@
+# -*- coding: utf-8 -*-
+"""Command line entry point."""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from . import __version__
+from .check import check_doctor, check_sessions
+from .plan import build_plan
+from .spec import PHYSICAL_FIELDS, BriefError, build_brief, save_brief
+
+
+def _read_answers(text: str | None, path: str | None) -> dict:
+    if text:
+        return json.loads(text)
+    if path:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    raise SystemExit("need --answers (inline JSON) or --answers-file")
+
+
+def cmd_brief(args) -> int:
+    try:
+        brief = build_brief(_read_answers(args.answers, args.answers_file))
+    except BriefError as exc:
+        print(f"FAIL {exc.field_name}: {exc.problem}")
+        print(f"     fix: {exc.fix}")
+        return 1
+    out = Path(args.out)
+    save_brief(brief, out)
+    print(f"OK brief written to {out}")
+    for key in PHYSICAL_FIELDS:
+        print(f"   {key} = {brief.get(key)}")
+    return 0
+
+
+def cmd_plan(args) -> int:
+    brief = json.loads(Path(args.brief).read_text(encoding="utf-8"))
+    plan = build_plan(args.requirement, brief, args.budget)
+    out = Path(args.out)
+    out.write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"OK plan written to {out}")
+    print(f"   locked constraints: {len(plan['locked_constraints'])}")
+    print(f"   acceptance gates:   {len(plan['acceptance'])}")
+    print(f"   open questions:     {len(plan['open_questions'])}")
+    return 0
+
+
+def cmd_check(args) -> int:
+    if args.what == "doctor":
+        ok, detail = check_doctor()
+    else:
+        ok, detail = check_sessions()
+    print(("PASS " if ok else "FAIL ") + detail)
+    return 0 if ok else 1
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="duxing-pcb", description="Contract-first PCB agent")
+    p.add_argument("--version", action="version", version=__version__)
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    b = sub.add_parser("brief", help="validate answers and write the physical brief")
+    b.add_argument("--answers", help="inline JSON answers")
+    b.add_argument("--answers-file", help="path to a JSON answers file")
+    b.add_argument("--out", default="brief.json")
+    b.set_defaults(func=cmd_brief)
+
+    pl = sub.add_parser("plan", help="build the design contract from a requirement")
+    pl.add_argument("--requirement", required=True)
+    pl.add_argument("--brief", default="brief.json")
+    pl.add_argument("--budget", type=float, default=None)
+    pl.add_argument("--out", default="plan.json")
+    pl.set_defaults(func=cmd_plan)
+
+    c = sub.add_parser("check", help="connection and session checks")
+    c.add_argument("what", choices=["doctor", "sessions"])
+    c.set_defaults(func=cmd_check)
+    return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

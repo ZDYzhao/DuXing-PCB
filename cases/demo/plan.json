@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "created": "2026-12-04",
+  "planner": "rule-based@0.0.1 (model adapter pending)",
+  "requirement": "锂电供电的 555 呼吸灯板，Type-C 充电",
+  "brief": {
+    "size_mm": [
+      35.0,
+      25.0
+    ],
+    "layers": 2,
+    "mounting_holes": [
+      {
+        "count": 4,
+        "diameter_mm": 3.2
+      }
+    ],
+    "shape": "rect",
+    "thickness_mm": 1.6,
+    "connector_faces": "usb-c=left"
+  },
+  "locked_constraints": [
+    {
+      "id": "C1",
+      "text": "outline 35.0x25.0 mm",
+      "source": "brief"
+    },
+    {
+      "id": "C2",
+      "text": "2 layers",
+      "source": "brief"
+    },
+    {
+      "id": "C3",
+      "text": "thickness 1.6 mm",
+      "source": "brief"
+    },
+    {
+      "id": "C4",
+      "text": "shape rect",
+      "source": "brief"
+    },
+    {
+      "id": "C5",
+      "text": "4x hole 3.2 mm",
+      "source": "brief"
+    },
+    {
+      "id": "C9",
+      "text": "connector faces usb-c=left",
+      "source": "brief"
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "A1",
+      "text": "schematic exists and opens in the editor",
+      "gate": "open"
+    },
+    {
+      "id": "A2",
+      "text": "no unconnected nets (native DRC)",
+      "gate": "drc.unconnected == 0"
+    },
+    {
+      "id": "A3",
+      "text": "no DRC violations (native DRC)",
+      "gate": "drc.violations == 0"
+    },
+    {
+      "id": "A4",
+      "text": "every physical constraint C1..C9 holds",
+      "gate": "brief.locked"
+    },
+    {
+      "id": "A5",
+      "text": "BOM has a source URL per part",
+      "gate": "bom.source_url all present"
+    },
+    {
+      "id": "A6",
+      "text": "BOM cost <= 30.0 CNY (single unit)",
+      "gate": "bom.cost <= budget"
+    }
+  ],
+  "budget_cny": 30.0,
+  "open_questions": [
+    "part selection not performed yet (needs model adapter or manual input)",
+    "mechanical envelope of the largest part vs C1 not checked yet"
+  ],
+  "workflow": [
+    "AI drafts schematic",
+    "human reviews and edits schematic",
+    "human confirms schematic is final",
+    "re-confirm physical brief (size / layers / holes / shape)",
+    "AI drafts PCB",
+    "human reviews and edits PCB",
+    "run acceptance gates A1..A6"
+  ]
+}
