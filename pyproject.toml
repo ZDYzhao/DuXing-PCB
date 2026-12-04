@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "duxing-pcb"
+version = "0.1.0"
+description = "Contract-first PCB agent: brief, plan, draft, verify"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = []
+
+[project.scripts]
+duxing-pcb = "duxing_pcb.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["duxing_pcb*"]
+
+[tool.setuptools.package-data]
+duxing_pcb = ["js/*.js"]

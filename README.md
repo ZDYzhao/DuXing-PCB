@@ -26,7 +26,8 @@
 | 物理契约校验（含拒绝路径 + 修法提示） | ✅ 已跑通 |
 | 目标卡生成（锁定约束 + 验收闸门 A1–A6） | ✅ 已跑通 |
 | EDA 桥连接自检 | ✅ 已跑通（实测 `connected:true`） |
-| 原理图/PCB 自动生成 | ⏳ 待模型适配（本轮先交骨架） |
+| 载流 / 温升 / IR drop / 结温计算 | ✅ 已跑通（IPC-2221 + Rθja） |
+| 原理图/PCB 自动生成 | ⏳ 待接入 builder 与模型 |
 
 ## 三个可运行案例
 
@@ -40,7 +41,7 @@
 
 ```bash
 # 0. 需要嘉立创 EDA 专业版桌面客户端（CLI 内置）
-pip install -r requirements.txt   # 当前无第三方依赖，仅保留占位
+pip install -e .        # 无第三方运行时依赖
 
 # 1. 连接自检
 python -m duxing_pcb check doctor
@@ -69,9 +70,10 @@ echo $?   # 1
 duxing_pcb/   spec.py（契约） plan.py（目标卡） check.py（闸门） cli.py
 cases/        demo / case1-end2end / case2-revision / case3-conflict
 docs/         decisions-pcb-agent.md（决策记录）
-tests/        11 个单元测试
+tests/        19 个单元测试（契约 / 目标卡 / 闸门 / 载流热计算）
+js 探针       duxing_pcb/js/probe.js（只读探测 EDA API 面）
 ```
 
 ## 许可
 
-TBD（赛事不限定协议，倾向 MIT）。
+MIT，见 [LICENSE](LICENSE)。
