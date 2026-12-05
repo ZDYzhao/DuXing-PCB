@@ -104,7 +104,6 @@ physics.junction_temp(1.0, 50, 25)      # 1 W、Rθja 50 ℃/W、环温 25 ℃ �
 | [docs/rules-schematic.md](docs/rules-schematic.md) | 原理图规范 20 条：**分区、框线、文本标注**、流向、命名、排版 |
 | [rules/catalog.json](rules/catalog.json) | 机读目录，与文档同源；每条标 `code` / `model` / `human` |
 | [docs/rules-ai.md](docs/rules-ai.md) | **AI 执行规范**：元规则、优先级、HARD/DEFAULT/IF-THEN、NEVER、ASK、审查输出格式 |
-| [docs/rules-handbook.md](docs/rules-handbook.md) | 团队规则全书（23 章 256 节），**人工查阅用，不作闸门** |
 
 规则状态：**已实现 4 / 待实现 45 / 需人工 2**。
 
