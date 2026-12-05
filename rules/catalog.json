@@ -1,0 +1,336 @@
+[
+ {
+  "id": "L-A1",
+  "area": "layout",
+  "title": "线宽满足载流",
+  "check": "code",
+  "status": "done",
+  "source": "IPC-2221",
+  "note": "physics.trace_current"
+ },
+ {
+  "id": "L-A2",
+  "area": "layout",
+  "title": "线间距满足工艺",
+  "check": "code",
+  "status": "todo",
+  "source": "JLC capability",
+  "note": "默认 0.15mm"
+ },
+ {
+  "id": "L-A3",
+  "area": "layout",
+  "title": "过孔环宽合规",
+  "check": "code",
+  "status": "todo",
+  "source": "JLC capability"
+ },
+ {
+  "id": "L-A4",
+  "area": "layout",
+  "title": "铜到板边 >=0.3mm",
+  "check": "code",
+  "status": "todo",
+  "source": "practice"
+ },
+ {
+  "id": "L-A5",
+  "area": "layout",
+  "title": "丝印不压焊盘",
+  "check": "code",
+  "status": "todo",
+  "source": "practice"
+ },
+ {
+  "id": "L-B1",
+  "area": "layout",
+  "title": "走线不得跨分割",
+  "check": "code",
+  "status": "todo",
+  "source": "EMC practice"
+ },
+ {
+  "id": "L-B2",
+  "area": "layout",
+  "title": "换层伴随地过孔",
+  "check": "code",
+  "status": "todo",
+  "source": "EMC practice"
+ },
+ {
+  "id": "L-B3",
+  "area": "layout",
+  "title": "去耦就近（<=2mm，地端直连）",
+  "check": "code",
+  "status": "todo",
+  "source": "practice"
+ },
+ {
+  "id": "L-B4",
+  "area": "layout",
+  "title": "无浮岛铜",
+  "check": "code",
+  "status": "todo",
+  "source": "practice"
+ },
+ {
+  "id": "L-B5",
+  "area": "layout",
+  "title": "缝合孔间距 <= lambda/20",
+  "check": "code",
+  "status": "todo",
+  "source": "EMC practice"
+ },
+ {
+  "id": "L-B6",
+  "area": "layout",
+  "title": "地平面载流按 L-A1 反算",
+  "check": "code",
+  "status": "done",
+  "source": "IPC-2221",
+  "note": "公式就绪，待几何"
+ },
+ {
+  "id": "L-C1",
+  "area": "layout",
+  "title": "结温不超限",
+  "check": "code",
+  "status": "done",
+  "source": "datasheet Rth",
+  "note": "physics.junction_temp"
+ },
+ {
+  "id": "L-C2",
+  "area": "layout",
+  "title": "大功耗器件散热铜面积",
+  "check": "code",
+  "status": "todo",
+  "source": "datasheet"
+ },
+ {
+  "id": "L-C3",
+  "area": "layout",
+  "title": "热敏器件避让 >=5mm",
+  "check": "code",
+  "status": "todo",
+  "source": "practice"
+ },
+ {
+  "id": "L-D1",
+  "area": "layout",
+  "title": "工艺下限 0.09/0.09/0.30",
+  "check": "code",
+  "status": "todo",
+  "source": "JLC capability"
+ },
+ {
+  "id": "L-D2",
+  "area": "layout",
+  "title": "阻焊桥",
+  "check": "code",
+  "status": "todo",
+  "source": "JLC capability"
+ },
+ {
+  "id": "L-D3",
+  "area": "layout",
+  "title": "小尺寸拼板与工艺边",
+  "check": "human",
+  "status": "human",
+  "source": "JLC capability"
+ },
+ {
+  "id": "L-E1",
+  "area": "layout",
+  "title": "层命名体现用途",
+  "check": "code",
+  "status": "todo",
+  "source": "convention"
+ },
+ {
+  "id": "L-E2",
+  "area": "layout",
+  "title": "关键网络可辨认",
+  "check": "model",
+  "status": "model",
+  "source": "convention"
+ },
+ {
+  "id": "L-E3",
+  "area": "layout",
+  "title": "位号与极性丝印",
+  "check": "code",
+  "status": "todo",
+  "source": "convention"
+ },
+ {
+  "id": "L-E4",
+  "area": "layout",
+  "title": "关键测试点",
+  "check": "human",
+  "status": "human",
+  "source": "convention"
+ },
+ {
+  "id": "S-1.1",
+  "area": "schematic",
+  "title": "按功能块分区",
+  "check": "code",
+  "status": "todo",
+  "source": "convention"
+ },
+ {
+  "id": "S-1.2",
+  "area": "schematic",
+  "title": "每块有矩形框包住",
+  "check": "code",
+  "status": "todo",
+  "source": "convention"
+ },
+ {
+  "id": "S-1.3",
+  "area": "schematic",
+  "title": "框不重叠、器件留 2mm",
+  "check": "code",
+  "status": "todo",
+  "source": "convention"
+ },
+ {
+  "id": "S-1.4",
+  "area": "schematic",
+  "title": "框用细实线不填充",
+  "check": "code",
+  "status": "todo",
+  "source": "convention"
+ },
+ {
+  "id": "S-2.1",
+  "area": "schematic",
+  "title": "框上方有模块名+功能标注",
+  "check": "code",
+  "status": "todo",
+  "source": "convention"
+ },
+ {
+  "id": "S-2.2",
+  "area": "schematic",
+  "title": "标签字号大于网络名",
+  "check": "code",
+  "status": "todo",
+  "source": "convention"
+ },
+ {
+  "id": "S-2.3",
+  "area": "schematic",
+  "title": "关键器件标参数",
+  "check": "code",
+  "status": "todo",
+  "source": "convention"
+ },
+ {
+  "id": "S-2.4",
+  "area": "schematic",
+  "title": "极性器件标方向",
+  "check": "code",
+  "status": "todo",
+  "source": "convention"
+ },
+ {
+  "id": "S-3.1",
+  "area": "schematic",
+  "title": "信号左进右出、电源上下向",
+  "check": "code",
+  "status": "todo",
+  "source": "convention"
+ },
+ {
+  "id": "S-3.2",
+  "area": "schematic",
+  "title": "正电源朝上、地朝下",
+  "check": "code",
+  "status": "todo",
+  "source": "convention"
+ },
+ {
+  "id": "S-3.3",
+  "area": "schematic",
+  "title": "跨区用网络标签而非长线",
+  "check": "code",
+  "status": "todo",
+  "source": "convention"
+ },
+ {
+  "id": "S-4.1",
+  "area": "schematic",
+  "title": "网络命名规范",
+  "check": "code",
+  "status": "done",
+  "source": "convention",
+  "note": "rules.check_net_name"
+ },
+ {
+  "id": "S-4.2",
+  "area": "schematic",
+  "title": "位号按区段编号",
+  "check": "code",
+  "status": "done",
+  "source": "convention",
+  "note": "rules.check_refdes"
+ },
+ {
+  "id": "S-4.3",
+  "area": "schematic",
+  "title": "同一网络不许别名",
+  "check": "code",
+  "status": "todo",
+  "source": "convention"
+ },
+ {
+  "id": "S-5.1",
+  "area": "schematic",
+  "title": "一页一块，最多6块",
+  "check": "code",
+  "status": "todo",
+  "source": "convention"
+ },
+ {
+  "id": "S-5.2",
+  "area": "schematic",
+  "title": "页脚写页名与版本",
+  "check": "code",
+  "status": "todo",
+  "source": "convention"
+ },
+ {
+  "id": "S-5.3",
+  "area": "schematic",
+  "title": "调试口单独成块并有测试点",
+  "check": "human",
+  "status": "human",
+  "source": "convention"
+ },
+ {
+  "id": "S-6.1",
+  "area": "schematic",
+  "title": "连线正交",
+  "check": "code",
+  "status": "todo",
+  "source": "convention"
+ },
+ {
+  "id": "S-6.2",
+  "area": "schematic",
+  "title": "三线交汇标节点",
+  "check": "code",
+  "status": "todo",
+  "source": "convention"
+ },
+ {
+  "id": "S-6.3",
+  "area": "schematic",
+  "title": "文字不压线不压器件",
+  "check": "code",
+  "status": "todo",
+  "source": "convention"
+ }
+]

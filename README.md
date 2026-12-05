@@ -26,6 +26,7 @@ DuXing-PCB 把这些决定提前成一份**机器可查的契约**，并在每�
 | 物理契约校验（含拒绝路径 + 修法） | ✅ |
 | 目标卡（C1–C9 锁定约束 + A1–A6 闸门） | ✅ |
 | 载流 / 温升 / IR drop / 稳态结温 | ✅ IPC-2221 + Rθja |
+| 规则目录（布线 21 + 原理图 20） | ✅ 41 条，机读；5 条已实现 |
 | EDA 桥连接（无头会话 + `invoke` 跑 JS） | ✅ 实测 `connected:true` |
 | 原理图 / PCB 自动生成 | ⏳ 待 `builder.py` 与模型接入 |
 
@@ -64,6 +65,21 @@ physics.junction_temp(1.0, 50, 25)      # 1 W、Rθja 50 ℃/W、环温 25 ℃ �
 
 **DRC 干净 ≠ 板子能用。** 电源够不够、结温超没超，要另算；能算的（L3a）不拿"不承诺"当挡箭牌。
 
+## 规则（这是本体的一半）
+
+| 文档 | 内容 |
+|---|---|
+| [docs/rules-layout.md](docs/rules-layout.md) | 布线规则 21 条：几何/电源回流/热/DFM/可读性 |
+| [docs/rules-schematic.md](docs/rules-schematic.md) | 原理图规范 20 条：**分区、框线、文本标注**、流向、命名、排版 |
+| [rules/catalog.json](rules/catalog.json) | 机读目录，与文档同源；每条标 `code` / `model` / `human` |
+
+规则状态：**已实现 5 / 待实现 32 / 需模型 1 / 需人工 3**。
+```python
+from duxing_pcb import rules
+rules.enforceable()      # 只有 done 的能出现在 PASS/FAIL 里
+rules.not_enforced()     # 其余必须写进"未验项"，不许假装通过
+```
+
 ## 三个案例
 
 | 案例 | 内容 | 状态 |
@@ -75,7 +91,8 @@ physics.junction_temp(1.0, 50, 25)      # 1 W、Rθja 50 ℃/W、环温 25 ℃ �
 ## 目录
 
 ```
-duxing_pcb/   spec plan check physics eda cli  +  js/probe.js
+duxing_pcb/   spec plan check physics eda rules cli  +  js/probe.js
+rules/        catalog.json（机读规则目录）
 skills/       duxing-pcb/SKILL.md   ← 笃行的 PCB 特化版
 docs/         decisions（含时间表）· 需求卡
 cases/        demo · case3-conflict
