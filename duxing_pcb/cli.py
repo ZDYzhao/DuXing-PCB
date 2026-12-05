@@ -96,10 +96,12 @@ def cmd_spec(args) -> int:
 def cmd_place(args) -> int:
     data = json.loads(Path(args.netlist).read_text(encoding="utf-8"))
     board, parts, nets = parse_netlist(data)
-    res = place(board, parts, nets)
-    Path(args.out).write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
-    print("OK placement: %d/%d, total hpwl=%.1f" % (
-        res["stats"]["placed"], res["stats"]["requested"], res["stats"]["total_hpwl"]))
+    res = place(board, parts, nets, solver=args.solver, seed=args.seed, iters=args.iters)
+    with Path(args.out).open("w", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(res, ensure_ascii=False, indent=2))
+    print("OK placement[%s]: %d/%d, total hpwl=%.1f" % (
+        res["stats"]["solver"], res["stats"]["placed"], res["stats"]["requested"],
+        res["stats"]["total_hpwl"]))
     for v in res["violations"]:
         print("   VIOLATION %s: %s (%s)" % (v["refdes"], v["kind"], v["detail"]))
     return 0 if not res["violations"] else 1
@@ -141,6 +143,9 @@ def build_parser() -> argparse.ArgumentParser:
     pc = sub.add_parser("place", help="deterministic rule-greedy placement from a netlist")
     pc.add_argument("--netlist", required=True)
     pc.add_argument("--out", default="placement.json")
+    pc.add_argument("--solver", choices=["greedy", "anneal"], default="greedy")
+    pc.add_argument("--seed", type=int, default=0)
+    pc.add_argument("--iters", type=int, default=2000)
     pc.set_defaults(func=cmd_place)
 
     c = sub.add_parser("check", help="connection and session checks")

@@ -33,6 +33,7 @@ DuXing-PCB 把这些决定提前成一份**机器可查的契约**，并在每�
 | 物理契约校验（含拒绝路径 + 修法） | ✅ |
 | 目标卡（C1–C9 锁定约束 + A1–A6 闸门） | ✅ |
 | 载流 / 温升 / IR drop / 稳态结温 | ✅ IPC-2221 + Rθja |
+| 布局求解（greedy / anneal 双后端） | ✅ 可复现，见 [docs/placement.md](docs/placement.md) |
 | 规则目录（布线 29 + 原理图 22） | ✅ 51 条，机读；4 条已实现、45 条待实现、2 条需人工 |
 | EDA 桥连接（无头会话 + `invoke` 跑 JS） | ✅ 实测 `connected:true` |
 | 规格三件套（requirements / design / tasks） | ✅ 生成器不覆盖人工改动 |

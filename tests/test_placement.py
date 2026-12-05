@@ -58,6 +58,25 @@ class PlacementTests(unittest.TestCase):
     def test_connector_placed_first(self):
         self.assertEqual(self.res["placements"][0]["group"], "connector")
 
+    def test_anneal_is_legal_and_deterministic(self):
+        b1, p1, n1 = parse_netlist(NETLIST)
+        r1 = place(b1, p1, n1, solver="anneal", seed=7, iters=800)
+        b2, p2, n2 = parse_netlist(NETLIST)
+        r2 = place(b2, p2, n2, solver="anneal", seed=7, iters=800)
+        self.assertEqual(r1["placements"], r2["placements"])
+        self.assertEqual(r1["violations"], [])
+        ps = r1["placements"]
+        for i in range(len(ps)):
+            for j in range(i + 1, len(ps)):
+                self.assertFalse(overlaps(ps[i], ps[j]))
+
+    def test_anneal_not_worse_than_greedy(self):
+        b, p, n = parse_netlist(NETLIST)
+        greedy = place(b, p, n, solver="greedy")
+        b2, p2, n2 = parse_netlist(NETLIST)
+        anneal = place(b2, p2, n2, solver="anneal", seed=3, iters=3000)
+        self.assertLessEqual(anneal["stats"]["total_hpwl"], greedy["stats"]["total_hpwl"] * 1.02)
+
     def test_too_small_board_reports_violation(self):
         small = {"board": {"w": 8, "h": 8, "margin": 1.0},
                  "components": [{"refdes": "U1", "w": 7, "h": 7, "group": "mcu"},

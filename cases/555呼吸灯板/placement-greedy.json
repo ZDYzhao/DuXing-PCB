@@ -90,7 +90,8 @@
   "stats": {
     "requested": 9,
     "placed": 9,
-    "total_hpwl": 83.8
+    "solver": "greedy",
+    "total_hpwl": 39.6
   },
   "violations": []
 }

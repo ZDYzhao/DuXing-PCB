@@ -86,9 +86,73 @@ def _hpwl(part: Part, placed: list, nets: list) -> float:
     return total
 
 
+def _total_hpwl(placed: list, nets: list) -> float:
+    """Global HPWL: every net counted once, using current positions."""
+    by_ref = {p.refdes: p for p in placed}
+    total = 0.0
+    for net in nets:
+        pts = []
+        for node in net.get("nodes", []):
+            ref = node.split(".")[0]
+            if ref in by_ref:
+                pts.append((by_ref[ref].cx, by_ref[ref].cy))
+        if len(pts) < 2:
+            continue
+        xs = [p[0] for p in pts]
+        ys = [p[1] for p in pts]
+        total += (max(xs) - min(xs)) + (max(ys) - min(ys))
+    return total
+
+
+def _anneal(board: Board, placed: list, nets: list, clearance: float,
+            seed: int, iters: int) -> None:
+    """Improve a legal placement by simulated annealing. Deterministic per seed."""
+    import math
+    import random
+
+    rng = random.Random(seed)
+    if not placed:
+        return
+    cur = _total_hpwl(placed, nets)
+    best = cur
+    best_pos = [(p.x, p.y) for p in placed]
+    t = max(cur * 0.2, 1.0)
+    alpha = 0.995
+    for _ in range(iters):
+        p = rng.choice(placed)
+        ox, oy = p.x, p.y
+        nx = round(rng.uniform(board.margin, board.w - board.margin - p.w), 2)
+        ny = round(rng.uniform(board.margin, board.h - board.margin - p.h), 2)
+        p.x, p.y = nx, ny
+        if any(q is not p and _overlaps(p, q, clearance) for q in placed) or not _inside(p, board):
+            p.x, p.y = ox, oy
+            t *= alpha
+            continue
+        cand = _total_hpwl(placed, nets)
+        delta = cand - cur
+        if delta <= 0 or rng.random() < math.exp(-delta / max(t, 1e-6)):
+            cur = cand
+            if cur < best:
+                best = cur
+                best_pos = [(q.x, q.y) for q in placed]
+        else:
+            p.x, p.y = ox, oy
+        t *= alpha
+    # return the best state seen, not wherever the walk ended
+    for q, (bx, by) in zip(placed, best_pos):
+        q.x, q.y = bx, by
+
+
 def place(board: Board, parts: list, nets: list, clearance: float = 0.3,
-          step: float = 1.0) -> dict:
-    """Place every part; returns placements, stats and violations."""
+          step: float = 1.0, solver: str = "greedy", seed: int = 0,
+          iters: int = 2000) -> dict:
+    """Place every part.
+
+    solver="greedy"  - deterministic rule order + HPWL best-position (fast, explainable)
+    solver="anneal"  - start from greedy, then simulated annealing (better HPWL, slower)
+    """
+    if solver not in ("greedy", "anneal"):
+        raise ValueError("solver must be greedy or anneal, got %r" % solver)
     order = {g: i for i, g in enumerate(GROUP_ORDER)}
     queue = sorted(parts, key=lambda p: (order.get(p.group, 99), -p.w * p.h, p.refdes))
     placed: list = []
@@ -116,6 +180,11 @@ def place(board: Board, parts: list, nets: list, clearance: float = 0.3,
         part.reason = "group=%s, hpwl=%.2f" % (part.group, score)
         placed.append(part)
 
+    if solver == "anneal":
+        _anneal(board, placed, nets, clearance, seed, iters)
+        for p in placed:
+            p.reason = "group=%s, annealed(seed=%d)" % (p.group, seed)
+
     for p in placed:
         if not _inside(p, board):
             violations.append({"refdes": p.refdes, "kind": "outside_board", "detail": "check margin"})
@@ -124,7 +193,7 @@ def place(board: Board, parts: list, nets: list, clearance: float = 0.3,
         "board": {"w": board.w, "h": board.h, "margin": board.margin},
         "placements": [{"refdes": p.refdes, "x": round(p.x, 2), "y": round(p.y, 2),
                         "w": p.w, "h": p.h, "group": p.group, "reason": p.reason} for p in placed],
-        "stats": {"requested": len(parts), "placed": len(placed),
-                  "total_hpwl": round(sum(float(p.reason.split("=")[-1]) for p in placed), 2)},
+        "stats": {"requested": len(parts), "placed": len(placed), "solver": solver,
+                  "total_hpwl": round(_total_hpwl(placed, nets), 2)},
         "violations": violations,
     }
