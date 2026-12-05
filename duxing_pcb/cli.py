@@ -216,7 +216,11 @@ def cmd_cleanup(args) -> int:
     for item in rep.get("items", []):
         print("   " + item)
     if not rep.get("items"):
-        print("   (none)")
+        print("   (api: none)")
+    if args.yes:
+        removed = [p for p in eda.remove_probe_project(args.prefix)]
+        for p in removed:
+            print("   dir removed: " + p)
     return 0
 
 

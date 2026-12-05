@@ -18,7 +18,7 @@
 | `footprint_export.py` | 用 `lib_Footprint.getGeometry(fpUuid, libUuid)` 精确导出（bodyBBox/fullBBox/pads），**不建临时工程** | 实测 4/4 导出 |
 | `placement.py` | 两套求解器：greedy（可解释）/ anneal（质量好）；**有封装时用 courtyard 尺寸与真实焊盘算 HPWL** | 8 测试 |
 | `router.py` | 确定性迷宫布线（2 层 + 过孔 + 异网间距），输出映射 EasyEDA 图元（mil） | 8 测试 |
-| `builder.py` | 建工程/建 PCB/写线写孔/原生 DRC/保存；**跑完默认删除探针工程**（`--keep` 才留） | 无自动化测试（需本机客户端） |
+| `builder.py` | 建工程/建 PCB/写线写孔/原生 DRC/保存；工程名带时间戳，**进程内不删目录**（删了会被客户端写回空壳）；清理走 `cleanup` | 无自动化测试（需本机客户端） |
 | `rules.py` | 51 条规则机读、tier 分级（hard 11/default 8/decision 32） | 8 测试 |
 | 跨平台 | LF/BOM/NFC/大小写守卫 | 4 测试 |
 

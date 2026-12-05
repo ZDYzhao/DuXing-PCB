@@ -12,6 +12,7 @@ human can delete it if the run was only a probe.
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from typing import Any
 
 from . import eda
@@ -22,7 +23,8 @@ LAYER_ENUM = {0: "TOP", 1: "BOTTOM"}
 
 def build_script(project_friendly: str, pcb_name: str, routes: dict,
                  width_mm: float, hole_mil: int, outer_mil: int,
-                 run_drc: bool = True) -> str:
+                 run_drc: bool = True, known_uuid: str = None,
+                 existing_path: str = None) -> str:
     """Render the JS that the editor executes in one shot."""
     lines = [
         "const out = { steps: [], errors: [] };",
@@ -32,11 +34,13 @@ def build_script(project_friendly: str, pcb_name: str, routes: dict,
         "}",
         "try {",
         "  const uuid = await step(\"createProject\", () => eda.dmt_Project.createProject(%s));" % json.dumps(project_friendly, ensure_ascii=False),
+        "  out.projectName = %s;" % json.dumps(project_friendly, ensure_ascii=False),
+        "  out.createProject = uuid;",
         "  await step(\"openProject\", () => eda.dmt_Project.openProject(uuid));",
-        "  await step(\"createPcb\", () => eda.dmt_Pcb.createPcb(%s));" % json.dumps(pcb_name),
+        "  await step(\"createPcb\", () => eda.dmt_Pcb.createPcb(%s + \"-\" + Date.now()));" % json.dumps(pcb_name),
         "  await step(\"waitReady\", () => eda.dmt_Project.waitForReady(uuid, 20000));",
         "  let pcbs = [];",
-        "  for (let i = 0; i < 20 && !(pcbs && pcbs.length); i++) {",
+        "  for (let i = 0; i < 30 && !(pcbs && pcbs.length); i++) {",
         "    pcbs = await eda.dmt_Pcb.getAllPcbsInfo();",
         "    if (!pcbs || !pcbs.length) await new Promise(r => setTimeout(r, 250));",
         "  }",
@@ -79,11 +83,18 @@ def build(routes: dict, project_friendly: str, pcb_name: str = "PCB1",
     Unless keep=True the probe project is deleted afterwards, so repeated runs do
     not litter the workspace (16 leftover projects once said hello).
     """
-    script = build_script(project_friendly, pcb_name, routes, width_mm,
+    registry = _load_registry()
+    entry = registry.get(project_friendly) or {}
+    known = entry.get("uuid")
+    import time
+    create_name = project_friendly + "-" + time.strftime("%m%d%H%M%S")
+    script = build_script(create_name, pcb_name, routes, width_mm,
                           hole_mil, outer_mil, run_drc)
     session = eda.open_project(headless=True)
     try:
         rep = eda.invoke(session, script, timeout_ms=180000)
+        if rep.get("createProject"):
+            _save_registry(project_friendly, rep["createProject"], create_name)
         uuid = rep.get("createProject")
         if uuid and not keep:
             try:
@@ -95,7 +106,27 @@ def build(routes: dict, project_friendly: str, pcb_name: str = "PCB1",
         return rep
     finally:
         eda.close(session)
+        # Deleting the directory while the client still holds the project leaves an
+        # empty shell that cannot be opened ("database not exists"). Cleanup is an
+        # explicit, offline operation instead: duxing-pcb cleanup --yes
         if not keep:
-            removed = eda.remove_probe_project(project_friendly)
-            rep.setdefault("cleanup", {})
-            rep["cleanup"]["dirs_removed"] = removed
+            rep.setdefault("cleanup", {})["note"] = "kept for reuse; run cleanup when the client is closed"
+
+REGISTRY = Path(__file__).resolve().parents[1] / ".duxing-projects.json"
+
+
+def _load_registry() -> dict:
+    try:
+        return json.loads(REGISTRY.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def _save_registry(key: str, uuid: str, project_name: str = None) -> None:
+    data = _load_registry()
+    data[key] = {"uuid": uuid, "name": project_name}
+    try:
+        with REGISTRY.open("w", encoding="utf-8", newline="\n") as fh:
+            fh.write(json.dumps(data, ensure_ascii=False, indent=1))
+    except Exception:
+        pass
