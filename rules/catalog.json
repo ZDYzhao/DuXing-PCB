@@ -1,189 +1,181 @@
 [
  {
-  "id": "L-A1",
+  "id": "P1",
   "area": "layout",
-  "title": "线宽满足载流",
-  "check": "code",
-  "status": "done",
-  "source": "IPC-2221",
-  "impl": "own-physics",
-  "note": "physics.trace_current；与 kicad-tools golden 值一致"
- },
- {
-  "id": "L-A2",
-  "area": "layout",
-  "title": "线间距满足工艺",
+  "title": "先判高速（L_crit = tr*v/6），再适用后续规则",
   "check": "code",
   "status": "todo",
-  "source": "JLC capability",
-  "impl": "native-drc",
-  "note": "交给 EDA 原生 DRC"
+  "source": "handbook §4.3",
+  "impl": "own-code",
+  "note": "原 P1；前置判据"
  },
  {
-  "id": "L-A3",
+  "id": "P2",
   "area": "layout",
-  "title": "过孔环宽合规",
+  "title": "高速/敏感信号不得跨分割",
   "check": "code",
   "status": "todo",
-  "source": "JLC capability",
-  "impl": "native-drc"
- },
- {
-  "id": "L-A4",
-  "area": "layout",
-  "title": "铜到板边",
-  "check": "code",
-  "status": "todo",
-  "source": "JLC capability",
-  "impl": "kicad-cli"
- },
- {
-  "id": "L-A5",
-  "area": "layout",
-  "title": "丝印不压焊盘",
-  "check": "code",
-  "status": "todo",
-  "source": "practice",
-  "impl": "kicad-cli"
- },
- {
-  "id": "L-B1",
-  "area": "layout",
-  "title": "走线不得跨分割",
-  "check": "code",
-  "status": "todo",
-  "source": "EMC practice",
-  "impl": "own-geometry",
-  "note": "KiCad DRC 不直接给"
- },
- {
-  "id": "L-B2",
-  "area": "layout",
-  "title": "换层伴随地过孔",
-  "check": "code",
-  "status": "todo",
-  "source": "EMC practice",
+  "source": "handbook §6.6",
   "impl": "own-geometry"
  },
  {
-  "id": "L-B3",
+  "id": "P3",
   "area": "layout",
-  "title": "去耦就近",
+  "title": "高速信号正下方参考平面连续",
   "check": "code",
   "status": "todo",
-  "source": "practice",
+  "source": "handbook §4.7",
   "impl": "own-geometry"
  },
  {
-  "id": "L-B4",
+  "id": "P4",
   "area": "layout",
-  "title": "无浮岛铜",
+  "title": "换层必须伴回流地孔（3mm 内）",
   "check": "code",
   "status": "todo",
-  "source": "practice",
+  "source": "handbook §6.7/§8.7",
   "impl": "own-geometry"
  },
  {
-  "id": "L-B5",
+  "id": "P5",
   "area": "layout",
-  "title": "缝合孔间距",
+  "title": "去耦电容就近（<=2mm，地端直下平面）",
   "check": "code",
   "status": "todo",
-  "source": "EMC practice",
+  "source": "handbook §5.7",
   "impl": "own-geometry"
  },
  {
-  "id": "L-B6",
+  "id": "P6",
   "area": "layout",
-  "title": "地平面载流",
+  "title": "不得有浮岛铜（未接网络且 >1mm2）",
   "check": "code",
-  "status": "done",
-  "source": "IPC-2221",
+  "status": "todo",
+  "source": "handbook §15.5",
+  "impl": "own-geometry"
+ },
+ {
+  "id": "P7",
+  "area": "layout",
+  "title": "缝合孔间距 <= lambda/20（无频率时默认 5mm，标估算）",
+  "check": "code",
+  "status": "todo",
+  "source": "handbook §6.7",
+  "impl": "own-geometry"
+ },
+ {
+  "id": "P8",
+  "area": "layout",
+  "title": "平面载流按 P15 公式反算有效宽度",
+  "check": "code",
+  "status": "todo",
+  "source": "handbook §15.4",
   "impl": "own-physics"
  },
  {
-  "id": "L-C1",
+  "id": "P9",
+  "area": "layout",
+  "title": "默认不分割；分割须能回答回流问题",
+  "check": "code",
+  "status": "todo",
+  "source": "handbook §6.5",
+  "impl": "own-code",
+  "note": "灯定口径"
+ },
+ {
+  "id": "P10",
+  "area": "layout",
+  "title": "功率回路与小信号回路分离，开关节點面积最小",
+  "check": "code",
+  "status": "todo",
+  "source": "field-practice",
+  "impl": "own-geometry"
+ },
+ {
+  "id": "P11",
+  "area": "layout",
+  "title": "模拟地回流纹波 <= LSB/10",
+  "check": "code",
+  "status": "todo",
+  "source": "field-practice",
+  "impl": "own-physics"
+ },
+ {
+  "id": "P12",
+  "area": "layout",
+  "title": "stub 长度 <= tr*v/20（或删除）",
+  "check": "code",
+  "status": "todo",
+  "source": "handbook §7.4.3",
+  "impl": "own-geometry"
+ },
+ {
+  "id": "P13",
+  "area": "layout",
+  "title": "差分对：对内等长、间距恒定、同侧换层",
+  "check": "code",
+  "status": "todo",
+  "source": "handbook §9.2",
+  "impl": "own-geometry"
+ },
+ {
+  "id": "P14",
+  "area": "layout",
+  "title": "过孔厚径比 <= 板厂上限（默认 10:1）",
+  "check": "code",
+  "status": "todo",
+  "source": "handbook §8.4",
+  "impl": "own-geometry"
+ },
+ {
+  "id": "T1",
   "area": "layout",
   "title": "结温不超限",
   "check": "code",
   "status": "done",
   "source": "datasheet Rth",
-  "impl": "own-physics"
+  "impl": "own-physics",
+  "note": "physics.junction_temp"
  },
  {
-  "id": "L-C2",
+  "id": "T2",
   "area": "layout",
-  "title": "散热铜面积",
+  "title": "散热铜面积（1W >=100mm2 估算）",
   "check": "code",
   "status": "todo",
-  "source": "datasheet",
+  "source": "handbook §16.2",
   "impl": "own-geometry"
  },
  {
-  "id": "L-C3",
+  "id": "T3",
   "area": "layout",
-  "title": "热敏器件避让",
+  "title": "热敏器件避让 >=5mm",
   "check": "code",
   "status": "todo",
-  "source": "practice",
+  "source": "handbook §16.9",
   "impl": "own-geometry"
  },
  {
-  "id": "L-D1",
+  "id": "R1",
   "area": "layout",
-  "title": "工艺下限",
-  "check": "code",
-  "status": "todo",
-  "source": "JLC capability",
-  "impl": "native-drc"
- },
- {
-  "id": "L-D2",
-  "area": "layout",
-  "title": "阻焊桥",
-  "check": "code",
-  "status": "todo",
-  "source": "JLC capability",
-  "impl": "native-drc"
- },
- {
-  "id": "L-D3",
-  "area": "layout",
-  "title": "拼板与工艺边",
-  "check": "human",
-  "status": "human",
-  "source": "JLC capability",
-  "impl": "human"
- },
- {
-  "id": "L-E1",
-  "area": "layout",
-  "title": "层命名",
+  "title": "层命名体现用途",
   "check": "code",
   "status": "todo",
   "source": "convention",
   "impl": "own-geometry"
  },
  {
-  "id": "L-E2",
+  "id": "R2",
   "area": "layout",
-  "title": "关键网络可辨认",
-  "check": "model",
-  "status": "model",
-  "source": "convention",
-  "impl": "model"
- },
- {
-  "id": "L-E3",
-  "area": "layout",
-  "title": "位号与极性丝印",
+  "title": "丝印间距与位号/极性",
   "check": "code",
   "status": "todo",
   "source": "convention",
-  "impl": "kicad-cli"
+  "impl": "own-geometry",
+  "note": "合并原 A5 与 E3"
  },
  {
-  "id": "L-E4",
+  "id": "R3",
   "area": "layout",
   "title": "关键测试点",
   "check": "human",
@@ -393,43 +385,13 @@
   "impl": "own-geometry"
  },
  {
-  "id": "L-B7",
+  "id": "P15",
   "area": "layout",
-  "title": "高速信号正下方参考平面必须连续",
+  "title": "线宽由载流与压降共同决定，取严",
   "check": "code",
-  "status": "todo",
-  "source": "field-practice (抖音 硬件何工 第16集)",
-  "impl": "own-geometry",
-  "note": "需先判定信号是否高速（按上升时间/频率）"
- },
- {
-  "id": "L-B8",
-  "area": "layout",
-  "title": "默认不分割；分割须过回流评审",
-  "check": "code",
-  "status": "todo",
-  "source": "field-practice",
-  "impl": "own-geometry",
-  "note": "分不好不如不分；模拟/数字分区须单点连且无高速跨越"
- },
- {
-  "id": "L-B9",
-  "area": "layout",
-  "title": "功率回路与采样/补偿回路分离，开关节点面积最小",
-  "check": "code",
-  "status": "todo",
-  "source": "field-practice",
-  "impl": "own-geometry",
-  "note": "反激案例：补偿与功率共用回路导致纹波大"
- },
- {
-  "id": "L-B10",
-  "area": "layout",
-  "title": "模拟地回流压降/纹波上限（按采样精度反算）",
-  "check": "code",
-  "status": "todo",
-  "source": "field-practice",
+  "status": "done",
+  "source": "IPC-2221 + Ohm",
   "impl": "own-physics",
-  "note": "实例：地线 50 mVpp 导致 NTC 读数跳 15 度"
+  "note": "physics.trace_current / width_for_current；压降版待补"
  }
 ]
