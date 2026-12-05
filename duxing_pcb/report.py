@@ -52,11 +52,16 @@ def build_explanation(project: Path) -> dict:
     sheets = sorted(p.name for p in (project / DATASHEETS).glob("*") if p.is_file()) if (project / DATASHEETS).is_dir() else []
     proj_files = sorted(p.name for p in (project / LCEDA).glob("*") if p.is_file()) if (project / LCEDA).is_dir() else []
 
-    cost = sum(float(b.get("unit_cny", 0)) * int(b.get("qty", 1)) for b in bom)
-    missing_link = [b.get("refdes", "?") for b in bom if not b.get("source_url")]
+    # DNP (do not populate) parts keep their pads but are not fitted, so they
+    # must never be counted into unit cost and never block the missing-link check.
+    cost = sum(float(b.get("unit_cny", 0)) * int(b.get("qty", 1))
+               for b in bom if not b.get("dnp", False))
+    missing_link = [b.get("refdes", "?") for b in bom
+                    if not b.get("source_url") and not b.get("dnp", False)]
+    dnp = [b.get("refdes", "?") for b in bom if b.get("dnp", False)]
     rows = trace_rows(traces)
     return {"brief": brief, "plan": plan, "bom": bom, "cost": cost,
-            "missing_link": missing_link, "traces": rows,
+            "missing_link": missing_link, "dnp": dnp, "traces": rows,
             "datasheets": sheets, "sim": sim_files, "lcda": proj_files}
 
 
@@ -89,16 +94,23 @@ def render_markdown(data: dict, project_name: str) -> str:
     L.append("## 3 BOM 与成本")
     L.append("")
     if data["bom"]:
-        L.append("| 位号 | 型号 | 数量 | 单价(元) | 小计(元) | 立创链接 |")
-        L.append("|---|---|---|---|---|---|")
+        L.append("| 位号 | 型号 | 数量 | 单价(元) | 小计(元) | 贴装 | 立创链接 |")
+        L.append("|---|---|---|---|---|---|---|")
         for b in data["bom"]:
             qty = int(b.get("qty", 1))
             unit = float(b.get("unit_cny", 0))
-            L.append("| %s | %s | %d | %.2f | %.2f | %s |" % (
-                b.get("refdes", "?"), b.get("part", "?"), qty, unit, unit * qty,
-                b.get("source_url") or "**缺失**"))
+            is_dnp = bool(b.get("dnp", False))
+            L.append("| %s | %s | %d | %.2f | %s | %s | %s |" % (
+                b.get("refdes", "?"), b.get("part", "?"), qty, unit,
+                "—" if is_dnp else "%.2f" % (unit * qty),
+                "不贴" if is_dnp else "贴",
+                b.get("source_url") or ("—" if is_dnp else "**缺失**")))
         L.append("")
-        L.append("**合计：%.2f 元 / 单板**" % data["cost"])
+        L.append("")
+        L.append("**合计：%.2f 元 / 单板**（不含不贴件）" % data["cost"])
+        if data.get("dnp"):
+            L.append("")
+            L.append("> 不贴件（焊盘保留、不上件，不计成本、不需采购）：**%s**" % ", ".join(data["dnp"]))
     else:
         L.append("(未提供 bom.json)")
     if data["missing_link"]:

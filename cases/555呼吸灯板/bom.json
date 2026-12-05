@@ -4,8 +4,7 @@
   "part": "NE555DR",
   "qty": 1,
   "unit_cny": 1.2,
-  "source_url": "https://item.szlcsc.com/placeholder-555",
-  "datasheet": "U1-NE555.pdf"
+  "source_url": "https://item.szlcsc.com/placeholder-555"
  },
  {
   "refdes": "Q1",
@@ -27,5 +26,13 @@
   "qty": 2,
   "unit_cny": 0.05,
   "source_url": "https://item.szlcsc.com/placeholder-c"
+ },
+ {
+  "refdes": "D2",
+  "part": "调试 LED（可选）",
+  "qty": 1,
+  "unit_cny": 0.2,
+  "source_url": "",
+  "dnp": true
  }
 ]

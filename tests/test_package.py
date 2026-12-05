@@ -51,6 +51,19 @@ class ReportTests(unittest.TestCase):
             self.assertIn("+5V", text)
             self.assertTrue((p / EXPLAIN / "计算明细.csv").exists())
 
+    def test_dnp_excluded_from_cost_and_listed(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = create_project(d, "demo")
+            (p / "bom.json").write_text(json.dumps([
+                {"refdes": "U1", "part": "ESP32", "qty": 1, "unit_cny": 10, "source_url": "https://x"},
+                {"refdes": "D1", "part": "LED", "qty": 1, "unit_cny": 5, "dnp": True, "source_url": ""},
+            ]), encoding="utf-8")
+            text = write_explanation(p).read_text(encoding="utf-8")
+            self.assertIn("合计：10.00 元", text)
+            self.assertIn("不贴件", text)
+            self.assertIn("D1", text.split("不贴件")[-1])
+            self.assertNotIn("D1,", text.split("不能当作可采购")[-1])
+
     def test_missing_link_is_flagged(self):
         with tempfile.TemporaryDirectory() as d:
             p = self._project(d)
