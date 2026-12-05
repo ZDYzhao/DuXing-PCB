@@ -13,6 +13,7 @@
 | `report.py` | 工程解读 + 计算明细（成本、DNP、逐条走线计算） | 5 测试 |
 | `physics.py` | 载流/温升/IR drop/结温/反推线宽（IPC-2221 + Rθja） | 9 测试 |
 | `eda.py` | 无头会话 + `invoke` 跑 JS（eda API 119 组） | 实测通 |
+| `schematic.py` | 原理图分区布局：模块框线+标题、不重叠、留白，内置可读性闸门（S-1.1/S-2.1/S-2.2/S-2.5） | 5 测试 |
 | `footprint.py` | 封装模型：本体/courtyard/焊盘坐标，按 refdes 载入；允许重复焊盘号（USB-C 外壳） | 3 测试 |
 | `footprint_export.py` | 用 `lib_Footprint.getGeometry(fpUuid, libUuid)` 精确导出（bodyBBox/fullBBox/pads），**不建临时工程** | 实测 4/4 导出 |
 | `placement.py` | 两套求解器：greedy（可解释）/ anneal（质量好）；**有封装时用 courtyard 尺寸与真实焊盘算 HPWL** | 8 测试 |

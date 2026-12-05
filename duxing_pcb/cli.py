@@ -14,6 +14,7 @@ from .footprint import load_project_footprints
 from .footprint_export import export_footprints
 from .placement import parse_netlist, place
 from .router import route, to_eda_js
+from .schematic import check as sch_check, layout as sch_layout
 from .builder import build as build_board
 from .report import write_explanation
 from .sdd import write_spec
@@ -171,6 +172,27 @@ def cmd_footprint_export(args) -> int:
     return 0
 
 
+DEFAULT_MODULES = {"connector": "接口", "power": "电源", "mcu": "主控", "other": "其他"}
+
+
+def cmd_sch(args) -> int:
+    data = json.loads(Path(args.netlist).read_text(encoding="utf-8"))
+    if args.modules:
+        modules = json.loads(Path(args.modules).read_text(encoding="utf-8"))
+    else:
+        modules = {c["refdes"]: DEFAULT_MODULES.get(c.get("group", "other"), "其他")
+                   for c in data.get("components", [])}
+    res = sch_layout(data, modules)
+    res["violations"] = sch_check(res)
+    with Path(args.out).open("w", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(res, ensure_ascii=False, indent=2))
+    print("OK schematic: %d zones, %d parts, violations=%d" % (
+        len(res["zones"]), len(res["components"]), len(res["violations"])))
+    for v in res["violations"]:
+        print("   %s %s" % (v["rule"], v["detail"]))
+    return 0 if not res["violations"] else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="duxing-pcb", description="Contract-first PCB agent")
     p.add_argument("--version", action="version", version=__version__)
@@ -239,6 +261,12 @@ def build_parser() -> argparse.ArgumentParser:
     fe.add_argument("--parts", default=None, help='refdes=device pairs, e.g. "U1=NE555,R1=0805"')
     fe.add_argument("--spacing", type=float, default=60.0)
     fe.set_defaults(func=cmd_footprint_export)
+
+    sc = sub.add_parser("sch", help="schematic zone layout with readability gate")
+    sc.add_argument("--netlist", required=True)
+    sc.add_argument("--modules", default=None, help="refdes -> module name JSON")
+    sc.add_argument("--out", default="sch-layout.json")
+    sc.set_defaults(func=cmd_sch)
 
     c = sub.add_parser("check", help="connection and session checks")
     c.add_argument("what", choices=["doctor", "sessions"])
