@@ -11,6 +11,7 @@ from . import __version__
 from .check import check_doctor, check_sessions
 from .package import create_project, package_status
 from .placement import parse_netlist, place
+from .router import route, to_eda_js
 from .report import write_explanation
 from .sdd import write_spec
 from .plan import build_plan
@@ -44,7 +45,8 @@ def cmd_plan(args) -> int:
     brief = json.loads(Path(args.brief).read_text(encoding="utf-8"))
     plan = build_plan(args.requirement, brief, args.budget)
     out = Path(args.out)
-    out.write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
+    with out.open("w", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(plan, ensure_ascii=False, indent=2))
     print(f"OK plan written to {out}")
     print(f"   locked constraints: {len(plan['locked_constraints'])}")
     print(f"   acceptance gates:   {len(plan['acceptance'])}")
@@ -107,6 +109,27 @@ def cmd_place(args) -> int:
     return 0 if not res["violations"] else 1
 
 
+def cmd_route(args) -> int:
+    net = json.loads(Path(args.netlist).read_text(encoding="utf-8"))
+    board, parts, nets = parse_netlist(net)
+    placement = json.loads(Path(args.placement).read_text(encoding="utf-8"))
+    res = route(board.w, board.h, placement["placements"], nets,
+                width_mm=args.width, clearance_mm=args.clearance,
+                grid_mm=args.grid, layers=args.layers)
+    with Path(args.out).open("w", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(res, ensure_ascii=False, indent=2))
+    print("OK route: %d segments, %d vias, %d unrouted (grid %.1fmm, %d layers)" % (
+        res["stats"]["segments"], res["stats"]["vias"], res["stats"]["unrouted"],
+        res["stats"]["grid_mm"], res["stats"]["layers"]))
+    for u in res["unrouted"]:
+        print("   UNROUTED %s: %s -> %s" % (u["net"], u["from"], u["to"]))
+    if args.emit_js:
+        with Path(args.emit_js).open("w", encoding="utf-8", newline="\n") as fh:
+            fh.write(to_eda_js(res, width_mm=args.width))
+        print("   eda js -> %s" % args.emit_js)
+    return 0 if not res["unrouted"] else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="duxing-pcb", description="Contract-first PCB agent")
     p.add_argument("--version", action="version", version=__version__)
@@ -147,6 +170,17 @@ def build_parser() -> argparse.ArgumentParser:
     pc.add_argument("--seed", type=int, default=0)
     pc.add_argument("--iters", type=int, default=2000)
     pc.set_defaults(func=cmd_place)
+
+    rt = sub.add_parser("route", help="deterministic maze routing, EasyEDA-compatible output")
+    rt.add_argument("--netlist", required=True)
+    rt.add_argument("--placement", required=True)
+    rt.add_argument("--out", default="routes.json")
+    rt.add_argument("--width", type=float, default=0.25)
+    rt.add_argument("--clearance", type=float, default=0.3)
+    rt.add_argument("--grid", type=float, default=1.0)
+    rt.add_argument("--layers", type=int, default=2)
+    rt.add_argument("--emit-js", default=None, help="write an EasyEDA invoke snippet")
+    rt.set_defaults(func=cmd_route)
 
     c = sub.add_parser("check", help="connection and session checks")
     c.add_argument("what", choices=["doctor", "sessions"])

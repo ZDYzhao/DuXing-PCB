@@ -118,7 +118,8 @@ def diff_brief(before: dict, after: dict) -> list[str]:
 
 def save_brief(brief: dict, path: str | Path) -> Path:
     p = Path(path)
-    p.write_text(json.dumps(brief, ensure_ascii=False, indent=2), encoding="utf-8")
+    with p.open("w", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(brief, ensure_ascii=False, indent=2))
     return p
 
 
