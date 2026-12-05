@@ -391,5 +391,45 @@
   "status": "todo",
   "source": "schematic-readability",
   "impl": "own-geometry"
+ },
+ {
+  "id": "L-B7",
+  "area": "layout",
+  "title": "高速信号正下方参考平面必须连续",
+  "check": "code",
+  "status": "todo",
+  "source": "field-practice (抖音 硬件何工 第16集)",
+  "impl": "own-geometry",
+  "note": "需先判定信号是否高速（按上升时间/频率）"
+ },
+ {
+  "id": "L-B8",
+  "area": "layout",
+  "title": "默认不分割；分割须过回流评审",
+  "check": "code",
+  "status": "todo",
+  "source": "field-practice",
+  "impl": "own-geometry",
+  "note": "分不好不如不分；模拟/数字分区须单点连且无高速跨越"
+ },
+ {
+  "id": "L-B9",
+  "area": "layout",
+  "title": "功率回路与采样/补偿回路分离，开关节点面积最小",
+  "check": "code",
+  "status": "todo",
+  "source": "field-practice",
+  "impl": "own-geometry",
+  "note": "反激案例：补偿与功率共用回路导致纹波大"
+ },
+ {
+  "id": "L-B10",
+  "area": "layout",
+  "title": "模拟地回流压降/纹波上限（按采样精度反算）",
+  "check": "code",
+  "status": "todo",
+  "source": "field-practice",
+  "impl": "own-physics",
+  "note": "实例：地线 50 mVpp 导致 NTC 读数跳 15 度"
  }
 ]
