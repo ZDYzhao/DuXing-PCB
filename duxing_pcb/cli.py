@@ -161,7 +161,7 @@ def cmd_footprint_export(args) -> int:
         bom = json.loads(bom_path.read_text(encoding="utf-8"))
         specs = [{"refdes": b["refdes"], "device": b.get("part", "")} for b in bom
                  if not b.get("dnp")]
-    res = export_footprints(project, specs, spacing_mm=args.spacing)
+    res = export_footprints(project, specs)
     print("written: %s" % (", ".join(res["written"]) or "-"))
     if res["errors"]:
         print("errors: %s" % "; ".join(res["errors"]))

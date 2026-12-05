@@ -9,89 +9,89 @@
       "refdes": "J1",
       "x": 1.0,
       "y": 1.0,
-      "w": 10.44,
-      "h": 5.6,
+      "w": 9.854,
+      "h": 5.05,
       "group": "connector",
       "reason": "group=connector, hpwl=0.00"
     },
     {
       "refdes": "U2",
-      "x": 2.0,
+      "x": 5.0,
       "y": 7.0,
-      "w": 5.61,
-      "h": 7.22,
+      "w": 6.0043,
+      "h": 7.0883,
       "group": "power",
-      "reason": "group=power, hpwl=2.02"
+      "reason": "group=power, hpwl=4.64"
     },
     {
       "refdes": "L1",
-      "x": 8.0,
-      "y": 7.0,
-      "w": 6.63,
-      "h": 1.4,
+      "x": 12.0,
+      "y": 1.0,
+      "w": 6.826,
+      "h": 5.3541,
       "group": "power",
-      "reason": "group=power, hpwl=7.80"
+      "reason": "group=power, hpwl=11.22"
     },
     {
       "refdes": "U1",
-      "x": 15.0,
-      "y": 1.0,
-      "w": 5.61,
-      "h": 6.94,
+      "x": 12.0,
+      "y": 7.0,
+      "w": 5.5469,
+      "h": 7.5712,
       "group": "mcu",
-      "reason": "group=mcu, hpwl=10.92"
+      "reason": "group=mcu, hpwl=9.96"
     },
     {
       "refdes": "Q1",
-      "x": 21.0,
-      "y": 1.0,
+      "x": 18.0,
+      "y": 7.0,
       "w": 3.0,
       "h": 3.0,
       "group": "other",
-      "reason": "group=other, hpwl=4.86"
+      "reason": "group=other, hpwl=4.40"
     },
     {
       "refdes": "C1",
-      "x": 8.0,
-      "y": 9.0,
+      "x": 2.0,
+      "y": 7.0,
       "w": 2.0,
       "h": 1.2,
       "group": "other",
-      "reason": "group=other, hpwl=9.80"
+      "reason": "group=other, hpwl=14.15"
     },
     {
       "refdes": "C2",
-      "x": 15.0,
-      "y": 9.0,
+      "x": 13.0,
+      "y": 15.0,
       "w": 2.0,
       "h": 1.2,
       "group": "other",
-      "reason": "group=other, hpwl=16.45"
+      "reason": "group=other, hpwl=15.32"
     },
     {
       "refdes": "R1",
-      "x": 13.0,
-      "y": 9.0,
+      "x": 11.0,
+      "y": 15.0,
       "w": 1.6,
       "h": 0.8,
       "group": "other",
-      "reason": "group=other, hpwl=18.65"
+      "reason": "group=other, hpwl=17.52"
     },
     {
       "refdes": "R2",
-      "x": 21.0,
-      "y": 5.0,
+      "x": 18.0,
+      "y": 11.0,
       "w": 1.6,
       "h": 0.8,
       "group": "other",
-      "reason": "group=other, hpwl=7.76"
+      "reason": "group=other, hpwl=7.30"
     }
   ],
   "stats": {
     "requested": 9,
     "placed": 9,
     "solver": "greedy",
-    "total_hpwl": 36.21
+    "total_hpwl": 38.97
   },
   "violations": []
 }

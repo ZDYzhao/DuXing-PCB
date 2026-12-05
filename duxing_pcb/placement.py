@@ -75,7 +75,8 @@ def _pin_xy(part: Part, node: str, footprints: dict) -> tuple:
     if fp is not None and pad_no:
         pad = fp.pad_by_number(pad_no)
         if pad is not None:
-            return (part.x + part.w / 2 + pad.x, part.y + part.h / 2 + pad.y)
+            # part.x/y is the bbox top-left, pads are relative to the library origin
+            return (part.x + (pad.x - fp.bbox_min_x), part.y + (pad.y - fp.bbox_min_y))
     return (part.cx, part.cy)
 
 

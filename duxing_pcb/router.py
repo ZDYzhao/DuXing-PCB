@@ -136,10 +136,8 @@ def _abs_pads(placements: list, footprints: dict) -> dict:
         fp = (footprints or {}).get(p["refdes"])
         if fp is None:
             continue
-        cx = p["x"] + p["w"] / 2
-        cy = p["y"] + p["h"] / 2
         out[p["refdes"]] = {pad["number"]: (pad["x"], pad["y"], pad["w"], pad["h"])
-                            for pad in fp.absolute_pads(cx, cy)}
+                            for pad in fp.absolute_pads(p["x"], p["y"])}
     return out
 
 

@@ -1,19 +1,14 @@
 # -*- coding: utf-8 -*-
-"""Footprint model: the real geometry a part has on the board.
+"""Footprint model v2 - exact geometry from lib_Footprint.getGeometry.
 
-Placement and routing must not think in rectangles: a part is its body plus its
-pads, and routing connects pads, not centres. Footprints live next to the
-project under 元器件的封装和模型/, one JSON per refdes, so the same data is used
-by the placer, the router and the human review artefacts.
+Everything here is measured, not estimated:
+  * fullBBox  -> the footprint extent (pads included) used for collision
+  * bodyBBox  -> the body outline
+  * pads[]    -> centre, size, shape, layer
 
-Schema (all lengths in mm, pad x/y relative to the part origin = body centre):
-  {
-    "refdes": "U1", "device": "NE555DR", "package": "SOIC-8",
-    "body": {"w": 4.9, "h": 3.9},
-    "courtyard": {"w": 6.2, "h": 5.2},
-    "pads": [{"number": "1", "x": -2.7, "y": -1.905, "w": 1.5, "h": 0.6,
-              "shape": "rect", "net": ""}]
-  }
+All values in mm. The origin is the library origin; bbox offsets are kept so
+placement can go from a bounding-box corner back to absolute pad positions
+without assuming symmetry.
 """
 from __future__ import annotations
 
@@ -23,6 +18,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 FOOTPRINT_DIR = "元器件的封装和模型"
+MIL_MM = 0.0254
 
 
 class FootprintError(ValueError):
@@ -37,7 +33,7 @@ class Pad:
     w: float
     h: float
     shape: str = "rect"
-    net: str = ""
+    layer: int = 1
 
 
 @dataclass
@@ -45,11 +41,23 @@ class Footprint:
     refdes: str
     device: str
     package: str
-    body_w: float
-    body_h: float
-    courtyard_w: float
-    courtyard_h: float
+    bbox_min_x: float
+    bbox_min_y: float
+    bbox_w: float
+    bbox_h: float
+    body_min_x: float = 0.0
+    body_min_y: float = 0.0
+    body_w: float = 0.0
+    body_h: float = 0.0
     pads: list = field(default_factory=list)
+
+    @property
+    def courtyard_w(self) -> float:
+        return self.bbox_w
+
+    @property
+    def courtyard_h(self) -> float:
+        return self.bbox_h
 
     def pad_by_number(self, number: str):
         for p in self.pads:
@@ -57,40 +65,39 @@ class Footprint:
                 return p
         return None
 
-    def absolute_pads(self, x: float, y: float, rotation: float = 0.0) -> list:
-        """Pad centres in board coordinates for a part placed at (x, y) = body centre."""
+    def absolute_pads(self, left: float, top: float, rotation: float = 0.0) -> list:
+        """Pad centres when the footprint bbox top-left sits at (left, top)."""
         rad = math.radians(rotation)
         out = []
         for p in self.pads:
-            dx, dy = p.x, p.y
+            oy = p.y - self.bbox_min_y
+            ox = p.x - self.bbox_min_x
             if rotation:
-                dx, dy = dx * math.cos(rad) - dy * math.sin(rad), dx * math.sin(rad) + dy * math.cos(rad)
-            out.append({"number": str(p.number), "x": x + dx, "y": y + dy,
-                        "w": p.w, "h": p.h, "net": p.net})
+                ox, oy = ox * math.cos(rad) - oy * math.sin(rad), ox * math.sin(rad) + oy * math.cos(rad)
+            out.append({"number": str(p.number), "x": left + ox, "y": top + oy,
+                        "w": p.w, "h": p.h, "layer": p.layer})
         return out
 
 
 def load_footprint(path: str | Path) -> Footprint:
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
-    for key in ("refdes", "device", "package", "body", "pads"):
-        if key not in data:
+    d = json.loads(Path(path).read_text(encoding="utf-8"))
+    for key in ("refdes", "device", "package", "bbox", "pads"):
+        if key not in d:
             raise FootprintError("%s: missing %s" % (path, key))
-    body = data["body"]
-    cy = data.get("courtyard") or {"w": body["w"] + 0.6, "h": body["h"] + 0.6}
+    bb = d["bbox"]
+    body = d.get("body") or {}
     pads = [Pad(str(p["number"]), float(p["x"]), float(p["y"]), float(p["w"]),
-                float(p["h"]), p.get("shape", "rect"), p.get("net", ""))
-            for p in data["pads"]]
+                float(p["h"]), p.get("shape", "rect"), int(p.get("layer", 1)))
+            for p in d["pads"]]
     if not pads:
         raise FootprintError("%s: no pads" % path)
-    # Real footprints (USB-C shells, shields) legitimately repeat pad numbers;
-    # pad_by_number returns the first match, and routing uses exact coordinates
-    # whenever the netlist pin maps to a single pad.
-    return Footprint(data["refdes"], data["device"], data["package"], float(body["w"]),
-                     float(body["h"]), float(cy["w"]), float(cy["h"]), pads)
+    return Footprint(d["refdes"], d["device"], d["package"],
+                     float(bb["minX"]), float(bb["minY"]), float(bb["w"]), float(bb["h"]),
+                     float(body.get("minX", 0.0)), float(body.get("minY", 0.0)),
+                     float(body.get("w", 0.0)), float(body.get("h", 0.0)), pads)
 
 
 def load_project_footprints(project: str | Path) -> dict:
-    """All footprints in <project>/元器件的封装和模型/*.json keyed by refdes."""
     d = Path(project) / FOOTPRINT_DIR
     out = {}
     if not d.is_dir():
@@ -104,12 +111,14 @@ def load_project_footprints(project: str | Path) -> dict:
 def save_footprint(fp: Footprint, directory: str | Path) -> Path:
     d = Path(directory)
     d.mkdir(parents=True, exist_ok=True)
-    out = d / ("%s-%s.json" % (fp.refdes, fp.package))
-    payload = {"refdes": fp.refdes, "device": fp.device, "package": fp.package,
-               "body": {"w": fp.body_w, "h": fp.body_h},
-               "courtyard": {"w": fp.courtyard_w, "h": fp.courtyard_h},
-               "pads": [{"number": p.number, "x": p.x, "y": p.y, "w": p.w, "h": p.h,
-                         "shape": p.shape, "net": p.net} for p in fp.pads]}
+    out = d / ("%s-%s.json" % (fp.refdes, fp.package.replace("/", "_")))
+    payload = {
+        "refdes": fp.refdes, "device": fp.device, "package": fp.package,
+        "bbox": {"minX": fp.bbox_min_x, "minY": fp.bbox_min_y, "w": fp.bbox_w, "h": fp.bbox_h},
+        "body": {"minX": fp.body_min_x, "minY": fp.body_min_y, "w": fp.body_w, "h": fp.body_h},
+        "pads": [{"number": p.number, "x": p.x, "y": p.y, "w": p.w, "h": p.h,
+                  "shape": p.shape, "layer": p.layer} for p in fp.pads],
+    }
     with out.open("w", encoding="utf-8", newline="\n") as fh:
         fh.write(json.dumps(payload, ensure_ascii=False, indent=1))
     return out
