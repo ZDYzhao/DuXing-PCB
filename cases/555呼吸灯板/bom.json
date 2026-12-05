@@ -1,0 +1,31 @@
+[
+ {
+  "refdes": "U1",
+  "part": "NE555DR",
+  "qty": 1,
+  "unit_cny": 1.2,
+  "source_url": "https://item.szlcsc.com/placeholder-555",
+  "datasheet": "U1-NE555.pdf"
+ },
+ {
+  "refdes": "Q1",
+  "part": "AO3400",
+  "qty": 1,
+  "unit_cny": 0.35,
+  "source_url": "https://item.szlcsc.com/placeholder-mos"
+ },
+ {
+  "refdes": "L1",
+  "part": "10uH",
+  "qty": 1,
+  "unit_cny": 0.6,
+  "source_url": ""
+ },
+ {
+  "refdes": "C1",
+  "part": "100nF",
+  "qty": 2,
+  "unit_cny": 0.05,
+  "source_url": "https://item.szlcsc.com/placeholder-c"
+ }
+]

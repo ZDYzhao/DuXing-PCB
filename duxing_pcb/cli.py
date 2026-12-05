@@ -9,6 +9,8 @@ from pathlib import Path
 
 from . import __version__
 from .check import check_doctor, check_sessions
+from .package import create_project, package_status
+from .report import write_explanation
 from .plan import build_plan
 from .spec import PHYSICAL_FIELDS, BriefError, build_brief, save_brief
 
@@ -57,6 +59,28 @@ def cmd_check(args) -> int:
     return 0 if ok else 1
 
 
+def cmd_new(args) -> int:
+    try:
+        p = create_project(args.root, args.name, force=args.force)
+    except Exception as exc:
+        print("FAIL %s" % exc)
+        return 1
+    print("OK project created: %s" % p)
+    for sub, st in package_status(p).items():
+        print("   %-22s files=%d" % (sub, st["files"]))
+    return 0
+
+
+def cmd_explain(args) -> int:
+    try:
+        out = write_explanation(args.project)
+    except Exception as exc:
+        print("FAIL %s" % exc)
+        return 1
+    print("OK explanation written: %s" % out)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="duxing-pcb", description="Contract-first PCB agent")
     p.add_argument("--version", action="version", version=__version__)
@@ -74,6 +98,16 @@ def build_parser() -> argparse.ArgumentParser:
     pl.add_argument("--budget", type=float, default=None)
     pl.add_argument("--out", default="plan.json")
     pl.set_defaults(func=cmd_plan)
+
+    n = sub.add_parser("new", help="create a project folder with the fixed layout")
+    n.add_argument("name")
+    n.add_argument("--root", default=".")
+    n.add_argument("--force", action="store_true")
+    n.set_defaults(func=cmd_new)
+
+    e = sub.add_parser("explain", help="render 工程解读/解读.md from brief/bom/traces")
+    e.add_argument("project")
+    e.set_defaults(func=cmd_explain)
 
     c = sub.add_parser("check", help="connection and session checks")
     c.add_argument("what", choices=["doctor", "sessions"])
