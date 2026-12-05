@@ -12,13 +12,14 @@ import shutil
 from datetime import date
 from pathlib import Path
 
+SPEC = "规格"
 DATASHEETS = "数据手册"
 FOOTPRINTS = "元器件的封装和模型"
 EXPLAIN = "工程解读"
 SIMULATION = "仿真结果"
 LCEDA = "嘉立创工程"
 
-SUBDIRS = [DATASHEETS, FOOTPRINTS, EXPLAIN, SIMULATION, LCEDA]
+SUBDIRS = [SPEC, DATASHEETS, FOOTPRINTS, EXPLAIN, SIMULATION, LCEDA]
 
 
 class PackageError(ValueError):
@@ -40,6 +41,7 @@ def create_project(root: str | Path, name: str, force: bool = False) -> Path:
         "created": date.today().isoformat(),
         "layout": SUBDIRS,
         "notes": {
+            SPEC: "requirements.md / design.md / tasks.md（先定规格，再动手）",
             DATASHEETS: "每颗器件一个 PDF，命名 <位号>-<型号>.pdf",
             FOOTPRINTS: "封装与 3D 模型，命名 <位号>-<封装名>",
             EXPLAIN: "解读.md + 计算明细.csv（自动生成，可人工批注）",

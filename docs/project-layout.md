@@ -8,6 +8,7 @@
 ```
 <根目录>/
 └── <工程名>/
+    ├── 规格/                # SDD 三件套：requirements.md / design.md / tasks.md
     ├── 数据手册/            # 每颗器件一个 PDF：<位号>-<型号>.pdf
     ├── 元器件的封装和模型/    # <位号>-<封装名>.efoo / .step / .wrl
     ├── 工程解读/            # 解读.md + 计算明细.csv（自动生成，可人工批注）
@@ -24,6 +25,7 @@
 
 | 目录 | 必放 | 说明 |
 |---|---|---|
+| 规格 | requirements / design / tasks | 动手前写定；生成器**不覆盖人工改过的文件**（除非 `--force`） |
 | 数据手册 | 每颗有源器件 + 关键无源器件的 PDF | 文件名带位号，便于对照 BOM；缺一颗就算不完整 |
 | 元器件的封装和模型 | 自定义封装、3D 模型 | 官方库直接用的可放一份引用说明，不重复存 |
 | 工程解读 | `解读.md`、`计算明细.csv` | 由 `duxing-pcb explain` 生成，人工可批注补充；BOM 里的不贴件单列 |
@@ -47,7 +49,8 @@
 duxing-pcb new 555呼吸灯板 --root cases
 
 # 填 bom.json / traces.json 后生成解读
-duxing-pcb explain "cases/555呼吸灯板"
+duxing-pcb spec "cases/555呼吸灯板"      # 生成/保留 规格/ 三件套
+duxing-pcb explain "cases/555呼吸灯板"   # 生成 工程解读/解读.md
 ```
 
 生成后 `工程解读/解读.md` 是给人看的正文，`计算明细.csv` 是给表格软件核对的明细——两者同源，数值不会打架。

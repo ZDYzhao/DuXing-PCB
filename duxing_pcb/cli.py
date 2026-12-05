@@ -11,6 +11,7 @@ from . import __version__
 from .check import check_doctor, check_sessions
 from .package import create_project, package_status
 from .report import write_explanation
+from .sdd import write_spec
 from .plan import build_plan
 from .spec import PHYSICAL_FIELDS, BriefError, build_brief, save_brief
 
@@ -81,6 +82,16 @@ def cmd_explain(args) -> int:
     return 0
 
 
+def cmd_spec(args) -> int:
+    res = write_spec(args.project, force=args.force)
+    print("OK spec dir: %s" % res["dir"])
+    if res["written"]:
+        print("   written: %s" % ", ".join(res["written"]))
+    if res["skipped"]:
+        print("   kept (human-edited): %s  (use --force to overwrite)" % ", ".join(res["skipped"]))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="duxing-pcb", description="Contract-first PCB agent")
     p.add_argument("--version", action="version", version=__version__)
@@ -108,6 +119,11 @@ def build_parser() -> argparse.ArgumentParser:
     e = sub.add_parser("explain", help="render 工程解读/解读.md from brief/bom/traces")
     e.add_argument("project")
     e.set_defaults(func=cmd_explain)
+
+    sp = sub.add_parser("spec", help="write 规格/requirements, design, tasks (SDD)")
+    sp.add_argument("project")
+    sp.add_argument("--force", action="store_true", help="overwrite human-edited spec files")
+    sp.set_defaults(func=cmd_spec)
 
     c = sub.add_parser("check", help="connection and session checks")
     c.add_argument("what", choices=["doctor", "sessions"])
