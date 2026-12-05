@@ -82,9 +82,9 @@ def load_footprint(path: str | Path) -> Footprint:
             for p in data["pads"]]
     if not pads:
         raise FootprintError("%s: no pads" % path)
-    numbers = [p.number for p in pads]
-    if len(set(numbers)) != len(numbers):
-        raise FootprintError("%s: duplicate pad numbers" % path)
+    # Real footprints (USB-C shells, shields) legitimately repeat pad numbers;
+    # pad_by_number returns the first match, and routing uses exact coordinates
+    # whenever the netlist pin maps to a single pad.
     return Footprint(data["refdes"], data["device"], data["package"], float(body["w"]),
                      float(body["h"]), float(cy["w"]), float(cy["h"]), pads)
 

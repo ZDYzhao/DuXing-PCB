@@ -27,14 +27,15 @@ class FootprintTests(unittest.TestCase):
             self.assertAlmostEqual(pads[0]["x"], 7.3)
             self.assertAlmostEqual(pads[0]["y"], 21.0)
 
-    def test_duplicate_pad_numbers_rejected(self):
-        bad = dict(FP)
-        bad["pads"] = [dict(FP["pads"][0]), dict(FP["pads"][0])]
+    def test_duplicate_pad_numbers_are_allowed(self):
+        # USB-C connectors repeat shell pad numbers in real library data
+        dup = dict(FP)
+        dup["pads"] = [dict(FP["pads"][0]), dict(FP["pads"][0])]
         with tempfile.TemporaryDirectory() as d:
-            p = Path(d) / "bad.json"
-            p.write_text(json.dumps(bad), encoding="utf-8")
-            with self.assertRaises(FootprintError):
-                load_footprint(p)
+            p = Path(d) / "dup.json"
+            p.write_text(json.dumps(dup), encoding="utf-8")
+            fp = load_footprint(p)
+            self.assertEqual(len(fp.pads), 2)
 
     def test_project_footprints_by_refdes(self):
         with tempfile.TemporaryDirectory() as d:

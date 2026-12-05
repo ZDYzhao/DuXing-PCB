@@ -11,6 +11,7 @@ from . import __version__
 from .check import check_doctor, check_sessions
 from .package import create_project, package_status
 from .footprint import load_project_footprints
+from .footprint_export import export_footprints
 from .placement import parse_netlist, place
 from .router import route, to_eda_js
 from .builder import build as build_board
@@ -150,6 +151,26 @@ def cmd_build(args) -> int:
     return 0 if not rep.get("errors") and not rep.get("fatal") else 1
 
 
+def cmd_footprint_export(args) -> int:
+    project = Path(args.project)
+    bom_path = project / "bom.json"
+    if args.parts:
+        pairs = [p.split("=", 1) for p in args.parts.split(",") if "=" in p]
+        specs = [{"refdes": r.strip(), "device": d.strip()} for r, d in pairs]
+    else:
+        bom = json.loads(bom_path.read_text(encoding="utf-8"))
+        specs = [{"refdes": b["refdes"], "device": b.get("part", "")} for b in bom
+                 if not b.get("dnp")]
+    res = export_footprints(project, specs, spacing_mm=args.spacing)
+    print("written: %s" % (", ".join(res["written"]) or "-"))
+    if res["errors"]:
+        print("errors: %s" % "; ".join(res["errors"]))
+    if res.get("fatal"):
+        print("fatal: %s" % res["fatal"])
+        return 1
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="duxing-pcb", description="Contract-first PCB agent")
     p.add_argument("--version", action="version", version=__version__)
@@ -212,6 +233,12 @@ def build_parser() -> argparse.ArgumentParser:
     bl.add_argument("--out", default="build-report.json")
     bl.add_argument("--no-drc", action="store_true")
     bl.set_defaults(func=cmd_build)
+
+    fe = sub.add_parser("footprint-export", help="export footprints from the EDA library into the project")
+    fe.add_argument("--project", required=True)
+    fe.add_argument("--parts", default=None, help='refdes=device pairs, e.g. "U1=NE555,R1=0805"')
+    fe.add_argument("--spacing", type=float, default=60.0)
+    fe.set_defaults(func=cmd_footprint_export)
 
     c = sub.add_parser("check", help="connection and session checks")
     c.add_argument("what", choices=["doctor", "sessions"])
