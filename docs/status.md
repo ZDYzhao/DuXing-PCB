@@ -15,6 +15,7 @@
 | `eda.py` | 无头会话 + `invoke` 跑 JS（eda API 119 组） | 实测通 |
 | `placement.py` | 两套求解器：greedy（可解释）/ anneal（质量好），同接口切换 | 8 测试 |
 | `router.py` | 确定性迷宫布线（2 层 + 过孔），输出映射 EasyEDA 图元（mil） | 6 测试 |
+| `builder.py` | 建工程/建 PCB/写线写孔/原生 DRC/保存，全链路实测通 | 无自动化测试（需本机客户端） |
 | `rules.py` | 51 条规则机读、tier 分级（hard 11/default 8/decision 32） | 8 测试 |
 | 跨平台 | LF/BOM/NFC/大小写守卫 | 4 测试 |
 

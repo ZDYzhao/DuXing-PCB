@@ -12,6 +12,7 @@ from .check import check_doctor, check_sessions
 from .package import create_project, package_status
 from .placement import parse_netlist, place
 from .router import route, to_eda_js
+from .builder import build as build_board
 from .report import write_explanation
 from .sdd import write_spec
 from .plan import build_plan
@@ -130,6 +131,21 @@ def cmd_route(args) -> int:
     return 0 if not res["unrouted"] else 1
 
 
+def cmd_build(args) -> int:
+    routes = json.loads(Path(args.routes).read_text(encoding="utf-8"))
+    rep = build_board(routes, args.name, pcb_name=args.pcb,
+                      width_mm=args.width, run_drc=not args.no_drc)
+    with Path(args.out).open("w", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(rep, ensure_ascii=False, indent=2))
+    print("build steps: %s" % ", ".join(rep.get("steps", [])))
+    if rep.get("errors"):
+        print("errors: %s" % "; ".join(rep["errors"]))
+    if "drc" in rep:
+        print("DRC passed: %s" % rep["drc"])
+    print("project: %s" % rep.get("createProject"))
+    return 0 if not rep.get("errors") and not rep.get("fatal") else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="duxing-pcb", description="Contract-first PCB agent")
     p.add_argument("--version", action="version", version=__version__)
@@ -181,6 +197,15 @@ def build_parser() -> argparse.ArgumentParser:
     rt.add_argument("--layers", type=int, default=2)
     rt.add_argument("--emit-js", default=None, help="write an EasyEDA invoke snippet")
     rt.set_defaults(func=cmd_route)
+
+    bl = sub.add_parser("build", help="write routes into EasyEDA and run native DRC")
+    bl.add_argument("--routes", required=True)
+    bl.add_argument("--name", required=True, help="project friendly name (use a probe name)")
+    bl.add_argument("--pcb", default="PCB1")
+    bl.add_argument("--width", type=float, default=0.25)
+    bl.add_argument("--out", default="build-report.json")
+    bl.add_argument("--no-drc", action="store_true")
+    bl.set_defaults(func=cmd_build)
 
     c = sub.add_parser("check", help="connection and session checks")
     c.add_argument("what", choices=["doctor", "sessions"])
