@@ -129,6 +129,7 @@ def write_spec(project: str | Path, force: bool = False) -> dict:
         if p.exists() and not force:
             skipped.append(p.name)
             continue
-        p.write_text(text, encoding="utf-8")
+        with p.open("w", encoding="utf-8", newline="\n") as fh:
+            fh.write(text)
         written.append(p.name)
     return {"written": written, "skipped": skipped, "dir": str(d)}

@@ -49,13 +49,14 @@ def create_project(root: str | Path, name: str, force: bool = False) -> Path:
             LCEDA: "嘉立创 EDA 工程原件（.eprj3 / .epro）",
         },
     }
-    (project / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    with (project / "manifest.json").open("w", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(manifest, ensure_ascii=False, indent=2))
     readme = project / "README.md"
     if not readme.exists():
-        readme.write_text(
-            "# %s\n\n> 本目录结构由 duxing-pcb 生成，供人工核查。\n\n" % name
-            + "".join("- `%s/`\n" % s for s in SUBDIRS),
-            encoding="utf-8")
+        content = ("# %s\n\n> 本目录结构由 duxing-pcb 生成，供人工核查。\n\n" % name
+                   + "".join("- `%s/`\n" % s for s in SUBDIRS))
+        with readme.open("w", encoding="utf-8", newline="\n") as fh:
+            fh.write(content)
     return project
 
 

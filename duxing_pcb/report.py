@@ -173,10 +173,11 @@ def write_explanation(project: str | Path) -> Path:
     data = build_explanation(project)
     out = project / EXPLAIN / "解读.md"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(render_markdown(data, project.name), encoding="utf-8")
+    with out.open("w", encoding="utf-8", newline="\n") as fh:
+        fh.write(render_markdown(data, project.name))
     csv_path = project / EXPLAIN / "计算明细.csv"
     with csv_path.open("w", newline="", encoding="utf-8-sig") as fh:
-        w = csv.DictWriter(fh, fieldnames=["net", "current_a", "width_mm", "copper_oz", "internal",
+        w = csv.DictWriter(fh, lineterminator="\n", fieldnames=["net", "current_a", "width_mm", "copper_oz", "internal",
                                            "length_mm", "delta_t_c", "ir_drop_v", "ir_drop_pct",
                                            "ok_temp", "formula"])
         w.writeheader()

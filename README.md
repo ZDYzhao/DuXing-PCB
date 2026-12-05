@@ -40,6 +40,13 @@ DuXing-PCB 把这些决定提前成一份**机器可查的契约**，并在每�
 | BOM 成本与 DNP（不贴件） | ✅ 不计成本、单列清单 |
 | 原理图 / PCB 自动生成 | ⏳ 待 `builder.py` 与模型接入 |
 
+## 跨平台（macOS / Linux / Windows）
+
+- **行尾统一 LF**：仓库带 `.gitattributes`（`* text=auto eol=lf`），Windows 检出也不会变 CRLF，macOS 打开不会出现整文件 diff。
+- **Python 3.8+**：macOS 自带 3.9 可用；没有的话 `brew install python@3.12`。
+- **中文目录名**（规格/数据手册/工程解读…）：用 `git clone` 取仓库；**不要下 zip**，zip 在 macOS 上可能把中文名变成乱码。
+- 有守卫测试：`tests/test_portability.py` 会在 CRLF / BOM / 非 NFC 文件名 / 大小写重名出现时直接失败。
+
 ## 快速开始
 
 ```bash

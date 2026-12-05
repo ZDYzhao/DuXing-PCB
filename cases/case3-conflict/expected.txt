@@ -1,2 +1,2 @@
-﻿FAIL size_mm: 420.0x300.0 exceeds 400 mm jlcpcb-friendly range
+FAIL size_mm: 420.0x300.0 exceeds 400 mm jlcpcb-friendly range
      fix: split the board or confirm the size with the fab

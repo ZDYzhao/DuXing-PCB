@@ -1,0 +1,22 @@
+# 统一行尾：仓库里一律 LF，Windows 检出也不自动转 CRLF
+* text=auto eol=lf
+
+*.py    text eol=lf
+*.md    text eol=lf
+*.json  text eol=lf
+*.toml  text eol=lf
+*.txt   text eol=lf
+*.js    text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+.gitattributes text eol=lf
+.gitignore     text eol=lf
+
+# CSV 允许 UTF-8 BOM（中文 Excel 需要），但行尾仍统一 LF
+*.csv text eol=lf
+
+# 二进制
+*.jpg  binary
+*.jpeg binary
+*.png  binary
+*.pdf  binary
