@@ -43,7 +43,20 @@ class Grid:
                 self.blocked[layer].add((gx, gy))
 
 
-def _astar(grid: Grid, start, goal, nets_blocked):
+def _blocked_for(grid: Grid, used: dict, net: str, radius: int) -> list:
+    """Cells blocked for this net: parts + every other net's cells widened by radius."""
+    blocked = [set(g) for g in grid.blocked]
+    for layer in range(grid.layers):
+        for (gx, gy), owner in used[layer].items():
+            if owner == net:
+                continue
+            for dx in range(-radius, radius + 1):
+                for dy in range(-radius, radius + 1):
+                    blocked[layer].add((gx + dx, gy + dy))
+    return blocked
+
+
+def _astar(grid: Grid, start, goal, blocked: list):
     """A* over (layer, gx, gy). Returns list of (layer, gx, gy) or None."""
     sx, sy = start
     gx_, gy_ = goal
@@ -66,7 +79,7 @@ def _astar(grid: Grid, start, goal, nets_blocked):
             nx, ny = x + dx, y + dy
             if not grid.inside(nx, ny):
                 continue
-            if (nx, ny) in grid.blocked[layer] or (nx, ny) in nets_blocked.get(layer, set()):
+            if (nx, ny) in blocked[layer]:
                 continue
             nxt = (layer, nx, ny)
             nc = cost[cur] + 1.0
@@ -78,7 +91,7 @@ def _astar(grid: Grid, start, goal, nets_blocked):
         for other in range(grid.layers):
             if other == layer:
                 continue
-            if (x, y) in grid.blocked[other] or (x, y) in nets_blocked.get(other, set()):
+            if (x, y) in blocked[other]:
                 continue
             nxt = (other, x, y)
             nc = cost[cur] + VIA_COST
@@ -124,7 +137,8 @@ def route(board_w: float, board_h: float, placements: list, nets: list,
             grid.block_rect(layer, p["x"] - pad, p["y"] - pad,
                             p["x"] + p["w"] + pad, p["y"] + p["h"] + pad)
 
-    used = {i: set() for i in range(layers)}
+    used = {i: {} for i in range(layers)}
+    radius = max(1, int((clearance_mm + width_mm) // grid_mm) + 1)
     segments, vias, unrouted = [], [], []
     for net in nets:
         nodes = [n.split(".")[0] for n in net.get("nodes", [])]
@@ -142,7 +156,11 @@ def route(board_w: float, board_h: float, placements: list, nets: list,
                     for gx in range(int((x - pad) // grid_mm), int((x + w + pad) // grid_mm) + 2):
                         for gy in range(int((y - pad) // grid_mm), int((y + h + pad) // grid_mm) + 2):
                             grid.blocked[layer].discard((gx, gy))
-            path = _astar(grid, start, goal, used)
+            blocked = _blocked_for(grid, used, net.get("name"), radius)
+            for layer in range(layers):
+                blocked[layer].discard(start)
+                blocked[layer].discard(goal)
+            path = _astar(grid, start, goal, blocked)
             if path is None:
                 unrouted.append({"net": net.get("name"), "from": a, "to": b})
                 continue
@@ -151,12 +169,12 @@ def route(board_w: float, board_h: float, placements: list, nets: list,
                 pts = [{"x": gx * grid_mm, "y": gy * grid_mm} for gx, gy in run]
                 segments.append({"net": net.get("name"), "layer": layer, "points": pts})
                 for gx, gy in run:
-                    used[layer].add((gx, gy))
+                    used[layer][(gx, gy)] = net.get("name")
             for gx, gy, l1, l2 in vs:
                 vias.append({"net": net.get("name"), "x": gx * grid_mm, "y": gy * grid_mm,
                              "from_layer": l1, "to_layer": l2})
-                used[l1].add((gx, gy))
-                used[l2].add((gx, gy))
+                used[l1][(gx, gy)] = net.get("name")
+                used[l2][(gx, gy)] = net.get("name")
 
     return {"segments": segments, "vias": vias, "unrouted": unrouted,
             "stats": {"nets": len(nets), "segments": len(segments), "vias": len(vias),

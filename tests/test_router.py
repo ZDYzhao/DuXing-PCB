@@ -43,6 +43,28 @@ class RouterTests(unittest.TestCase):
         self.assertIn("+5V", js)
         self.assertIn("return { created:", js)
 
+    def test_second_net_keeps_clearance_from_first(self):
+        place = [
+            {"refdes": "A", "x": 2, "y": 5, "w": 2, "h": 2},
+            {"refdes": "B", "x": 2, "y": 9, "w": 2, "h": 2},
+            {"refdes": "C", "x": 20, "y": 5, "w": 2, "h": 2},
+            {"refdes": "D", "x": 20, "y": 9, "w": 2, "h": 2},
+        ]
+        nets = [{"name": "N1", "nodes": ["A.1", "C.1"]},
+                {"name": "N2", "nodes": ["B.1", "D.1"]}]
+        res = route(30, 20, place, nets, width_mm=0.25, clearance_mm=0.3, grid_mm=0.5)
+        self.assertEqual(res["unrouted"], [])
+        cells = {}
+        for seg in res["segments"]:
+            for p in seg["points"]:
+                key = (seg["layer"], round(p["x"], 2), round(p["y"], 2))
+                cells.setdefault(key, set()).add(seg["net"])
+        overlap = {k: v for k, v in cells.items() if len(v) > 1}
+        self.assertEqual(overlap, {}, "two nets share a cell")
+
+    def test_router_still_routes_when_space_is_tight(self):
+        res = route(30, 20, PLACE, NETS, grid_mm=0.5)
+        self.assertEqual(res["unrouted"], [])
     def test_mil_conversion(self):
         self.assertEqual(mm_to_mil(1.0), 39)
         self.assertEqual(mm_to_mil(25.4), 1000)
