@@ -6,5 +6,9 @@
  "DUXING-PCB": {
   "uuid": "f468eb82a4458a284e74ccb6d7884d05db79e9dae2a77cf3ba58fd6ac4ef76c2",
   "name": "DUXING-PCB-1205161709"
+ },
+ "DUXING-PCB-DEMO": {
+  "uuid": "2dff2ab30c0fa0e61a9b5e5c2d76399ae48ac4a8ba663cba852114c62fb3e13e",
+  "name": "DUXING-PCB-DEMO-1205161743"
  }
 }
