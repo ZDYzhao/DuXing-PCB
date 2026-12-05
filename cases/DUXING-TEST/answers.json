@@ -1,0 +1,8 @@
+{
+ "size_mm": "35x25",
+ "layers": 2,
+ "mounting_holes": "4x3.2",
+ "shape": "rect",
+ "thickness_mm": 1.6,
+ "connector_faces": "usb-c=left"
+}

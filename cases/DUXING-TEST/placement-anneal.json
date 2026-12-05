@@ -1,0 +1,97 @@
+{
+  "board": {
+    "w": 35.0,
+    "h": 25.0,
+    "margin": 1.0
+  },
+  "placements": [
+    {
+      "refdes": "J1",
+      "x": 1.0,
+      "y": 1.0,
+      "w": 9.0,
+      "h": 7.0,
+      "group": "connector",
+      "reason": "group=connector, annealed(seed=0)"
+    },
+    {
+      "refdes": "U2",
+      "x": 3.0,
+      "y": 9.0,
+      "w": 5.0,
+      "h": 4.0,
+      "group": "power",
+      "reason": "group=power, annealed(seed=0)"
+    },
+    {
+      "refdes": "L1",
+      "x": 9.0,
+      "y": 9.0,
+      "w": 4.0,
+      "h": 4.0,
+      "group": "power",
+      "reason": "group=power, annealed(seed=0)"
+    },
+    {
+      "refdes": "U1",
+      "x": 2.0,
+      "y": 14.0,
+      "w": 6.0,
+      "h": 5.0,
+      "group": "mcu",
+      "reason": "group=mcu, annealed(seed=0)"
+    },
+    {
+      "refdes": "Q1",
+      "x": 9.0,
+      "y": 15.0,
+      "w": 3.0,
+      "h": 3.0,
+      "group": "other",
+      "reason": "group=other, annealed(seed=0)"
+    },
+    {
+      "refdes": "C1",
+      "x": 11.0,
+      "y": 4.0,
+      "w": 2.0,
+      "h": 1.2,
+      "group": "other",
+      "reason": "group=other, annealed(seed=0)"
+    },
+    {
+      "refdes": "C2",
+      "x": 4.0,
+      "y": 20.0,
+      "w": 2.0,
+      "h": 1.2,
+      "group": "other",
+      "reason": "group=other, annealed(seed=0)"
+    },
+    {
+      "refdes": "R1",
+      "x": 4.0,
+      "y": 22.0,
+      "w": 1.6,
+      "h": 0.8,
+      "group": "other",
+      "reason": "group=other, annealed(seed=0)"
+    },
+    {
+      "refdes": "R2",
+      "x": 9.0,
+      "y": 19.0,
+      "w": 1.6,
+      "h": 0.8,
+      "group": "other",
+      "reason": "group=other, annealed(seed=0)"
+    }
+  ],
+  "stats": {
+    "requested": 9,
+    "placed": 9,
+    "solver": "anneal",
+    "total_hpwl": 39.6
+  },
+  "violations": []
+}

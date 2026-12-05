@@ -1,0 +1,18 @@
+[
+ {
+  "net": "+5V",
+  "current_a": 0.5,
+  "width_mm": 0.6,
+  "length_mm": 25,
+  "copper_oz": 1,
+  "voltage": 5
+ },
+ {
+  "net": "LED",
+  "current_a": 0.02,
+  "width_mm": 0.25,
+  "length_mm": 40,
+  "copper_oz": 1,
+  "voltage": 3.3
+ }
+]

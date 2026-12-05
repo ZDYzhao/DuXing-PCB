@@ -1,0 +1,99 @@
+{
+ "board": {
+  "w": 35,
+  "h": 25,
+  "margin": 1
+ },
+ "components": [
+  {
+   "refdes": "J1",
+   "w": 9,
+   "h": 7,
+   "group": "connector"
+  },
+  {
+   "refdes": "U2",
+   "w": 5,
+   "h": 4,
+   "group": "power"
+  },
+  {
+   "refdes": "U1",
+   "w": 6,
+   "h": 5,
+   "group": "mcu"
+  },
+  {
+   "refdes": "Q1",
+   "w": 3,
+   "h": 3,
+   "group": "other"
+  },
+  {
+   "refdes": "L1",
+   "w": 4,
+   "h": 4,
+   "group": "power"
+  },
+  {
+   "refdes": "C1",
+   "w": 2,
+   "h": 1.2,
+   "group": "other"
+  },
+  {
+   "refdes": "C2",
+   "w": 2,
+   "h": 1.2,
+   "group": "other"
+  },
+  {
+   "refdes": "R1",
+   "w": 1.6,
+   "h": 0.8,
+   "group": "other"
+  },
+  {
+   "refdes": "R2",
+   "w": 1.6,
+   "h": 0.8,
+   "group": "other"
+  }
+ ],
+ "nets": [
+  {
+   "name": "+5V",
+   "nodes": [
+    "J1.1",
+    "U2.1",
+    "C1.1",
+    "L1.1"
+   ]
+  },
+  {
+   "name": "+3V3",
+   "nodes": [
+    "U2.3",
+    "U1.8",
+    "C2.1",
+    "R1.1"
+   ]
+  },
+  {
+   "name": "LED",
+   "nodes": [
+    "U1.3",
+    "Q1.1",
+    "R2.1"
+   ]
+  },
+  {
+   "name": "TIMER",
+   "nodes": [
+    "U1.7",
+    "R1.2",
+    "C2.2"
+   ]
+  }
+ ]
+}

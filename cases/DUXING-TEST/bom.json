@@ -1,0 +1,37 @@
+[
+ {
+  "refdes": "J1",
+  "part": "USB-C-16P",
+  "qty": 1,
+  "unit_cny": 1.8,
+  "source_url": "https://item.szlcsc.com/x1"
+ },
+ {
+  "refdes": "U2",
+  "part": "TP4056",
+  "qty": 1,
+  "unit_cny": 0.9,
+  "source_url": "https://item.szlcsc.com/x2"
+ },
+ {
+  "refdes": "U1",
+  "part": "NE555",
+  "qty": 1,
+  "unit_cny": 1.2,
+  "source_url": "https://item.szlcsc.com/x3"
+ },
+ {
+  "refdes": "L1",
+  "part": "10uH",
+  "qty": 1,
+  "unit_cny": 0.6,
+  "source_url": ""
+ },
+ {
+  "refdes": "D1",
+  "part": "调试 LED",
+  "qty": 1,
+  "unit_cny": 0.2,
+  "dnp": true
+ }
+]
