@@ -10,11 +10,11 @@
     "save"
   ],
   "errors": [],
-  "createProject": "4644e25f33b6ab4cca4e4029a7005acc45b1ebcfeceeacd9dc50937a8c108fc0",
+  "createProject": "5d20a029593a088a5c2987204a3251335a967740b5d7ad5354411580c1c0f15b",
   "openProject": true,
   "waitReady": true,
   "listPcbs": 1,
-  "openPcb": "f56e1e4eef54d32d@4644e25f33b6ab4cca4e4029a7005acc45b1ebcfeceeacd9dc50937a8c108fc0",
+  "openPcb": "54027b747267ced5@5d20a029593a088a5c2987204a3251335a967740b5d7ad5354411580c1c0f15b",
   "activatePcb": true,
   "lines": 103,
   "vias": 2,
@@ -58,9 +58,9 @@
                     "y": 61
                   },
                   "name": "copperThickness1oz",
-                  "obj1": "c14dc745ea59b5d4",
+                  "obj1": "4885375d030e21f7",
                   "obj1Type": "Track",
-                  "obj2": "682b8983412dd6ba",
+                  "obj2": "32efd8011ea54e70",
                   "obj2Type": "Via",
                   "minDistance": 0,
                   "clearance": 0.59843,
@@ -74,8 +74,8 @@
                 }
               },
               "objs": [
-                "c14dc745ea59b5d4",
-                "682b8983412dd6ba"
+                "4885375d030e21f7",
+                "32efd8011ea54e70"
               ],
               "globalIndex": "err5",
               "pos": {
@@ -128,9 +128,9 @@
                     "y": 61
                   },
                   "name": "copperThickness1oz",
-                  "obj1": "c14dc745ea59b5d4",
+                  "obj1": "4885375d030e21f7",
                   "obj1Type": "Track",
-                  "obj2": "682b8983412dd6ba",
+                  "obj2": "32efd8011ea54e70",
                   "obj2Type": "Hole",
                   "minDistance": 0,
                   "clearance": 0.6929000000000001,
@@ -145,8 +145,8 @@
                 }
               },
               "objs": [
-                "c14dc745ea59b5d4",
-                "682b8983412dd6ba"
+                "4885375d030e21f7",
+                "32efd8011ea54e70"
               ],
               "globalIndex": "err6",
               "pos": {
@@ -203,7 +203,7 @@
                     "y": 21.65
                   },
                   "name": "Common",
-                  "obj1": "643183ff89751075",
+                  "obj1": "8755460c8957b1de",
                   "obj1Type": "Track",
                   "net": "+5V",
                   "isFree": true,
@@ -215,7 +215,7 @@
                 }
               },
               "objs": [
-                "643183ff89751075"
+                "8755460c8957b1de"
               ],
               "globalIndex": "err7",
               "pos": {
@@ -257,7 +257,7 @@
                     "y": 45.25
                   },
                   "name": "Common",
-                  "obj1": "ab45bbc26b43d302",
+                  "obj1": "4a40deb4fa02a16b",
                   "obj1Type": "Track",
                   "net": "+3V3",
                   "isFree": true,
@@ -269,7 +269,7 @@
                 }
               },
               "objs": [
-                "ab45bbc26b43d302"
+                "4a40deb4fa02a16b"
               ],
               "globalIndex": "err8",
               "pos": {
@@ -311,7 +311,7 @@
                     "y": 38.4
                   },
                   "name": "Common",
-                  "obj1": "d79b6c7bad73e69c",
+                  "obj1": "5bcd1621c6108176",
                   "obj1Type": "Track",
                   "net": "LED",
                   "isFree": true,
@@ -323,7 +323,7 @@
                 }
               },
               "objs": [
-                "d79b6c7bad73e69c"
+                "5bcd1621c6108176"
               ],
               "globalIndex": "err9",
               "pos": {
@@ -347,5 +347,11 @@
       ]
     }
   ],
-  "save": true
+  "save": true,
+  "cleanup": {
+    "deleted": false,
+    "dirs_removed": [
+      "E:\\Documents\\LCEDA-Pro\\projects\\DUXING-TEST-auto-160821"
+    ]
+  }
 }

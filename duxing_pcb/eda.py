@@ -11,6 +11,7 @@ import json
 import os
 import subprocess
 import tempfile
+from pathlib import Path
 
 CLI = "lceda-pro"
 
@@ -90,3 +91,39 @@ def close(session: str, destroy: bool = True) -> None:
         run(cmd, timeout=60)
     except EdaError:
         pass
+
+CANDIDATE_ROOTS = [
+    Path.home() / "Documents" / "LCEDA-Pro" / "projects",
+    Path.home() / "Documents" / "lceda-pro" / "projects",
+] + [Path("%s:/Documents/LCEDA-Pro/projects" % d) for d in "CDEFGH"]
+
+
+def project_roots() -> list:
+    """Existing local project folders (the client keeps one directory per project)."""
+    import os
+    out = [p for p in CANDIDATE_ROOTS if p.is_dir()]
+    env = os.environ.get("LCEDA_PROJECTS_DIR")
+    if env and Path(env).is_dir():
+        out.append(Path(env))
+    return out
+
+
+def remove_probe_project(friendly_name: str) -> list:
+    """Delete local directories whose name matches the probe project.
+
+    The API deleteProject returns False while the project is open, so probe
+    projects would otherwise pile up on disk (16 of them once did). Only
+    directories whose name matches exactly or starts with "<name>" are removed.
+    """
+    import shutil
+    removed = []
+    for base in project_roots():
+        for entry in base.iterdir():
+            if not entry.is_dir():
+                continue
+            stem = entry.name[:-5] if entry.name.endswith(".eprj3") else entry.name
+            if stem == friendly_name or stem.startswith(friendly_name):
+                shutil.rmtree(entry, ignore_errors=True)
+                if not entry.exists():
+                    removed.append(str(entry))
+    return removed

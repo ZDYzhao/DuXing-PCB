@@ -73,12 +73,29 @@ def build_script(project_friendly: str, pcb_name: str, routes: dict,
 
 def build(routes: dict, project_friendly: str, pcb_name: str = "PCB1",
           width_mm: float = 0.25, hole_mil: int = 12, outer_mil: int = 24,
-          run_drc: bool = True) -> dict:
-    """Create the project, draw the routes, run DRC, save. Returns a report."""
+          run_drc: bool = True, keep: bool = False) -> dict:
+    """Create the project, draw the routes, run DRC, save.
+
+    Unless keep=True the probe project is deleted afterwards, so repeated runs do
+    not litter the workspace (16 leftover projects once said hello).
+    """
     script = build_script(project_friendly, pcb_name, routes, width_mm,
                           hole_mil, outer_mil, run_drc)
     session = eda.open_project(headless=True)
     try:
-        return eda.invoke(session, script, timeout_ms=180000)
+        rep = eda.invoke(session, script, timeout_ms=180000)
+        uuid = rep.get("createProject")
+        if uuid and not keep:
+            try:
+                cleanup_script = ("const ok = eda.dmt_Project.deleteProject(%s);"
+                                  "return { deleted: ok };" % json.dumps(uuid))
+                rep["cleanup"] = eda.invoke(session, cleanup_script, timeout_ms=30000)
+            except Exception as exc:  # cleanup must never hide a build result
+                rep["cleanup"] = {"error": str(exc)}
+        return rep
     finally:
         eda.close(session)
+        if not keep:
+            removed = eda.remove_probe_project(project_friendly)
+            rep.setdefault("cleanup", {})
+            rep["cleanup"]["dirs_removed"] = removed

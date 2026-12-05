@@ -10,6 +10,7 @@ from pathlib import Path
 from . import __version__
 from .check import check_doctor, check_sessions
 from .package import create_project, package_status
+from . import eda
 from .footprint import load_project_footprints
 from .footprint_export import export_footprints
 from .placement import parse_netlist, place
@@ -140,7 +141,7 @@ def cmd_route(args) -> int:
 def cmd_build(args) -> int:
     routes = json.loads(Path(args.routes).read_text(encoding="utf-8"))
     rep = build_board(routes, args.name, pcb_name=args.pcb,
-                      width_mm=args.width, run_drc=not args.no_drc)
+                      width_mm=args.width, run_drc=not args.no_drc, keep=args.keep)
     with Path(args.out).open("w", encoding="utf-8", newline="\n") as fh:
         fh.write(json.dumps(rep, ensure_ascii=False, indent=2))
     print("build steps: %s" % ", ".join(rep.get("steps", [])))
@@ -191,6 +192,32 @@ def cmd_sch(args) -> int:
     for v in res["violations"]:
         print("   %s %s" % (v["rule"], v["detail"]))
     return 0 if not res["violations"] else 1
+
+
+def cmd_cleanup(args) -> int:
+    script = "\n".join([
+        "const out = [];",
+        "const ids = await eda.dmt_Project.getAllProjectsUuid() || [];",
+        "for (const id of ids) {",
+        "  let info = null;",
+        "  try { info = await eda.dmt_Project.getProjectInfo(id); } catch (e) { continue; }",
+        "  const name = String((info && info.friendlyName) || \"\");",
+        "  if (name.toLowerCase().indexOf(%s) !== 0) continue;" % json.dumps(args.prefix.lower()),
+        "  if (%s) { const ok = eda.dmt_Project.deleteProject(id); out.push(name + (ok ? \" deleted\" : \" failed\")); }" % ("true" if args.yes else "false"),
+        "  else { out.push(name); }",
+        "}",
+        "return { items: out, total: ids.length };",
+    ])
+    session = eda.open_project(headless=True)
+    try:
+        rep = eda.invoke(session, script, timeout_ms=120000)
+    finally:
+        eda.close(session)
+    for item in rep.get("items", []):
+        print("   " + item)
+    if not rep.get("items"):
+        print("   (none)")
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -254,6 +281,7 @@ def build_parser() -> argparse.ArgumentParser:
     bl.add_argument("--width", type=float, default=0.25)
     bl.add_argument("--out", default="build-report.json")
     bl.add_argument("--no-drc", action="store_true")
+    bl.add_argument("--keep", action="store_true", help="keep the probe project (default: delete after run)")
     bl.set_defaults(func=cmd_build)
 
     fe = sub.add_parser("footprint-export", help="export footprints from the EDA library into the project")
@@ -267,6 +295,11 @@ def build_parser() -> argparse.ArgumentParser:
     sc.add_argument("--modules", default=None, help="refdes -> module name JSON")
     sc.add_argument("--out", default="sch-layout.json")
     sc.set_defaults(func=cmd_sch)
+
+    cl = sub.add_parser("cleanup", help="list/delete probe projects by name prefix")
+    cl.add_argument("--prefix", default="duxing-test")
+    cl.add_argument("--yes", action="store_true", help="actually delete (otherwise list only)")
+    cl.set_defaults(func=cmd_cleanup)
 
     c = sub.add_parser("check", help="connection and session checks")
     c.add_argument("what", choices=["doctor", "sessions"])
