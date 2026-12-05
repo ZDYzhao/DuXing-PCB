@@ -120,10 +120,33 @@ def _to_segments(path, grid_mm):
     return segs, vias
 
 
+def _pad_center(pads: dict, centre: dict, node: str) -> tuple:
+    """Absolute pin position: the pad when known, otherwise the part centre."""
+    ref, _, pad_no = node.partition(".")
+    if ref in pads and pad_no in pads[ref]:
+        px, py, _pw, _ph = pads[ref][pad_no]
+        return (px, py)
+    return centre.get(ref, (0.0, 0.0))
+
+
+def _abs_pads(placements: list, footprints: dict) -> dict:
+    """refdes -> {pad_number: (x, y, w, h)} in board coordinates."""
+    out = {}
+    for p in placements:
+        fp = (footprints or {}).get(p["refdes"])
+        if fp is None:
+            continue
+        cx = p["x"] + p["w"] / 2
+        cy = p["y"] + p["h"] / 2
+        out[p["refdes"]] = {pad["number"]: (pad["x"], pad["y"], pad["w"], pad["h"])
+                            for pad in fp.absolute_pads(cx, cy)}
+    return out
+
+
 def route(board_w: float, board_h: float, placements: list, nets: list,
           width_mm: float = 0.25, clearance_mm: float = 0.3,
-          grid_mm: float = 1.0, layers: int = 2) -> dict:
-    """Route every net between component centres (v0: pin = part centre)."""
+          grid_mm: float = 1.0, layers: int = 2, footprints: dict = None) -> dict:
+    """Route every net pad-to-pad when footprints are known, else centre-to-centre."""
     grid = Grid(board_w, board_h, grid_mm, layers)
     centre = {}
     rect = {}
@@ -137,18 +160,20 @@ def route(board_w: float, board_h: float, placements: list, nets: list,
             grid.block_rect(layer, p["x"] - pad, p["y"] - pad,
                             p["x"] + p["w"] + pad, p["y"] + p["h"] + pad)
 
+    pads = _abs_pads(placements, footprints)
     used = {i: {} for i in range(layers)}
     radius = max(1, int((clearance_mm + width_mm) // grid_mm) + 1)
     segments, vias, unrouted = [], [], []
     for net in nets:
-        nodes = [n.split(".")[0] for n in net.get("nodes", [])]
-        nodes = [n for n in nodes if n in centre]
-        for a, b in zip(nodes, nodes[1:]):
-            start = grid.idx(*centre[a])
-            goal = grid.idx(*centre[b])
-            # v0 has no pin geometry: the pin is the part centre, which sits inside
-            # its own pad clearance. Open only the two endpoint parts' own cells so the
-            # route can leave the pad; every other obstacle stays blocked.
+        raw = [n for n in net.get("nodes", []) if n.split(".")[0] in centre]
+        for na, nb in zip(raw, raw[1:]):
+            a, b = na.split(".")[0], nb.split(".")[0]
+            pin_a = _pad_center(pads, centre, na)
+            pin_b = _pad_center(pads, centre, nb)
+            start = grid.idx(*pin_a)
+            goal = grid.idx(*pin_b)
+            # open the two pads and the strip from pad to part body so the trace can
+            # escape; everything else (courtyards, other nets) stays blocked
             for ref in (a, b):
                 x, y, w, h = rect[ref]
                 pad = clearance_mm + width_mm / 2

@@ -65,6 +65,25 @@ class RouterTests(unittest.TestCase):
     def test_router_still_routes_when_space_is_tight(self):
         res = route(30, 20, PLACE, NETS, grid_mm=0.5)
         self.assertEqual(res["unrouted"], [])
+    def test_route_uses_pad_positions_when_footprints_given(self):
+        from duxing_pcb.footprint import Footprint, Pad
+        fps = {
+            "A": Footprint("A", "X", "0603", 1.6, 0.8, 2.0, 1.2,
+                           [Pad("1", -0.8, 0, 0.8, 0.8), Pad("2", 0.8, 0, 0.8, 0.8)]),
+            "B": Footprint("B", "Y", "0603", 1.6, 0.8, 2.0, 1.2,
+                           [Pad("1", -0.8, 0, 0.8, 0.8), Pad("2", 0.8, 0, 0.8, 0.8)]),
+        }
+        place = [{"refdes": "A", "x": 2, "y": 5, "w": 2, "h": 1.2},
+                 {"refdes": "B", "x": 20, "y": 5, "w": 2, "h": 1.2}]
+        nets = [{"name": "N", "nodes": ["A.2", "B.1"]}]
+        res = route(30, 20, place, nets, grid_mm=0.5, footprints=fps)
+        self.assertEqual(res["unrouted"], [])
+        segs = res["segments"]
+        xs = [p["x"] for s in segs for p in s["points"]]
+        # A.2 pad sits at x = 2+1+0.8 = 3.8 ; B.1 pad at 20+1-0.8 = 20.2
+        self.assertLessEqual(min(xs), 4.01)
+        self.assertGreaterEqual(max(xs), 19.99)
+
     def test_mil_conversion(self):
         self.assertEqual(mm_to_mil(1.0), 39)
         self.assertEqual(mm_to_mil(25.4), 1000)

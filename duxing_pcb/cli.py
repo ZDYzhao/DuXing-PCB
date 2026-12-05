@@ -10,6 +10,7 @@ from pathlib import Path
 from . import __version__
 from .check import check_doctor, check_sessions
 from .package import create_project, package_status
+from .footprint import load_project_footprints
 from .placement import parse_netlist, place
 from .router import route, to_eda_js
 from .builder import build as build_board
@@ -99,7 +100,9 @@ def cmd_spec(args) -> int:
 def cmd_place(args) -> int:
     data = json.loads(Path(args.netlist).read_text(encoding="utf-8"))
     board, parts, nets = parse_netlist(data)
-    res = place(board, parts, nets, solver=args.solver, seed=args.seed, iters=args.iters)
+    fps = load_project_footprints(args.project) if args.project else {}
+    res = place(board, parts, nets, solver=args.solver, seed=args.seed, iters=args.iters,
+                footprints=fps)
     with Path(args.out).open("w", encoding="utf-8", newline="\n") as fh:
         fh.write(json.dumps(res, ensure_ascii=False, indent=2))
     print("OK placement[%s]: %d/%d, total hpwl=%.1f" % (
@@ -114,9 +117,10 @@ def cmd_route(args) -> int:
     net = json.loads(Path(args.netlist).read_text(encoding="utf-8"))
     board, parts, nets = parse_netlist(net)
     placement = json.loads(Path(args.placement).read_text(encoding="utf-8"))
+    fps = load_project_footprints(args.project) if args.project else {}
     res = route(board.w, board.h, placement["placements"], nets,
                 width_mm=args.width, clearance_mm=args.clearance,
-                grid_mm=args.grid, layers=args.layers)
+                grid_mm=args.grid, layers=args.layers, footprints=fps)
     with Path(args.out).open("w", encoding="utf-8", newline="\n") as fh:
         fh.write(json.dumps(res, ensure_ascii=False, indent=2))
     print("OK route: %d segments, %d vias, %d unrouted (grid %.1fmm, %d layers)" % (
@@ -183,6 +187,7 @@ def build_parser() -> argparse.ArgumentParser:
     pc.add_argument("--netlist", required=True)
     pc.add_argument("--out", default="placement.json")
     pc.add_argument("--solver", choices=["greedy", "anneal"], default="greedy")
+    pc.add_argument("--project", default=None, help="load footprints from <project>/元器件的封装和模型",)
     pc.add_argument("--seed", type=int, default=0)
     pc.add_argument("--iters", type=int, default=2000)
     pc.set_defaults(func=cmd_place)
@@ -195,6 +200,7 @@ def build_parser() -> argparse.ArgumentParser:
     rt.add_argument("--clearance", type=float, default=0.3)
     rt.add_argument("--grid", type=float, default=1.0)
     rt.add_argument("--layers", type=int, default=2)
+    rt.add_argument("--project", default=None, help="load footprints from <project>/元器件的封装和模型")
     rt.add_argument("--emit-js", default=None, help="write an EasyEDA invoke snippet")
     rt.set_defaults(func=cmd_route)
 

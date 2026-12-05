@@ -17,7 +17,7 @@ DuXing-PCB 把这些决定提前成一份**机器可查的契约**，并在每�
 ③ 规格三件套（SDD：requirements / design / tasks，人审核后才动手）
 ④ 选型与 BOM（带立创链接；DNP 不贴件单列、不计成本）
 ⑤ AI 画原理图 → 人工审核定稿
-⑥ AI 画 PCB → 人工修改
+⑥ 取封装（焊盘/本体/3D）→ 按真实几何摆放 → 按焊盘布线 → 写进工程 → 原生 DRC
 ⑦ 跑闸门（契约 + DRC + 载流/温升/IR）+ 生成工程解读
 ```
 
@@ -34,6 +34,8 @@ DuXing-PCB 把这些决定提前成一份**机器可查的契约**，并在每�
 | 目标卡（C1–C9 锁定约束 + A1–A6 闸门） | ✅ |
 | 载流 / 温升 / IR drop / 稳态结温 | ✅ IPC-2221 + Rθja |
 | 布局求解（greedy / anneal 双后端） | ✅ 可复现，见 [docs/placement.md](docs/placement.md) |
+| 封装模型（焊盘坐标/本体的 courtyard） | ✅ `footprint.py`，布局与布线都用它 |
+| 布线（迷宫 + 异网间距 + 焊盘起止） | ✅ `router.py`，输出映射 EDA 图元 |
 | 规则目录（布线 29 + 原理图 22） | ✅ 51 条，机读；4 条已实现、45 条待实现、2 条需人工 |
 | EDA 桥连接（无头会话 + `invoke` 跑 JS） | ✅ 实测 `connected:true` |
 | 规格三件套（requirements / design / tasks） | ✅ 生成器不覆盖人工改动 |

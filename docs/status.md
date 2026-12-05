@@ -13,7 +13,8 @@
 | `report.py` | 工程解读 + 计算明细（成本、DNP、逐条走线计算） | 5 测试 |
 | `physics.py` | 载流/温升/IR drop/结温/反推线宽（IPC-2221 + Rθja） | 9 测试 |
 | `eda.py` | 无头会话 + `invoke` 跑 JS（eda API 119 组） | 实测通 |
-| `placement.py` | 两套求解器：greedy（可解释）/ anneal（质量好），同接口切换 | 8 测试 |
+| `footprint.py` | 封装模型：本体/ courtyard / 焊盘坐标，按 refdes 载入 | 3 测试 |
+| `placement.py` | 两套求解器：greedy（可解释）/ anneal（质量好）；**有封装时用 courtyard 尺寸与真实焊盘算 HPWL** | 8 测试 |
 | `router.py` | 确定性迷宫布线（2 层 + 过孔 + 异网间距），输出映射 EasyEDA 图元（mil） | 8 测试 |
 | `builder.py` | 建工程/建 PCB/写线写孔/原生 DRC/保存，全链路实测通 | 无自动化测试（需本机客户端） |
 | `rules.py` | 51 条规则机读、tier 分级（hard 11/default 8/decision 32） | 8 测试 |
@@ -25,7 +26,7 @@
 
 | # | 缺口 | 影响 |
 |---|---|---|
-| A0 | 器件未实例化进 PCB → 读不到焊盘；焊盘几何要用 `PCB_PrimitivePad.getAll()` 取（`get([id])` 无效） | 走线仍从器件中心出发，DRC 过不了 |
+| A0 | 封装数据来源：目前是手写 JSON（示例见 `cases/DUXING-TEST/元器件的封装和模型/`）；**待接 EasyEDA 库自动导出**（`lib_Device`/`lib_Footprint` + `PC B_PrimitivePad.getAll()`） | 覆盖不全时，没封装的器件仍退回器件中心 |
 
 ### A. 主逻辑：缺"生成"
 

@@ -68,16 +68,31 @@ def _net_of(nets: list, refdes: str) -> list:
     return out
 
 
-def _hpwl(part: Part, placed: list, nets: list) -> float:
+def _pin_xy(part: Part, node: str, footprints: dict) -> tuple:
+    """Absolute pad position when the footprint is known, else the body centre."""
+    ref, _, pad_no = node.partition(".")
+    fp = (footprints or {}).get(ref)
+    if fp is not None and pad_no:
+        pad = fp.pad_by_number(pad_no)
+        if pad is not None:
+            return (part.x + part.w / 2 + pad.x, part.y + part.h / 2 + pad.y)
+    return (part.cx, part.cy)
+
+
+def _hpwl(part: Part, placed: list, nets: list, footprints: dict = None) -> float:
     """Sum of net bounding-box half perimeters once this part is included."""
     total = 0.0
     by_ref = {p.refdes: p for p in placed}
     for net in _net_of(nets, part.refdes):
-        pts = [(part.cx, part.cy)]
+        pts = []
         for node in net.get("nodes", []):
             ref = node.split(".")[0]
-            if ref in by_ref:
-                pts.append((by_ref[ref].cx, by_ref[ref].cy))
+            if ref == part.refdes:
+                pts.append(_pin_xy(part, node, footprints))
+            elif ref in by_ref:
+                pts.append(_pin_xy(by_ref[ref], node, footprints))
+        if len(pts) < 2:
+            continue
         if len(pts) < 2:
             continue
         xs = [p[0] for p in pts]
@@ -86,7 +101,7 @@ def _hpwl(part: Part, placed: list, nets: list) -> float:
     return total
 
 
-def _total_hpwl(placed: list, nets: list) -> float:
+def _total_hpwl(placed: list, nets: list, footprints: dict = None) -> float:
     """Global HPWL: every net counted once, using current positions."""
     by_ref = {p.refdes: p for p in placed}
     total = 0.0
@@ -95,7 +110,7 @@ def _total_hpwl(placed: list, nets: list) -> float:
         for node in net.get("nodes", []):
             ref = node.split(".")[0]
             if ref in by_ref:
-                pts.append((by_ref[ref].cx, by_ref[ref].cy))
+                pts.append(_pin_xy(by_ref[ref], node, footprints))
         if len(pts) < 2:
             continue
         xs = [p[0] for p in pts]
@@ -105,7 +120,7 @@ def _total_hpwl(placed: list, nets: list) -> float:
 
 
 def _anneal(board: Board, placed: list, nets: list, clearance: float,
-            seed: int, iters: int) -> None:
+            seed: int, iters: int, footprints: dict = None) -> None:
     """Improve a legal placement by simulated annealing. Deterministic per seed."""
     import math
     import random
@@ -113,7 +128,7 @@ def _anneal(board: Board, placed: list, nets: list, clearance: float,
     rng = random.Random(seed)
     if not placed:
         return
-    cur = _total_hpwl(placed, nets)
+    cur = _total_hpwl(placed, nets, footprints)
     best = cur
     best_pos = [(p.x, p.y) for p in placed]
     t = max(cur * 0.2, 1.0)
@@ -128,7 +143,7 @@ def _anneal(board: Board, placed: list, nets: list, clearance: float,
             p.x, p.y = ox, oy
             t *= alpha
             continue
-        cand = _total_hpwl(placed, nets)
+        cand = _total_hpwl(placed, nets, footprints)
         delta = cand - cur
         if delta <= 0 or rng.random() < math.exp(-delta / max(t, 1e-6)):
             cur = cand
@@ -145,7 +160,7 @@ def _anneal(board: Board, placed: list, nets: list, clearance: float,
 
 def place(board: Board, parts: list, nets: list, clearance: float = 0.3,
           step: float = 1.0, solver: str = "greedy", seed: int = 0,
-          iters: int = 2000) -> dict:
+          iters: int = 2000, footprints: dict = None) -> dict:
     """Place every part.
 
     solver="greedy"  - deterministic rule order + HPWL best-position (fast, explainable)
@@ -159,6 +174,9 @@ def place(board: Board, parts: list, nets: list, clearance: float = 0.3,
     violations: list = []
 
     for part in queue:
+        fp = (footprints or {}).get(part.refdes)
+        if fp is not None:
+            part.w, part.h = fp.courtyard_w, fp.courtyard_h
         best = None
         y = board.margin
         while y + part.h <= board.h - board.margin + 1e-9:
@@ -166,7 +184,7 @@ def place(board: Board, parts: list, nets: list, clearance: float = 0.3,
             while x + part.w <= board.w - board.margin + 1e-9:
                 cand = Part(part.refdes, part.w, part.h, part.group, x, y)
                 if not any(_overlaps(cand, q, clearance) for q in placed):
-                    score = _hpwl(cand, placed, nets)
+                    score = _hpwl(cand, placed, nets, footprints)
                     if best is None or score < best[0] - 1e-9:
                         best = (score, x, y)
                 x += step
@@ -181,7 +199,7 @@ def place(board: Board, parts: list, nets: list, clearance: float = 0.3,
         placed.append(part)
 
     if solver == "anneal":
-        _anneal(board, placed, nets, clearance, seed, iters)
+        _anneal(board, placed, nets, clearance, seed, iters, footprints)
         for p in placed:
             p.reason = "group=%s, annealed(seed=%d)" % (p.group, seed)
 
@@ -194,6 +212,6 @@ def place(board: Board, parts: list, nets: list, clearance: float = 0.3,
         "placements": [{"refdes": p.refdes, "x": round(p.x, 2), "y": round(p.y, 2),
                         "w": p.w, "h": p.h, "group": p.group, "reason": p.reason} for p in placed],
         "stats": {"requested": len(parts), "placed": len(placed), "solver": solver,
-                  "total_hpwl": round(_total_hpwl(placed, nets), 2)},
+                  "total_hpwl": round(_total_hpwl(placed, nets, footprints), 2)},
         "violations": violations,
     }
