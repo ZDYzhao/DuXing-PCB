@@ -103,11 +103,13 @@ physics.junction_temp(1.0, 50, 25)      # 1 W、Rθja 50 ℃/W、环温 25 ℃ �
 | [docs/rules-layout.md](docs/rules-layout.md) | 布线规则 21 条：几何/电源回流/热/DFM/可读性 |
 | [docs/rules-schematic.md](docs/rules-schematic.md) | 原理图规范 20 条：**分区、框线、文本标注**、流向、命名、排版 |
 | [rules/catalog.json](rules/catalog.json) | 机读目录，与文档同源；每条标 `code` / `model` / `human` |
+| [docs/rules-ai.md](docs/rules-ai.md) | **AI 执行规范**：元规则、优先级、HARD/DEFAULT/IF-THEN、NEVER、ASK、审查输出格式 |
 | [docs/rules-handbook.md](docs/rules-handbook.md) | 团队规则全书（23 章 256 节），**人工查阅用，不作闸门** |
 
 规则状态：**已实现 4 / 待实现 45 / 需人工 2**。
 
-结构：**P 组**（几何/回流，21 条）+ **D 组**（设计决策 8 条：3W、泪滴、铜连接方式、网格铜、20H、铺铜大电流、阻抗、拐角）+ **T 组**（热 3 条）+ **R 组**（可读/可测 3 条）。
+结构：**P 组**（几何/回流 21）+ **D 组**（设计决策 8：3W、泪滴、铜连接、网格铜、20H、铺铜载流、阻抗、拐角）+ **T 组**（热 3）+ **R 组**（可读/可测 3）。
+按紧要程度分三级：**hard 11 / default 8 / decision 32**，与 [rules-ai.md](docs/rules-ai.md) 的 HARD/DEFAULT/IF-THEN 一一对应。
 只有 EDA 原生 DRC 能拦的工艺阈值不重复写。
 ```python
 from duxing_pcb import rules

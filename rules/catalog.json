@@ -7,7 +7,8 @@
   "status": "todo",
   "source": "handbook §4.3",
   "impl": "own-code",
-  "note": "原 P1；前置判据"
+  "note": "原 P1；前置判据",
+  "tier": "decision"
  },
  {
   "id": "P2",
@@ -16,7 +17,8 @@
   "check": "code",
   "status": "todo",
   "source": "handbook §6.6",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "hard"
  },
  {
   "id": "P3",
@@ -25,7 +27,8 @@
   "check": "code",
   "status": "todo",
   "source": "handbook §4.7",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "hard"
  },
  {
   "id": "P4",
@@ -34,7 +37,8 @@
   "check": "code",
   "status": "todo",
   "source": "handbook §6.7/§8.7",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "hard"
  },
  {
   "id": "P5",
@@ -43,7 +47,8 @@
   "check": "code",
   "status": "todo",
   "source": "handbook §5.7",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "default"
  },
  {
   "id": "P6",
@@ -52,7 +57,8 @@
   "check": "code",
   "status": "todo",
   "source": "handbook §15.5",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "hard"
  },
  {
   "id": "P7",
@@ -61,7 +67,8 @@
   "check": "code",
   "status": "todo",
   "source": "handbook §6.7",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "default"
  },
  {
   "id": "P8",
@@ -70,7 +77,8 @@
   "check": "code",
   "status": "todo",
   "source": "handbook §15.4",
-  "impl": "own-physics"
+  "impl": "own-physics",
+  "tier": "decision"
  },
  {
   "id": "P9",
@@ -80,7 +88,8 @@
   "status": "todo",
   "source": "handbook §6.5",
   "impl": "own-code",
-  "note": "灯定口径"
+  "note": "灯定口径",
+  "tier": "hard"
  },
  {
   "id": "P10",
@@ -89,7 +98,8 @@
   "check": "code",
   "status": "todo",
   "source": "field-practice",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "hard"
  },
  {
   "id": "P11",
@@ -98,7 +108,8 @@
   "check": "code",
   "status": "todo",
   "source": "field-practice",
-  "impl": "own-physics"
+  "impl": "own-physics",
+  "tier": "decision"
  },
  {
   "id": "P12",
@@ -107,7 +118,8 @@
   "check": "code",
   "status": "todo",
   "source": "handbook §7.4.3",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "decision"
  },
  {
   "id": "P13",
@@ -116,7 +128,8 @@
   "check": "code",
   "status": "todo",
   "source": "handbook §9.2",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "hard"
  },
  {
   "id": "P14",
@@ -125,7 +138,8 @@
   "check": "code",
   "status": "todo",
   "source": "handbook §8.4",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "hard"
  },
  {
   "id": "T1",
@@ -135,7 +149,8 @@
   "status": "done",
   "source": "datasheet Rth",
   "impl": "own-physics",
-  "note": "physics.junction_temp"
+  "note": "physics.junction_temp",
+  "tier": "hard"
  },
  {
   "id": "T2",
@@ -144,7 +159,8 @@
   "check": "code",
   "status": "todo",
   "source": "handbook §16.2",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "decision"
  },
  {
   "id": "T3",
@@ -153,7 +169,8 @@
   "check": "code",
   "status": "todo",
   "source": "handbook §16.9",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "decision"
  },
  {
   "id": "R1",
@@ -162,7 +179,8 @@
   "check": "code",
   "status": "todo",
   "source": "convention",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "default"
  },
  {
   "id": "R2",
@@ -172,7 +190,8 @@
   "status": "todo",
   "source": "convention",
   "impl": "own-geometry",
-  "note": "合并原 A5 与 E3"
+  "note": "合并原 A5 与 E3",
+  "tier": "hard"
  },
  {
   "id": "R3",
@@ -181,7 +200,8 @@
   "check": "human",
   "status": "human",
   "source": "convention",
-  "impl": "human"
+  "impl": "human",
+  "tier": "decision"
  },
  {
   "id": "S-1.1",
@@ -190,7 +210,8 @@
   "check": "code",
   "status": "todo",
   "source": "schematic-readability",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "decision"
  },
  {
   "id": "S-1.2",
@@ -199,7 +220,8 @@
   "check": "code",
   "status": "todo",
   "source": "schematic-readability",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "decision"
  },
  {
   "id": "S-1.3",
@@ -208,7 +230,8 @@
   "check": "code",
   "status": "todo",
   "source": "schematic-readability",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "decision"
  },
  {
   "id": "S-1.4",
@@ -217,7 +240,8 @@
   "check": "code",
   "status": "todo",
   "source": "schematic-readability",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "decision"
  },
  {
   "id": "S-2.1",
@@ -226,7 +250,8 @@
   "check": "code",
   "status": "todo",
   "source": "schematic-readability",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "decision"
  },
  {
   "id": "S-2.2",
@@ -235,7 +260,8 @@
   "check": "code",
   "status": "todo",
   "source": "schematic-readability",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "decision"
  },
  {
   "id": "S-2.3",
@@ -244,7 +270,8 @@
   "check": "code",
   "status": "todo",
   "source": "schematic-readability",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "decision"
  },
  {
   "id": "S-2.4",
@@ -253,7 +280,8 @@
   "check": "code",
   "status": "todo",
   "source": "convention",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "decision"
  },
  {
   "id": "S-2.5",
@@ -263,7 +291,8 @@
   "status": "todo",
   "source": "schematic-readability",
   "impl": "own-geometry",
-  "note": "只框符号本体算不合格"
+  "note": "只框符号本体算不合格",
+  "tier": "decision"
  },
  {
   "id": "S-3.1",
@@ -272,7 +301,8 @@
   "check": "code",
   "status": "todo",
   "source": "schematic-readability",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "decision"
  },
  {
   "id": "S-3.2",
@@ -281,7 +311,8 @@
   "check": "code",
   "status": "todo",
   "source": "schematic-readability",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "decision"
  },
  {
   "id": "S-3.3",
@@ -290,7 +321,8 @@
   "check": "code",
   "status": "todo",
   "source": "convention",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "decision"
  },
  {
   "id": "S-4.1",
@@ -300,7 +332,8 @@
   "status": "done",
   "source": "convention",
   "impl": "own-code",
-  "note": "rules.check_net_name"
+  "note": "rules.check_net_name",
+  "tier": "decision"
  },
  {
   "id": "S-4.2",
@@ -310,7 +343,8 @@
   "status": "done",
   "source": "convention",
   "impl": "own-code",
-  "note": "rules.check_refdes"
+  "note": "rules.check_refdes",
+  "tier": "decision"
  },
  {
   "id": "S-4.3",
@@ -319,7 +353,8 @@
   "check": "code",
   "status": "todo",
   "source": "convention",
-  "impl": "own-code"
+  "impl": "own-code",
+  "tier": "decision"
  },
  {
   "id": "S-5.1",
@@ -328,7 +363,8 @@
   "check": "code",
   "status": "todo",
   "source": "convention",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "decision"
  },
  {
   "id": "S-5.2",
@@ -337,7 +373,8 @@
   "check": "code",
   "status": "todo",
   "source": "convention",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "decision"
  },
  {
   "id": "S-5.3",
@@ -346,7 +383,8 @@
   "check": "human",
   "status": "human",
   "source": "convention",
-  "impl": "human"
+  "impl": "human",
+  "tier": "decision"
  },
  {
   "id": "S-6.1",
@@ -355,7 +393,8 @@
   "check": "code",
   "status": "todo",
   "source": "schematic-readability",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "decision"
  },
  {
   "id": "S-6.2",
@@ -364,7 +403,8 @@
   "check": "code",
   "status": "todo",
   "source": "schematic-readability",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "decision"
  },
  {
   "id": "S-6.3",
@@ -373,7 +413,8 @@
   "check": "code",
   "status": "todo",
   "source": "schematic-readability",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "decision"
  },
  {
   "id": "S-6.4",
@@ -382,7 +423,8 @@
   "check": "code",
   "status": "todo",
   "source": "schematic-readability",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "decision"
  },
  {
   "id": "P15",
@@ -392,7 +434,8 @@
   "status": "done",
   "source": "IPC-2221 + Ohm",
   "impl": "own-physics",
-  "note": "physics.trace_current / width_for_current；压降版待补"
+  "note": "physics.trace_current / width_for_current；压降版待补",
+  "tier": "hard"
  },
  {
   "id": "D1",
@@ -401,7 +444,8 @@
   "check": "code",
   "status": "todo",
   "source": "handbook §4.4",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "default"
  },
  {
   "id": "D2",
@@ -410,7 +454,8 @@
   "check": "code",
   "status": "todo",
   "source": "handbook §7.4.4",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "decision"
  },
  {
   "id": "D3",
@@ -419,7 +464,8 @@
   "check": "code",
   "status": "todo",
   "source": "handbook §15.6",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "default"
  },
  {
   "id": "D4",
@@ -428,7 +474,8 @@
   "check": "code",
   "status": "todo",
   "source": "handbook §15.8",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "default"
  },
  {
   "id": "D5",
@@ -437,7 +484,8 @@
   "check": "code",
   "status": "todo",
   "source": "handbook §15.9",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "default"
  },
  {
   "id": "D6",
@@ -446,7 +494,8 @@
   "check": "code",
   "status": "todo",
   "source": "handbook §15.3",
-  "impl": "own-physics"
+  "impl": "own-physics",
+  "tier": "decision"
  },
  {
   "id": "D7",
@@ -455,7 +504,8 @@
   "check": "code",
   "status": "todo",
   "source": "handbook §3.5",
-  "impl": "own-physics"
+  "impl": "own-physics",
+  "tier": "decision"
  },
  {
   "id": "D8",
@@ -464,6 +514,7 @@
   "check": "code",
   "status": "todo",
   "source": "handbook §7.3",
-  "impl": "own-geometry"
+  "impl": "own-geometry",
+  "tier": "default"
  }
 ]

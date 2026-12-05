@@ -15,6 +15,7 @@ CATALOG_PATH = Path(__file__).resolve().parent.parent / "rules" / "catalog.json"
 VALID_STATUS = {"done", "todo", "model", "human"}
 VALID_CHECK = {"code", "model", "human"}
 VALID_IMPL = {"own-physics", "own-code", "own-geometry", "native-drc", "kicad-cli", "model", "human"}
+VALID_TIER = {"hard", "default", "decision"}
 
 
 class RuleError(ValueError):
@@ -38,6 +39,8 @@ def validate(rules: list) -> None:
         seen.add(r["id"])
         if r["status"] not in VALID_STATUS:
             raise RuleError("%s has invalid status %r" % (r["id"], r["status"]))
+        if r.get("tier") is not None and r["tier"] not in VALID_TIER:
+            raise RuleError("%s has invalid tier %r" % (r["id"], r["tier"]))
         if r["impl"] not in VALID_IMPL:
             raise RuleError("%s has invalid impl %r" % (r["id"], r["impl"]))
         if r["check"] not in VALID_CHECK:
@@ -57,6 +60,11 @@ def enforceable(rules: list = None) -> list:
 
 def not_enforced(rules: list = None) -> list:
     return [r for r in (rules or load_catalog()) if r["status"] != "done"]
+
+
+def by_tier(tier: str, rules: list = None) -> list:
+    """hard / default / decision, mirroring docs/rules-ai.md."""
+    return [r for r in (rules or load_catalog()) if r.get("tier") == tier]
 
 
 POWER_NAMES = re.compile(r"^\+(\d+V\d*|VDC|VBAT|VBUS)$|^GND$|^AGND$|^DGND$")
