@@ -10,6 +10,7 @@ from pathlib import Path
 from . import __version__
 from .check import check_doctor, check_sessions
 from .package import create_project, package_status
+from .placement import parse_netlist, place
 from .report import write_explanation
 from .sdd import write_spec
 from .plan import build_plan
@@ -92,6 +93,18 @@ def cmd_spec(args) -> int:
     return 0
 
 
+def cmd_place(args) -> int:
+    data = json.loads(Path(args.netlist).read_text(encoding="utf-8"))
+    board, parts, nets = parse_netlist(data)
+    res = place(board, parts, nets)
+    Path(args.out).write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("OK placement: %d/%d, total hpwl=%.1f" % (
+        res["stats"]["placed"], res["stats"]["requested"], res["stats"]["total_hpwl"]))
+    for v in res["violations"]:
+        print("   VIOLATION %s: %s (%s)" % (v["refdes"], v["kind"], v["detail"]))
+    return 0 if not res["violations"] else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="duxing-pcb", description="Contract-first PCB agent")
     p.add_argument("--version", action="version", version=__version__)
@@ -124,6 +137,11 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("project")
     sp.add_argument("--force", action="store_true", help="overwrite human-edited spec files")
     sp.set_defaults(func=cmd_spec)
+
+    pc = sub.add_parser("place", help="deterministic rule-greedy placement from a netlist")
+    pc.add_argument("--netlist", required=True)
+    pc.add_argument("--out", default="placement.json")
+    pc.set_defaults(func=cmd_place)
 
     c = sub.add_parser("check", help="connection and session checks")
     c.add_argument("what", choices=["doctor", "sessions"])
