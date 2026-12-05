@@ -39,6 +39,11 @@ class IrDropTests(unittest.TestCase):
         b = physics.ir_drop(2, 20, 20)
         self.assertAlmostEqual(b / a, 2.0, places=6)
 
+    def test_width_for_current_matches_kicad_tools_golden(self):
+        # kicad-tools (MIT) golden values: 15 A / 2 oz / 10 C
+        self.assertAlmostEqual(physics.width_for_current(15, 2, 10, internal=False), 6.29, places=1)
+        self.assertAlmostEqual(physics.width_for_current(15, 2, 10, internal=True), 16.37, places=1)
+
     def test_margin_shape(self):
         m = physics.check_margin(90, 100, "tj")
         self.assertTrue(m["ok"])

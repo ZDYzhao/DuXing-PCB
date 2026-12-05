@@ -76,6 +76,21 @@ def junction_temp(power_w: float, theta_ja_c_per_w: float, ambient_c: float) -> 
     return ambient_c + power_w * theta_ja_c_per_w
 
 
+def width_for_current(current_a: float, thickness_oz: float = 1.0,
+                      delta_t_c: float = 10.0, internal: bool = False) -> float:
+    """Minimum trace width in mm for a current and allowed rise (IPC-2221).
+
+    Golden cross-check against kicad-tools (MIT): 15 A, 2 oz, 10 C gives
+    6.29 mm external and 16.37 mm internal.
+    """
+    if current_a <= 0:
+        raise PhysicsError("current must be positive")
+    k = 0.024 if internal else 0.048
+    area_mil2 = (current_a / (k * delta_t_c ** 0.44)) ** (1 / 0.725)
+    width_mil = area_mil2 / (thickness_oz * COPPER_OZ_MIL)
+    return width_mil * MIL * 1000.0  # mil -> mm
+
+
 def check_margin(measured: float, limit: float, kind: str) -> dict:
     """Uniform PASS/FAIL shape so every result can be reported the same way."""
     ratio = measured / limit if limit else float("inf")

@@ -80,6 +80,15 @@ rules.enforceable()      # 只有 done 的能出现在 PASS/FAIL 里
 rules.not_enforced()     # 其余必须写进"未验项"，不许假装通过
 ```
 
+## 不造轮子
+
+| 环节 | 采用现成 | 许可 |
+|---|---|---|
+| 几何/工艺 DRC | EasyEDA 原生 DRC；更细规则走 `kicad-cli pcb drc` | 内置 / GPL（调用不传染） |
+| 载流与 IPC-2221 | 复用 `kicad-tools` 的 ampacity 规则做交叉校验（golden 值一致） | MIT |
+| 原理图可读性规范 | 口径对齐 `schematic-readability`（门禁 + 评分双层） | MIT |
+| 跨分割 / 回流孔 / 浮岛铜 / 去耦就近 | **没有现成实现，只有这四类自己做** | — |
+
 ## 三个案例
 
 | 案例 | 内容 | 状态 |

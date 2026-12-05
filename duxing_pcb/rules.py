@@ -14,6 +14,7 @@ from pathlib import Path
 CATALOG_PATH = Path(__file__).resolve().parent.parent / "rules" / "catalog.json"
 VALID_STATUS = {"done", "todo", "model", "human"}
 VALID_CHECK = {"code", "model", "human"}
+VALID_IMPL = {"own-physics", "own-code", "own-geometry", "native-drc", "kicad-cli", "model", "human"}
 
 
 class RuleError(ValueError):
@@ -29,7 +30,7 @@ def load_catalog(path: Path = None) -> list:
 def validate(rules: list) -> None:
     seen = set()
     for r in rules:
-        for key in ("id", "area", "title", "check", "status", "source"):
+        for key in ("id", "area", "title", "check", "status", "source", "impl"):
             if key not in r:
                 raise RuleError("rule missing %s: %r" % (key, r.get("id")))
         if r["id"] in seen:
@@ -37,6 +38,8 @@ def validate(rules: list) -> None:
         seen.add(r["id"])
         if r["status"] not in VALID_STATUS:
             raise RuleError("%s has invalid status %r" % (r["id"], r["status"]))
+        if r["impl"] not in VALID_IMPL:
+            raise RuleError("%s has invalid impl %r" % (r["id"], r["impl"]))
         if r["check"] not in VALID_CHECK:
             raise RuleError("%s has invalid check %r" % (r["id"], r["check"]))
         if r["status"] == "done" and r["check"] != "code":

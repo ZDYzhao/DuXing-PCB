@@ -10,13 +10,13 @@ class CatalogTests(unittest.TestCase):
         self.assertTrue(all(r["id"] for r in data))
 
     def test_duplicate_id_is_rejected(self):
-        bad = [{"id": "X", "area": "a", "title": "t", "check": "code", "status": "todo", "source": "s"},
-               {"id": "X", "area": "a", "title": "t", "check": "code", "status": "todo", "source": "s"}]
+        row = {"id": "X", "area": "a", "title": "t", "check": "code", "status": "todo", "source": "s", "impl": "own-code"}
+        bad = [dict(row), dict(row)]
         with self.assertRaises(rules.RuleError):
             rules.validate(bad)
 
     def test_done_but_not_code_is_rejected(self):
-        bad = [{"id": "Y", "area": "a", "title": "t", "check": "human", "status": "done", "source": "s"}]
+        bad = [{"id": "Y", "area": "a", "title": "t", "check": "human", "status": "done", "source": "s", "impl": "human"}]
         with self.assertRaises(rules.RuleError):
             rules.validate(bad)
 
