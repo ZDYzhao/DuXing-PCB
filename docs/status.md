@@ -13,7 +13,8 @@
 | `report.py` | 工程解读 + 计算明细（成本、DNP、逐条走线计算） | 5 测试 |
 | `physics.py` | 载流/温升/IR drop/结温/反推线宽（IPC-2221 + Rθja） | 9 测试 |
 | `eda.py` | 无头会话 + `invoke` 跑 JS（eda API 119 组） | 实测通 |
-| `footprint.py` | 封装模型：本体/ courtyard / 焊盘坐标，按 refdes 载入 | 3 测试 |
+| `footprint.py` | 封装模型：本体/courtyard/焊盘坐标，按 refdes 载入；允许重复焊盘号（USB-C 外壳） | 3 测试 |
+| `footprint_export.py` | 从 EasyEDA 库导出真实封装（放器件→`PrimitivePad.getAll()`→mil 转 mm） | 实测 4/4 导出 |
 | `placement.py` | 两套求解器：greedy（可解释）/ anneal（质量好）；**有封装时用 courtyard 尺寸与真实焊盘算 HPWL** | 8 测试 |
 | `router.py` | 确定性迷宫布线（2 层 + 过孔 + 异网间距），输出映射 EasyEDA 图元（mil） | 8 测试 |
 | `builder.py` | 建工程/建 PCB/写线写孔/原生 DRC/保存，全链路实测通 | 无自动化测试（需本机客户端） |
@@ -26,7 +27,7 @@
 
 | # | 缺口 | 影响 |
 |---|---|---|
-| A0 | 封装数据来源：目前是手写 JSON（示例见 `cases/DUXING-TEST/元器件的封装和模型/`）；**待接 EasyEDA 库自动导出**（`lib_Device`/`lib_Footprint` + `PC B_PrimitivePad.getAll()`） | 覆盖不全时，没封装的器件仍退回器件中心 |
+| A0 | ✅ 已解决：封装改为从库导出（`footprint-export`）。剩余：本体尺寸由焊盘包围盒近似（库接口不直接给 body），3D 模型未用 | 无封装的器件仍退回器件中心 |
 
 ### A. 主逻辑：缺"生成"
 
