@@ -1,0 +1,1 @@
+{"ok": true, "value": {"title": "获取 EDA 文档目录路径", "remarks": "返回的路径中，结尾不包含斜杠 `/`（或反斜杠 `\\`）\n\n注意 1：本接口仅客户端有效，在浏览器环境内调用将始终 `throw Error`\n\n注意 2：本接口需要使用者启用扩展的外部交互权限，如若未启用将始终 `throw Error`", "visibility": "beta", "params": [], "returns": {"type": "string", "description": "EDA 文档目录路径"}, "isAsync": true}, "logs": [], "durationMs": 160}

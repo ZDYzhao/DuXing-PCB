@@ -1,0 +1,1 @@
+{"ok": true, "value": {"title": "获取属性状态：图元 ID", "visibility": "public", "params": [], "returns": {"type": "string", "description": "图元 ID"}, "isAsync": false}, "logs": [], "durationMs": 150}

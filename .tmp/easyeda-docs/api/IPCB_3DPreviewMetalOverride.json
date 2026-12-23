@@ -1,0 +1,1 @@
+{"ok": true, "value": {"name": "IPCB_3DPreviewMetalOverride", "comment": "金属覆盖表的值（写入 metal 覆盖时只涉及 metallic / roughness；clearcoat 两字段为引擎侧默认，不在此类型暴露）", "visibility": "public", "fields": [{"name": "metallic", "type": "number", "comment": "金属度 0..1", "required": true}, {"name": "roughness", "type": "number", "comment": "粗糙度 0..1", "required": true}]}, "logs": [], "durationMs": 155}

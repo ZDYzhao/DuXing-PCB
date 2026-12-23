@@ -1,0 +1,1 @@
+{"ok": true, "value": {"title": "删除属性", "remarks": "属性图元不支持删除，本接口调用将不会有任何效果", "params": [], "returns": {"type": "boolean", "description": "`false`"}, "isAsync": false}, "logs": [], "durationMs": 192}

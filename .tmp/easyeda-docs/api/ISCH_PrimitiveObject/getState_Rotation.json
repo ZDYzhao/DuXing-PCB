@@ -1,0 +1,1 @@
+{"ok": true, "value": {"title": "获取属性状态：旋转角度", "visibility": "public", "params": [], "returns": {"type": "number", "description": "旋转角度"}, "isAsync": false}, "logs": [], "durationMs": 160}

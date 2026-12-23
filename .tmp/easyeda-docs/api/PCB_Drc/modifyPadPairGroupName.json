@@ -1,0 +1,1 @@
+{"ok": true, "value": {"title": "修改焊盘对组的名称", "visibility": "beta", "params": [{"name": "originalPadPairGroupName", "type": "string", "description": "原焊盘对组名称", "required": true}, {"name": "padPairGroupName", "type": "string", "description": "新焊盘对组名称", "required": true}], "returns": {"type": "boolean", "description": "操作是否成功"}, "isAsync": true}, "logs": [], "durationMs": 168}

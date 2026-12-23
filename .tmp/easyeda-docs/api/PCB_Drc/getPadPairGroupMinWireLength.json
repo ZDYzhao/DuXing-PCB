@@ -1,0 +1,1 @@
+{"ok": true, "value": {"title": "获取焊盘对组最短导线长度", "visibility": "beta", "params": [{"name": "padPairGroupName", "type": "string", "description": "焊盘对组名称", "required": true}], "returns": {"type": "Array<IPCB_PadPairMinWireLengthItem>", "description": "所有焊盘对的最短导线长度"}, "isAsync": true}, "logs": [], "durationMs": 169}

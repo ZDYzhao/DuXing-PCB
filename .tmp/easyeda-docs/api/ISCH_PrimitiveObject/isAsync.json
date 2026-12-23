@@ -1,0 +1,1 @@
+{"ok": true, "value": {"title": "查询图元是否为异步图元", "visibility": "public", "params": [], "returns": {"type": "boolean", "description": "是否为异步图元"}, "isAsync": false}, "logs": [], "durationMs": 151}

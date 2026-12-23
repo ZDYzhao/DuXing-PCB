@@ -1,0 +1,1 @@
+{"ok": true, "value": {"name": "EAutoRoutingPriority", "comment": "自动布线 - 效果优先级", "values": [{"name": "SPEED_FIRST", "value": "SPEED_FIRST", "writeAs": "EAutoRoutingPriority.SPEED_FIRST", "description": "速度优先"}, {"name": "COMPLETION_FIRST", "value": "COMPLETION_FIRST", "writeAs": "EAutoRoutingPriority.COMPLETION_FIRST", "description": "完成度优先"}]}, "logs": [], "durationMs": 170}

@@ -1,0 +1,1 @@
+{"ok": true, "value": {"name": "EVAlign", "comment": "垂直对齐模式", "values": [{"name": "TOP", "value": "TOP", "writeAs": "EVAlign.TOP", "description": "上"}, {"name": "MIDDLE", "value": "MIDDLE", "writeAs": "EVAlign.MIDDLE", "description": "中"}, {"name": "BOTTOM", "value": "BOTTOM", "writeAs": "EVAlign.BOTTOM", "description": "下"}]}, "logs": [], "durationMs": 189}

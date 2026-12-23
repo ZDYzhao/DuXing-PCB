@@ -1,0 +1,1 @@
+{"ok": true, "value": {"title": "读取 3D 预览相机姿态", "remarks": "无 3D 预览视图 / 无头环境可能返回 `null`\n\nADD since EDA v4.1.118", "visibility": "beta", "params": [], "returns": {"type": "IPCB_3DPreviewCameraPose | null", "description": "相机姿态；无法读取时返回 `null`"}, "isAsync": true}, "logs": [], "durationMs": 169}

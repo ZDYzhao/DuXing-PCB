@@ -1,0 +1,1 @@
+{"ok": true, "value": {"title": "获取当前飞线计算功能状态", "visibility": "public", "params": [], "returns": {"type": "EPCB_DocumentRatlineCalculatingActiveStatus", "description": "功能状态", "enumValues": {"ACTIVE": "active", "INACTIVE": "inactive"}, "writeAs": "EPCB_DocumentRatlineCalculatingActiveStatus.ACTIVE"}, "isAsync": true}, "logs": [], "durationMs": 163}

@@ -1,0 +1,1 @@
+{"ok": true, "value": {"name": "TAcAnalysisType", "comment": "交流分析类型", "values": [{"value": "DEC", "writeAs": "DEC"}, {"value": "LIN", "writeAs": "LIN"}, {"value": "OCT", "writeAs": "OCT"}]}, "logs": [], "durationMs": 185}

@@ -1,0 +1,1 @@
+{"ok": true, "value": {"name": "EArcType", "comment": "圆弧类型", "values": [{"name": "DOT", "value": "DOT", "writeAs": "EArcType.DOT", "description": "两点圆弧"}, {"name": "CENTER", "value": "CENT", "writeAs": "EArcType.CENTER", "description": "中心圆弧"}]}, "logs": [], "durationMs": 165}

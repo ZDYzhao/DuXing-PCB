@@ -1,0 +1,1 @@
+{"ok": true, "value": {"name": "TDot", "comment": "坐标点", "fields": [{"name": "x", "type": "number", "comment": "坐标x轴数值（0.01 inch）", "required": true}, {"name": "y", "type": "number", "comment": "坐标y轴数值（0.01 inch）", "required": true}]}, "logs": [], "durationMs": 212}

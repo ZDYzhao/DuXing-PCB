@@ -1,0 +1,1 @@
+{"ok": true, "value": {"title": "查询选中图元的图元 ID", "visibility": "public", "params": [], "returns": {"type": "Array<string>", "description": "选中图元的图元 ID"}, "deprecated": "请使用 {@link SCH_SelectControl.getAllSelectedPrimitives_PrimitiveId | getAllSelectedPrimitives_PrimitiveId} 替代", "isAsync": true}, "logs": [], "durationMs": 149}

@@ -1,0 +1,1 @@
+{"ok": true, "value": {"title": "获取复用模块的所有属性", "visibility": "beta", "params": [{"name": "cbbUuid", "type": "string", "description": "复用模块 UUID", "required": true}, {"name": "libraryUuid", "type": "string", "required": false}], "returns": {"type": "ILIB_CbbItem", "description": "复用模块属性"}, "isAsync": true}, "logs": [], "durationMs": 170}

@@ -1,0 +1,1 @@
+{"ok": true, "value": {"title": "撤销最近一个命令组", "remarks": "撤销最近一个已提交的命令组\n\nADD since EDA v4.1.93", "visibility": "beta", "params": [], "returns": {"type": "boolean", "description": "是否撤销成功"}, "isAsync": true}, "logs": [], "durationMs": 166}

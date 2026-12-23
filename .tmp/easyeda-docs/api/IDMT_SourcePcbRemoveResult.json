@@ -1,0 +1,1 @@
+{"ok": true, "value": {"name": "IDMT_SourcePcbRemoveResult", "comment": "删除 PCB 结果", "visibility": "public", "fields": [{"name": "pcbName", "type": "string", "comment": "PCB 名称", "required": true}]}, "logs": [], "durationMs": 158}

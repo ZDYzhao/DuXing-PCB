@@ -1,0 +1,1 @@
+{"ok": true, "value": {"title": "获取区域规则", "visibility": "beta", "params": [], "returns": {"type": "Array<{ [key: string]: any }>", "description": "当前 PCB 的所有区域规则"}, "isAsync": true}, "logs": [], "durationMs": 152}

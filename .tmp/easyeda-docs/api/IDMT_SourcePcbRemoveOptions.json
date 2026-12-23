@@ -1,0 +1,1 @@
+{"ok": true, "value": {"name": "IDMT_SourcePcbRemoveOptions", "comment": "删除 PCB 选项", "visibility": "public", "fields": [{"name": "projectId", "type": "string", "comment": "工程 UUID", "required": true}, {"name": "pcbName", "type": "string", "comment": "目标 PCB 名称", "required": true}]}, "logs": [], "durationMs": 157}

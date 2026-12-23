@@ -1,0 +1,1 @@
+{"ok": true, "value": {"title": "获取当前所有场景元素", "remarks": "ADD since EDA v4.1.79", "visibility": "beta", "params": [], "returns": {"type": "Array<IPCB_RayTracerSceneElement>", "description": "场景元素列表"}, "isAsync": true}, "logs": [], "durationMs": 195}

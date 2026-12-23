@@ -1,0 +1,1 @@
+{"ok": true, "value": {"title": "获取面板库的所有属性", "visibility": "beta", "params": [{"name": "panelLibraryUuid", "type": "string", "description": "面板库 UUID", "required": true}, {"name": "libraryUuid", "type": "string", "required": false}], "returns": {"type": "ILIB_PanelLibraryItem", "description": "面板库属性"}, "isAsync": true}, "logs": [], "durationMs": 167}

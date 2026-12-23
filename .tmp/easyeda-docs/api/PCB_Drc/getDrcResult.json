@@ -1,0 +1,1 @@
+{"ok": true, "value": {"title": "读取最近一次 DRC 检查结果", "remarks": "不重新执行 DRC，仅返回最近一次检查的结果\n\n尚未执行过检查时 `state` 为 `notChecked`\n\nADD since EDA v4.1.93", "visibility": "beta", "params": [], "returns": {"type": "IPCB_DrcResult", "description": "DRC 结果"}, "isAsync": true}, "logs": [], "durationMs": 157}

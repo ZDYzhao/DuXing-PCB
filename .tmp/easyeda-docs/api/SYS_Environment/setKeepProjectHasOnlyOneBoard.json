@@ -1,0 +1,1 @@
+{"ok": true, "value": {"title": "设置环境：保持工程仅拥有一个板子", "remarks": "Board、Schematic、PCB 均保持唯一", "params": [{"name": "status", "type": "boolean", "description": "环境变量状态", "required": false}], "isAsync": true}, "logs": [], "durationMs": 180}

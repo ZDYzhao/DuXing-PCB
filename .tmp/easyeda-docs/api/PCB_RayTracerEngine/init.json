@@ -1,0 +1,1 @@
+{"ok": true, "value": {"title": "初始化光线追踪引擎", "remarks": "headless / 无头环境下 `init()` 可能返回 `undefined`（不可用）；\n可用性判定用 `init() === undefined`，3D 光追相关流程不要假定一定可用\n\nADD since EDA v4.1.79", "visibility": "beta", "params": [], "isAsync": true}, "logs": [], "durationMs": 187}

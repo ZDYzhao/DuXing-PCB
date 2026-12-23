@@ -1,0 +1,1 @@
+{"ok": true, "value": {"title": "获取新建 PCB 默认设计规则配置的名称", "visibility": "beta", "params": [], "returns": {"type": "string | undefined", "description": "默认设计规则配置的名称，`undefined` 为获取失败"}, "isAsync": true}, "logs": [], "durationMs": 148}

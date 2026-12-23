@@ -1,0 +1,1 @@
+{"ok": true, "value": {"title": "获取当前设计规则配置名称", "visibility": "public", "params": [], "returns": {"type": "string | undefined", "description": "当前设计规则配置名称，`undefined` 为获取失败"}, "isAsync": true}, "logs": [], "durationMs": 157}

@@ -1,0 +1,1 @@
+{"ok": true, "value": {"name": "Align", "comment": "对齐方式", "values": [{"value": "left", "writeAs": "left"}, {"value": "center", "writeAs": "center"}, {"value": "right", "writeAs": "right"}]}, "logs": [], "durationMs": 155}

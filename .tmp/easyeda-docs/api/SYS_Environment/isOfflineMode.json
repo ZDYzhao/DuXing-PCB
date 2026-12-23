@@ -1,0 +1,1 @@
+{"ok": true, "value": {"title": "是否为全离线模式", "visibility": "public", "params": [], "returns": {"type": "boolean", "description": "是否为全离线模式"}, "example": "```javascript\n// 1. 判断是否为全离线模式（同步返回布尔值）\nconst isOffline = eda.sys_Environment.isOfflineMode();\n\n// 2. 输出判断结果（全离线模式为 true）\nconsole.log('是否全离线模式：', isOffline);\n```", "isAsync": false}, "logs": [], "durationMs": 193}

@@ -1,0 +1,1 @@
+{"ok": true, "value": {"title": "获取个人库的 UUID", "remarks": "将会获取当前编辑器工作区下的个人库的 UUID，在私有部署环境下不存在个人库，此接口将永远返回 `undefined`", "visibility": "public", "params": [], "returns": {"type": "string | undefined", "description": "个人库的 UUID"}, "isAsync": true}, "logs": [], "durationMs": 166}
