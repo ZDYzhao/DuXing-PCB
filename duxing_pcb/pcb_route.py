@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""M2 PCB Routing Orchestrator: unified topology-aware routing + EasyEDA autoRouting + DRC guard + disk persist verify."""
+"""M2 PCB Routing Orchestrator: unified topology-aware routing + TearDrop/Fill awareness + exact via-aware pad landing."""
 from __future__ import annotations
 
 import json
@@ -106,10 +106,10 @@ def plan_critical_routes_from_pcb_pads(
     clearance_mm: float = 0.2,
     holes: list[dict[str, Any]] | None = None,
     slots: list[dict[str, Any]] | None = None,
+    fills: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Route nets in ONE unified conflict-free PathFinder grid with real TH/hole/slot obstacles & exact pad landing."""
     if not pads or not critical_specs:
-        return {"tracks": [], "vias": [], "routed_nets": [], "fallback_nets": [c["net"] for c in critical_specs]}
+        return {"tracks": [], "vias": [], "routed_nets": [], "fallback_nets": [c["net"] for c in critical_specs], "unrouted_edges": []}
 
     xs_mm = [float(p["x_mil"]) * MIL_MM for p in pads]
     ys_mm = [float(p["y_mil"]) * MIL_MM for p in pads]
@@ -125,13 +125,16 @@ def plan_critical_routes_from_pcb_pads(
     pads_by_net: dict[str, list[dict[str, Any]]] = {}
     hole_keepouts: list[dict[str, Any]] = []
     slot_keepouts: list[dict[str, Any]] = []
+    fill_keepouts: list[dict[str, Any]] = []
 
     for idx, p in enumerate(pads):
         ref = f"P{idx}"
         px = float(p["x_mil"]) * MIL_MM - ox
         py = float(p["y_mil"]) * MIL_MM - oy
         rot = float(p.get("rotation") or 0.0)
-        pw, ph = _pad_rotated_wh_mm(float(p.get("w_mil") or 16.0), float(p.get("h_mil") or 16.0), rot)
+        w_mil = float(p.get("w_mil") or 16.0)
+        h_mil = float(p.get("h_mil") or 16.0)
+        pw, ph = _pad_rotated_wh_mm(w_mil, h_mil, rot)
 
         raw_layer = int(p.get("layer", 1))
         hole_info = p.get("hole")
@@ -159,6 +162,7 @@ def plan_critical_routes_from_pcb_pads(
             by_net.setdefault(net, []).append(f"{ref}.1")
             pads_by_net.setdefault(net, []).append({
                 "x_mil": float(p["x_mil"]), "y_mil": float(p["y_mil"]),
+                "min_dim_mil": min(w_mil, h_mil),
                 "layer": 1 if is_th else raw_layer, "is_th": is_th,
             })
 
@@ -171,22 +175,31 @@ def plan_critical_routes_from_pcb_pads(
             "x0": float(sl["minX_mil"]) * MIL_MM - ox, "y0": float(sl["minY_mil"]) * MIL_MM - oy,
             "x1": float(sl["maxX_mil"]) * MIL_MM - ox, "y1": float(sl["maxY_mil"]) * MIL_MM - oy,
         })
+    for fl in (fills or []):
+        fill_keepouts.append({
+            "layer": int(fl.get("layer", 1)),
+            "net": str(fl.get("net") or ""),
+            "x0": float(fl["minX_mil"]) * MIL_MM - ox, "y0": float(fl["minY_mil"]) * MIL_MM - oy,
+            "x1": float(fl["maxX_mil"]) * MIL_MM - ox, "y1": float(fl["maxY_mil"]) * MIL_MM - oy,
+        })
 
     nets_in = [
         {"name": spec["net"], "net_class": spec["topology_class"], "width_mm": spec["default_width_mm"], "nodes": by_net[spec["net"]]}
         for spec in critical_specs if len(by_net.get(spec["net"], [])) >= 2
     ]
     if not nets_in:
-        return {"tracks": [], "vias": [], "routed_nets": [], "fallback_nets": []}
+        return {"tracks": [], "vias": [], "routed_nets": [], "fallback_nets": [], "unrouted_edges": []}
 
     res = router.route(
         board_w, board_h, placements, nets_in,
         width_mm=0.25, clearance_mm=clearance_mm, grid_mm=grid_mm, layers=layers,
-        footprints=footprints, mounting_holes=hole_keepouts, slot_keepouts=slot_keepouts,
+        footprints=footprints, mounting_holes=hole_keepouts,
+        slot_keepouts=slot_keepouts, fill_keepouts=fill_keepouts,
         allow_45=True, auto_return_vias=False,
     )
 
-    unrouted_nets = {u["net"] for u in res.get("unrouted", [])}
+    unrouted_edges = list(res.get("unrouted", []))
+    unrouted_nets = {u["net"] for u in unrouted_edges}
     routed_nets = sorted({n["name"] for n in nets_in if n["name"] not in unrouted_nets})
     fallback_nets = sorted(unrouted_nets)
 
@@ -194,55 +207,76 @@ def plan_critical_routes_from_pcb_pads(
     tracks: list[dict[str, Any]] = []
     vias: list[dict[str, Any]] = []
     via_keys: set[tuple[str, int, int]] = set()
+    net_endpoints: dict[str, list[tuple[float, float, int, int]]] = {}
+    net_default_w_mil = {n["name"]: max(6, int(round(float(n["width_mm"]) / MIL_MM))) for n in nets_in}
 
-    def _add_via(net: str, x_mil: float, y_mil: float) -> None:
-        key = (net, int(round(x_mil)), int(round(y_mil)))
+    def _add_via(net: str, x_mil: float, y_mil: float, w_mil: int = 10) -> None:
+        rx, ry = round(x_mil, 3), round(y_mil, 3)
+        key = (net, int(round(rx)), int(round(ry)))
         if key not in via_keys:
             via_keys.add(key)
-            vias.append({"net": net, "x_mil": round(x_mil, 3), "y_mil": round(y_mil, 3), "drill_mil": 12, "outer_mil": 24})
+            vias.append({"net": net, "x_mil": rx, "y_mil": ry, "drill_mil": 12, "outer_mil": 24})
+        net_endpoints.setdefault(net, []).append((rx, ry, 1, w_mil))
+        net_endpoints.setdefault(net, []).append((rx, ry, 2, w_mil))
 
     for v in res.get("vias", []):
-        if v["net"] not in unrouted_nets:
-            _add_via(v["net"], (float(v["x"]) + ox) / MIL_MM, (float(v["y"]) + oy) / MIL_MM)
+        wn = net_default_w_mil.get(v["net"], 10)
+        _add_via(v["net"], (float(v["x"]) + ox) / MIL_MM, (float(v["y"]) + oy) / MIL_MM, w_mil=wn)
 
-    net_endpoints: dict[str, list[tuple[float, float, int, int]]] = {}
     for seg in res.get("segments", []):
-        if seg["net"] in unrouted_nets:
-            continue
         pts = seg.get("points", [])
         if len(pts) < 2:
             continue
         w_mil = max(6, int(round(float(seg.get("width_mm", 0.25)) / MIL_MM)))
         lyr_id = layer_map.get(int(seg.get("layer", 0)), 1)
         mil_pts = [(round((float(pt["x"]) + ox) / MIL_MM, 3), round((float(pt["y"]) + oy) / MIL_MM, 3)) for pt in pts]
+        net_pads = pads_by_net.get(seg["net"], [])
+
         for (x1, y1), (x2, y2) in zip(mil_pts, mil_pts[1:]):
-            if math.hypot(x2 - x1, y2 - y1) < 0.2:
+            seg_len = math.hypot(x2 - x1, y2 - y1)
+            if seg_len < 0.2:
                 continue
+            seg_w = w_mil
+            if seg_len <= 55.0:
+                for npad in net_pads:
+                    if npad["min_dim_mil"] < w_mil and (
+                        math.hypot(x1 - npad["x_mil"], y1 - npad["y_mil"]) < 35.0
+                        or math.hypot(x2 - npad["x_mil"], y2 - npad["y_mil"]) < 35.0
+                    ):
+                        seg_w = max(10, int(round(npad["min_dim_mil"])))
+                        break
             tracks.append({
                 "net": seg["net"], "topology_class": seg.get("topology_class", "signal_std"),
-                "layer": lyr_id, "x1_mil": x1, "y1_mil": y1, "x2_mil": x2, "y2_mil": y2, "width_mil": w_mil,
+                "layer": lyr_id, "x1_mil": x1, "y1_mil": y1, "x2_mil": x2, "y2_mil": y2, "width_mil": seg_w,
             })
         net_endpoints.setdefault(seg["net"], []).append((mil_pts[0][0], mil_pts[0][1], lyr_id, w_mil))
         net_endpoints.setdefault(seg["net"], []).append((mil_pts[-1][0], mil_pts[-1][1], lyr_id, w_mil))
 
-    for net in routed_nets:
-        eps = net_endpoints.get(net, [])
+    max_snap_mil = max(16.0, (grid_mm * 1.6) / MIL_MM)
+    for net, eps in list(net_endpoints.items()):
         if not eps:
             continue
         for pad in pads_by_net.get(net, []):
             px, py, plyr = pad["x_mil"], pad["y_mil"], pad["layer"]
             same_lyr = [e for e in eps if e[2] == plyr or pad["is_th"]]
-            ex, ey, elyr, ew = min(same_lyr if same_lyr else eps, key=lambda e: math.hypot(e[0] - px, e[1] - py))
+            pool = same_lyr if same_lyr else eps
+            ex, ey, elyr, ew = min(pool, key=lambda e: math.hypot(e[0] - px, e[1] - py))
             dist = math.hypot(ex - px, ey - py)
+            if dist > max_snap_mil:
+                continue
             if not pad["is_th"] and elyr != plyr:
-                _add_via(net, ex, ey)
+                _add_via(net, ex, ey, w_mil=ew)
             if dist >= 0.2:
+                land_w = max(10, int(round(pad["min_dim_mil"]))) if pad["min_dim_mil"] < ew else ew
                 tracks.append({
                     "net": net, "topology_class": "pad_landing", "layer": plyr,
-                    "x1_mil": ex, "y1_mil": ey, "x2_mil": round(px, 3), "y2_mil": round(py, 3), "width_mil": ew,
+                    "x1_mil": ex, "y1_mil": ey, "x2_mil": round(px, 3), "y2_mil": round(py, 3), "width_mil": land_w,
                 })
 
-    return {"tracks": tracks, "vias": vias, "routed_nets": routed_nets, "fallback_nets": fallback_nets, "stats": res.get("stats", {})}
+    return {
+        "tracks": tracks, "vias": vias, "routed_nets": routed_nets,
+        "fallback_nets": fallback_nets, "unrouted_edges": unrouted_edges, "stats": res.get("stats", {}),
+    }
 
 
 def _count_epcb2_primitives(eprj3_dir: str | Path) -> dict[str, Any]:
@@ -266,7 +300,7 @@ def _count_epcb2_primitives(eprj3_dir: str | Path) -> dict[str, Any]:
 
 def build_inspect_pcb_script(project_id: str | None = None, layers_hint: int = 2) -> str:
     return "\n".join([
-        "const out = { projectId: null, pcbUuid: null, enabledLayers: [], hasBoardOutline: false, outlineCreated: false, pads: [], holes: [], slots: [], nets: [], drcRulesBefore: null, errors: [] };",
+        "const out = { projectId: null, pcbUuid: null, enabledLayers: [], hasBoardOutline: false, outlineCreated: false, pads: [], holes: [], slots: [], fills: [], nets: [], drcRulesBefore: null, errors: [] };",
         "async function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }",
         f"const targetProjectId = {json.dumps(project_id or '', ensure_ascii=False)};",
         f"const layersHint = {int(layers_hint)};",
@@ -275,11 +309,11 @@ def build_inspect_pcb_script(project_id: str | None = None, layers_hint: int = 2
         "    const cur = eda.dmt_Project.getCurrentProjectInfo ? await eda.dmt_Project.getCurrentProjectInfo() : null;",
         "    if (!cur || cur.uuid !== targetProjectId) {",
         "      await eda.dmt_Project.openProject(targetProjectId);",
-        "      await eda.dmt_Project.waitForReady(targetProjectId, 20000);",
+        "      await eda.dmt_Project.waitForReady(targetProjectId, 30000);",
         "    }",
         "    out.projectId = targetProjectId;",
         "  } else {",
-        "    try { await eda.dmt_Project.waitForReady(undefined, 20000); } catch (e) {}",
+        "    try { await eda.dmt_Project.waitForReady(undefined, 30000); } catch (e) {}",
         "    const cur = eda.dmt_Project.getCurrentProjectInfo ? await eda.dmt_Project.getCurrentProjectInfo() : null;",
         "    out.projectId = cur && cur.uuid ? cur.uuid : null;",
         "  }",
@@ -340,6 +374,25 @@ def build_inspect_pcb_script(project_id: str | None = None, layers_hint: int = 2
         "    }",
         "  } catch (e) {}",
         "  try {",
+        "    const fills = (eda.pcb_PrimitiveFill && eda.pcb_PrimitiveFill.getAll) ? (await eda.pcb_PrimitiveFill.getAll() || []) : [];",
+        "    for (const f of fills) {",
+        "      if (!f || typeof f.getState_Layer !== 'function') continue;",
+        "      const lyr = Number(f.getState_Layer());",
+        "      if (!out.enabledLayers.includes(lyr) && lyr !== 12) continue;",
+        "      const fnet = typeof f.getState_Net === 'function' ? String(f.getState_Net() || '') : '';",
+        "      const cp = typeof f.getState_ComplexPolygon === 'function' ? f.getState_ComplexPolygon() : null;",
+        "      const src = cp && typeof cp.getSource === 'function' ? cp.getSource() : null;",
+        "      if (Array.isArray(src)) {",
+        "        const nums = src.flat(3).filter(v => typeof v === 'number' && isFinite(v));",
+        "        if (nums.length >= 4) {",
+        "          const xs = [], ys = [];",
+        "          for (let i = 0; i + 1 < nums.length; i += 2) { xs.push(nums[i]); ys.push(nums[i+1]); }",
+        "          if (xs.length && ys.length) out.fills.push({ layer: lyr, net: fnet, minX_mil: Math.min(...xs), minY_mil: Math.min(...ys), maxX_mil: Math.max(...xs), maxY_mil: Math.max(...ys) });",
+        "        }",
+        "      }",
+        "    }",
+        "  } catch (e) {}",
+        "  try {",
         "    const polys = (eda.pcb_PrimitivePolyline && eda.pcb_PrimitivePolyline.getAll) ? (await eda.pcb_PrimitivePolyline.getAll() || []) : [];",
         "    out.hasBoardOutline = polys.some(pl => pl && typeof pl.getState_Layer === 'function' && Number(pl.getState_Layer()) === 11);",
         "    if (!out.hasBoardOutline && isFinite(minX) && eda.pcb_MathPolygon && eda.pcb_PrimitivePolyline) {",
@@ -369,7 +422,7 @@ def build_execute_route_and_drc_script(
     fallback_vias: list[dict[str, Any]] | None = None,
 ) -> str:
     return "\n".join([
-        "const out = { cleanedTracks: 0, cleanedVias: 0, commandGroupCommitted: null, criticalTracksWritten: 0, criticalViasWritten: 0, autoRouteResult: null, fallbackTracksWritten: 0, fallbackViasWritten: 0, drcRulesAfter: null, drcPassed: false, drcDetail: null, saved: false, errors: [] };",
+        "const out = { clearedRouting: false, cleanedTracks: 0, cleanedVias: 0, commandGroupCommitted: null, criticalTracksWritten: 0, criticalViasWritten: 0, autoRouteResult: null, fallbackTracksWritten: 0, fallbackViasWritten: 0, drcRulesAfter: null, drcPassed: false, drcDetail: null, saved: false, errors: [] };",
         f"const tracks = {json.dumps(tracks, ensure_ascii=False)};",
         f"const vias = {json.dumps(vias, ensure_ascii=False)};",
         f"const autoRouteNets = {json.dumps(auto_route_nets, ensure_ascii=False)};",
@@ -380,6 +433,12 @@ def build_execute_route_and_drc_script(
         f"const fbVias = {json.dumps(fallback_vias or [], ensure_ascii=False)};",
         "try {",
         "  if (cleanExisting) {",
+        "    try {",
+        "      if (eda.pcb_Document && typeof eda.pcb_Document.clearRouting === 'function') {",
+        "        await eda.pcb_Document.clearRouting('all');",
+        "        out.clearedRouting = true;",
+        "      }",
+        "    } catch (e) {}",
         "    try {",
         "      const oldLines = await eda.pcb_PrimitiveLine.getAll() || [];",
         "      const copperIds = oldLines.filter(l => l && typeof l.getState_Layer === 'function' && enabledLayers.includes(Number(l.getState_Layer()))).map(l => l.getState_PrimitiveId());",
@@ -504,7 +563,6 @@ def route_project_pcb(
         part = partition_nets_by_topology(insp.get("nets", []), critical_max_priority=critical_max_priority)
         all_specs = list(part["critical"]) + list(part["non_critical"])
 
-        # UNIFIED SINGLE-PASS ROUTING: solves critical + non-critical together in ONE grid
         unified = plan_critical_routes_from_pcb_pads(
             insp.get("pads", []),
             all_specs,
@@ -513,6 +571,7 @@ def route_project_pcb(
             clearance_mm=clearance_mm,
             holes=insp.get("holes"),
             slots=insp.get("slots"),
+            fills=insp.get("fills"),
         )
 
         crit_net_set = {c["net"] for c in part["critical"]}
@@ -578,6 +637,8 @@ def route_project_pcb(
             "hasBoardOutline": insp.get("hasBoardOutline", False),
             "outlineCreated": insp.get("outlineCreated", False),
             "enabledLayers": enabled_layers,
+            "clearedRouting": exec_res.get("clearedRouting", False),
+            "fillsDetected": len(insp.get("fills") or []),
             "commandGroupCommitted": exec_res.get("commandGroupCommitted"),
             "cleanedPrior": {"tracks": exec_res.get("cleanedTracks", 0), "vias": exec_res.get("cleanedVias", 0)},
             "topologyPartition": {
@@ -588,6 +649,7 @@ def route_project_pcb(
             "criticalRouting": {
                 "routed_by_topology": crit_routed,
                 "fallback_to_autorouting": crit_fallback,
+                "unrouted_edges": unified.get("unrouted_edges", []),
                 "tracks_written": exec_res.get("criticalTracksWritten", 0),
                 "vias_written": exec_res.get("criticalViasWritten", 0),
             },

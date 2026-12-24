@@ -3,12 +3,14 @@
   "projectId": null,
   "pcbUuid": "5d3e420047c53211",
   "hasBoardOutline": true,
-  "outlineCreated": true,
+  "outlineCreated": false,
   "enabledLayers": [
     1,
     2
   ],
-  "commandGroupCommitted": null,
+  "clearedRouting": true,
+  "fillsDetected": 0,
+  "commandGroupCommitted": true,
   "cleanedPrior": {
     "tracks": 0,
     "vias": 0
@@ -39,8 +41,22 @@
       "+5V",
       "GND"
     ],
-    "tracks_written": 0,
-    "vias_written": 0
+    "unrouted_edges": [
+      {
+        "net": "GND",
+        "from": "P39.1",
+        "to": "P14.1",
+        "net_class": "gnd_main"
+      },
+      {
+        "net": "+5V",
+        "from": "P1.1",
+        "to": "P17.1",
+        "net_class": "power_main"
+      }
+    ],
+    "tracks_written": 54,
+    "vias_written": 2
   },
   "autoRouteNets": [
     "LED_DRV",
@@ -62,18 +78,18 @@
       "+5V",
       "GND"
     ],
-    "duration": 215
+    "duration": 464
   },
   "fallbackWritten": {
-    "tracks": 53,
-    "vias": 6
+    "tracks": 42,
+    "vias": 5
   },
   "diskPersist": {
     "files": 1,
     "path": "E:\\Documents\\LCEDA-Pro\\projects\\DUXING-M1-5-1225012339\\pcb\\pcb1.epcb2",
-    "size": 333560,
-    "lines": 54,
-    "vias": 6
+    "size": 358297,
+    "lines": 195,
+    "vias": 18
   },
   "drcGuard": {
     "passed": true,
@@ -83,17 +99,23 @@
   },
   "drcPassed": false,
   "drcSummary": {
-    "total_violations": 15,
-    "design_violations": 15,
-    "connection_errors": 15,
+    "total_violations": 37,
+    "design_violations": 37,
+    "connection_errors": 28,
     "same_footprint_library_defects": 0,
     "by_category": {
-      "Connection Error": 15
+      "Clearance Error": 9,
+      "Connection Error": 28
     },
     "by_subcategory": {
-      "Connection Error / GND": 6,
-      "Connection Error / +5V": 7,
-      "Connection Error / TIMER_RC": 2
+      "Clearance Error / SMD Pad to Track": 4,
+      "Clearance Error / TearDrop to Track": 4,
+      "Clearance Error / TearDrop to Via": 1,
+      "Connection Error / LED_DRV": 2,
+      "Connection Error / LED_K": 6,
+      "Connection Error / TIMER_RC": 8,
+      "Connection Error / GND": 2,
+      "Connection Error / +5V": 10
     }
   },
   "drcOut": "evidence/m2-drc-report.json",
