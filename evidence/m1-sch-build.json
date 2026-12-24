@@ -1,36 +1,277 @@
 {
- "placed": [
-  "J1",
-  "U2",
-  "C1",
-  "C2",
-  "U1",
-  "R1",
-  "Q1",
-  "R2",
-  "D1"
- ],
- "stubs": 0,
- "labels": 0,
- "flags": 0,
- "netlistChars": 8543,
- "schDrcErrors": [],
- "pcbImported": true,
- "errors": [],
- "persist": {
-  "ok": true,
-  "value": {
-   "waitedMs": 1039,
-   "pendingDocs": []
-  }
- },
- "consistent": {
-  "ok": true,
-  "timeout": false,
-  "startTime": 1798128381106,
-  "endTime": 1798128381283
- },
- "netlistPreview": "PROTEL NETLIST 2.0\r\n[\r\nDESIGNATOR\r\nJ1\r\nFOOTPRINT\r\nR0201\r\nPARTTYPE\r\nRC-01W1653FT\r\nDESCRIPTION\r\n电阻类型:厚膜电阻;阻值:165kΩ;精度:±1%;精度:±1%;功率:50mW;工作电压:25V;温度系数:±200ppm/℃;温度系数:±200ppm/℃;\r\nComponent Kind\r\nStandard\r\nAdd into BOM\r\nyes\r\nConvert to PCB\r\nyes\r\nDevice\r\nRC-01W1653FT\r\nPCB Layer\r\nDefault\r\nName\r\nRC-01W1653FT\r\nDesignator\r\nJ1\r\nSymbol\r\nRC-01W1653FT\r\nUnique ID\r\ngge1\r\nLCSC Part Name\r\n厚膜电阻 165kΩ ±1% 50mW\r\nSupplier Part\r\nC43523078\r\nManufacturer\r\nFH(风华)\r\nManufacturer Part\r\nRC-01W1653FT\r\nSupplier Footprint\r\n0201\r\nJLCPCB Part Class\r\nExtended Part\r\nDatasheet\r\nhttps://item.szlcsc.com/datasheet/RC-01W1653FT/45613",
- "pcbPadsTotal": 18,
- "pcbPadsWithNet": 0
+  "projectId": "ee9eadd7616f1a74b60c0bbdd97bd6b7e875452946e406a52f546fd27e47d57b",
+  "projectName": "DUXING-M1-1225001920",
+  "schematicName": "Schematic1",
+  "pageName": "P1",
+  "placed": [
+    "J1",
+    "U2",
+    "C1",
+    "C2",
+    "U1",
+    "R1",
+    "Q1",
+    "R2",
+    "D1"
+  ],
+  "resolvedDevices": {
+    "J1": {
+      "query": "TWR25-56121605-K8",
+      "name": "TWR25-56121605-K8",
+      "footprint": "USB-C-SMD_TWR25-56121605-K8",
+      "supplierId": "C9900206937"
+    },
+    "U2": {
+      "query": "TP4056",
+      "name": "TP4056",
+      "footprint": "ESOP-8_L4.9-W3.9-P1.27-LS6.0-BL-EP",
+      "supplierId": "C9900002169"
+    },
+    "C1": {
+      "query": "0603 100nF",
+      "name": "ST18B104K500CT",
+      "footprint": "C0603",
+      "supplierId": "C2918557"
+    },
+    "C2": {
+      "query": "0603 10uF",
+      "name": "10uF_C15415",
+      "footprint": "C0603",
+      "supplierId": "C15415"
+    },
+    "U1": {
+      "query": "NE555DR",
+      "name": "NE555DR",
+      "footprint": "SOP-8_L5.0-W4.0-P1.27-LS6.0-BL",
+      "supplierId": "C695838"
+    },
+    "R1": {
+      "query": "0603 10k",
+      "name": "RT0603WRA0710KL",
+      "footprint": "R0603",
+      "supplierId": "C5879572"
+    },
+    "Q1": {
+      "query": "AO3400A",
+      "name": "AO3400A",
+      "footprint": "SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR",
+      "supplierId": "C700953"
+    },
+    "R2": {
+      "query": "0603 330R",
+      "name": "AECR0603F330RK9",
+      "footprint": "R0603",
+      "supplierId": "C328355"
+    },
+    "D1": {
+      "query": "LED 0603",
+      "name": "红色LED",
+      "footprint": "LED0603-RD_RED",
+      "supplierId": "C9900005314"
+    }
+  },
+  "pinDiagnostics": {
+    "J1": {
+      "foundPins": [
+        "B1",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B8",
+        "B9",
+        "B12",
+        "18",
+        "17",
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A12",
+        "19",
+        "20",
+        "21"
+      ],
+      "matchedPins": [
+        "A1",
+        "A4"
+      ],
+      "missingExpectedPins": []
+    },
+    "U2": {
+      "foundPins": [
+        "9",
+        "8",
+        "7",
+        "6",
+        "5",
+        "4",
+        "3",
+        "2",
+        "1"
+      ],
+      "matchedPins": [
+        "4",
+        "3"
+      ],
+      "missingExpectedPins": []
+    },
+    "C1": {
+      "foundPins": [
+        "1",
+        "2"
+      ],
+      "matchedPins": [
+        "1",
+        "2"
+      ],
+      "missingExpectedPins": []
+    },
+    "C2": {
+      "foundPins": [
+        "1",
+        "2"
+      ],
+      "matchedPins": [
+        "1",
+        "2"
+      ],
+      "missingExpectedPins": []
+    },
+    "U1": {
+      "foundPins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "matchedPins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "6",
+        "7",
+        "8"
+      ],
+      "missingExpectedPins": []
+    },
+    "R1": {
+      "foundPins": [
+        "2",
+        "1"
+      ],
+      "matchedPins": [
+        "1"
+      ],
+      "missingExpectedPins": []
+    },
+    "Q1": {
+      "foundPins": [
+        "2",
+        "1",
+        "3"
+      ],
+      "matchedPins": [
+        "2",
+        "1",
+        "3"
+      ],
+      "missingExpectedPins": []
+    },
+    "R2": {
+      "foundPins": [
+        "2",
+        "1"
+      ],
+      "matchedPins": [
+        "2",
+        "1"
+      ],
+      "missingExpectedPins": []
+    },
+    "D1": {
+      "foundPins": [
+        "2",
+        "1"
+      ],
+      "matchedPins": [
+        "2",
+        "1"
+      ],
+      "missingExpectedPins": []
+    }
+  },
+  "stubs": 23,
+  "labels": 10,
+  "flags": 13,
+  "netlistChars": 8014,
+  "schDrcErrors": [],
+  "pcbImported": true,
+  "pcbPadsTotal": 52,
+  "pcbPadsWithNet": 23,
+  "pcbPadsSample": [
+    {
+      "padNumber": "2",
+      "net": "GND"
+    },
+    {
+      "padNumber": "1",
+      "net": "+5V"
+    },
+    {
+      "padNumber": "2",
+      "net": "GND"
+    },
+    {
+      "padNumber": "1",
+      "net": "+5V"
+    },
+    {
+      "padNumber": "1",
+      "net": "+5V"
+    },
+    {
+      "padNumber": "2",
+      "net": "LED_K"
+    },
+    {
+      "padNumber": "A1",
+      "net": "GND"
+    },
+    {
+      "padNumber": "A4",
+      "net": "+5V"
+    },
+    {
+      "padNumber": "A5",
+      "net": ""
+    },
+    {
+      "padNumber": "A6",
+      "net": ""
+    }
+  ],
+  "errors": [],
+  "persist": {
+    "ok": true,
+    "value": {
+      "waitedMs": 1061,
+      "pendingDocs": []
+    }
+  },
+  "consistent": {
+    "ok": true,
+    "timeout": false,
+    "startTime": 1798129197014,
+    "endTime": 1798129197297
+  },
+  "netlistPreview": "PROTEL NETLIST 2.0\r\n[\r\nDESIGNATOR\r\nJ1\r\nFOOTPRINT\r\nUSB-C-SMD_TWR25-56121605-K8\r\nPARTTYPE\r\nTWR25-56121605-K8\r\nDESCRIPTION\r\n\r\nComponent Kind\r\nStandard\r\nAdd into BOM\r\nyes\r\nConvert to PCB\r\nyes\r\nDevice\r\nTWR25-56121605-K8\r\nPCB Layer\r\nDefault\r\nSymbol\r\nTWR25-56121605-K8\r\nDesignator\r\nJ1\r\nUnique ID\r\ngge1\r\nLCSC Part Name\r\nTWR25-56121605-K8\r\nSupplier Part\r\nC9900206937\r\nManufacturer\r\n\r\nManufacturer Part\r\nTWR25-56121605-K8\r\nSupplier Footprint\r\nUSB-C-16P\r\nJLCPCB Part Class\r\n\r\nDatasheet\r\n\r\nSupplier\r\nLCSC\r\nName\r\nTWR25-56121605-K8\r\n3D Model Title\r\nUSB-C-SMD_TWR25-56121605-K8\r\nDescription\r\n\r\nReuse Block\r\n\r\nGroup "
 }

@@ -1,41 +1,152 @@
 # -*- coding: utf-8 -*-
 """Write a schematic from netlist via EasyEDA Source API and close the M1 netlist->PCB loop.
 
-Strictly aligned to EasyEDA Pro v4.1.123 API remarks:
-  1. Uses LIB_Device.batchSearchDevices (CLI recommended) with fallback to search.
-  2. Places symbols via sch_SourcePrimitiveComponent.add.
-  3. Reads pin geometry via sch_SourcePin.getGeometry WITH schematicName & pageName (fixes PARAM_REQUIRED).
+Strictly aligned to EasyEDA Pro v4.1.123 API remarks & local M1 verification (HEAD 8f30bf8):
+  1. Same-session lifecycle: supports --create-project (create->open->build->push inside ONE
+     headless session and cleanly close it), --session (reuse caller session without closing),
+     or --project-path (.eprj3). Prevents PROJECT_NOT_FOUND from cross-session openProject(uuid).
+  2. Automatic coordinate & device hydration (hydrate_sch_components): populates schematic x/y
+     from sch-layout.json (or schematic.layout() on the fly) and resolves device from
+     component.device -> bom.json (lcsc/device/part) -> component.value.
+  3. Zero-undefined device guard: never calls lib_Device.search(undefined); searches candidate
+     terms and logs resolvedDevices + pinDiagnostics (found/matched/missing pins per refdes).
   4. Draws exact orthogonal stub wires outward by pin `side` via sch_SourcePrimitiveWire.add
-     (endpoint matches pin coordinate identically — Source API does not snap).
-  5. Attaches directional power/GND flags via sch_SourcePrimitiveComponent.addNetFlag (rotation=0:
-     POWER up, GND down) or net labels via sch_SourcePrimitiveAttribute.addNetLabel at stub tip.
-  6. Awaits sch_SourceDocument.waitForPersistReady AND activates schematic page +
-     sch_Document.waitForAllDocsConsistent before reading netlist via
-     sch_ManufactureData.getNetlistFile (Protel2 format) + sch_Drc.check(true, false, true).
-  7. Binds schematic to PCB via dmt_Board.createBoard (prevents orphan PCB) and pushes
-     via pcb_Document.importChanges(schematicUuid, true) (force=true, no modal dialog).
+     and logs all wire / netFlag / netLabel errors explicitly.
+  5. Dual barrier (waitForPersistReady + activateDocument + waitForAllDocsConsistent), then
+     reads Protel2 netlist via getNetlistFile and pushes PCB via createBoard + importChanges.
 """
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import re
+import time
+from pathlib import Path
+from typing import Any
 
-from . import eda
+from . import builder, eda, schematic
 
-UNIT_PER_GU = 10
+UNIT_PER_GU = 20
 ORIGIN = 2000
-STUB = 40  # 4 gu = 40 schematic units (400 mil)
+STUB = 40  # 40 schematic units (400 mil)
 POWER_RE = re.compile(r"^(\+\d+V\d*|VCC|VDD|VBUS|VBAT|VIN|VOUT)$", re.I)
 GND_RE = re.compile(r"^(GND|AGND|DGND|PGND|VSS)$", re.I)
 
 
-def build_script(project_id: str, schematic: str, page: str,
-                 comps: list, nets: list, push_to_pcb: bool = True,
-                 pcb_name: str = "PCB1") -> str:
+def hydrate_sch_components(
+    netlist: dict[str, Any],
+    bom: list[dict[str, Any]] | None = None,
+    sch_layout: dict[str, Any] | None = None,
+    origin: int = ORIGIN,
+    unit_per_gu: int = UNIT_PER_GU,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Hydrate netlist components with schematic x/y coordinates, device search terms, and expected pins.
+
+    Fail-closed: raises ValueError if any component still has no resolvable device name.
+    """
+    raw_comps = list(netlist.get("components", []))
+    nets = list(netlist.get("nets", []))
+
+    # Build expected pins per refdes from nets
+    expected_pins: dict[str, list[str]] = {}
+    for n in nets:
+        for node in n.get("nodes", []):
+            ref, _, pin = str(node).partition(".")
+            if ref and pin:
+                expected_pins.setdefault(ref, [])
+                if pin not in expected_pins[ref]:
+                    expected_pins[ref].append(pin)
+
+    # Map BOM entries by refdes
+    bom_by_ref: dict[str, dict[str, Any]] = {}
+    for row in (bom or []):
+        ref = str(row.get("refdes", "")).strip()
+        if ref:
+            bom_by_ref[ref] = row
+
+    # Obtain schematic layout coordinates if any component lacks numeric x/y
+    need_xy = any(c.get("x") is None or c.get("y") is None for c in raw_comps)
+    layout_by_ref: dict[str, dict[str, Any]] = {}
+    if need_xy:
+        lay = sch_layout
+        if lay is None:
+            mods = {str(c.get("refdes", "")): str(c.get("module") or c.get("group") or "其他") for c in raw_comps if c.get("refdes")}
+            lay = schematic.layout(netlist, mods)
+        for lc in (lay or {}).get("components", []):
+            ref = str(lc.get("refdes", "")).strip()
+            if ref:
+                layout_by_ref[ref] = lc
+
+    hydrated: list[dict[str, Any]] = []
+    for idx, c in enumerate(raw_comps):
+        ref = str(c.get("refdes", "")).strip()
+        if not ref:
+            raise ValueError(f"component at index {idx} missing refdes")
+
+        # 1. Coordinates (10-mil schematic units)
+        if c.get("x") is not None and c.get("y") is not None:
+            sx = int(round(float(c["x"])))
+            sy = int(round(float(c["y"])))
+        elif ref in layout_by_ref:
+            lc = layout_by_ref[ref]
+            sx = int(round(float(lc["x"]) * unit_per_gu + origin))
+            sy = int(round(float(lc["y"]) * unit_per_gu + origin))
+        else:
+            sx = origin + (idx % 4) * 400
+            sy = origin + (idx // 4) * 300
+
+        # 2. Device candidates: component.device -> bom (lcsc/device/part) -> component.value
+        b = bom_by_ref.get(ref, {})
+        cand_raw = []
+        for val in (
+            c.get("device"),
+            *(c.get("device_candidates") or []),
+            b.get("lcsc"),
+            b.get("device"),
+            b.get("part"),
+            c.get("value"),
+        ):
+            s = str(val or "").strip()
+            if s and s not in cand_raw:
+                cand_raw.append(s)
+
+        if not cand_raw:
+            raise ValueError(
+                f"component {ref} has no device/part/value; provide bom.json or explicit 'device' in netlist.json"
+            )
+
+        item = dict(c)
+        item["refdes"] = ref
+        item["x"] = sx
+        item["y"] = sy
+        item["device"] = cand_raw[0]
+        item["device_candidates"] = cand_raw
+        item["expected_pins"] = expected_pins.get(ref, [])
+        hydrated.append(item)
+
+    return hydrated, nets
+
+
+def build_script(
+    project_id: str | None,
+    schematic_name: str,
+    page_name: str,
+    comps: list[dict[str, Any]],
+    nets: list[dict[str, Any]],
+    push_to_pcb: bool = True,
+    pcb_name: str = "PCB1",
+    create_project_name: str | None = None,
+) -> str:
     """Render the complete JS script for M1 schematic creation, netlist verification, and PCB push."""
-    # Map (refdes, pin) -> net_name
-    pin_net_map = {}
+    # Validate inputs before emitting JS (zero-undefined guard)
+    for idx, c in enumerate(comps):
+        ref = str(c.get("refdes") or f"comp[{idx}]")
+        dev = str(c.get("device") or "").strip()
+        if not dev:
+            raise ValueError(f"{ref}: missing device (refusing to call lib_Device.search(undefined))")
+        if c.get("x") is None or c.get("y") is None:
+            raise ValueError(f"{ref}: missing schematic x/y coordinates (run hydrate_sch_components first)")
+
+    pin_net_map: dict[str, str] = {}
     for n in nets:
         nname = str(n.get("name", ""))
         for node in n.get("nodes", []):
@@ -43,53 +154,106 @@ def build_script(project_id: str, schematic: str, page: str,
             if ref and pin:
                 pin_net_map[f"{ref}.{pin}"] = nname
 
-    return "\n".join([
-        "const out = { placed: [], stubs: 0, labels: 0, flags: 0, netlistChars: 0, schDrcErrors: [], pcbImported: false, errors: [] };",
+    lines = [
+        "const out = { projectId: null, projectName: null, schematicName: null, pageName: null, placed: [], resolvedDevices: {}, pinDiagnostics: {}, stubs: 0, labels: 0, flags: 0, netlistChars: 0, schDrcErrors: [], pcbImported: false, pcbPadsTotal: 0, pcbPadsWithNet: 0, pcbPadsSample: [], errors: [] };",
         "async function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }",
-        f"const projectId = {json.dumps(project_id, ensure_ascii=False)};",
-        f"const schematicName = {json.dumps(schematic, ensure_ascii=False)};",
-        f"const pageName = {json.dumps(page, ensure_ascii=False)};",
+        f"let projectId = {json.dumps(project_id or '', ensure_ascii=False)};",
+        f"const createProjectName = {json.dumps(create_project_name or '', ensure_ascii=False)};",
+        f"let schematicName = {json.dumps(schematic_name, ensure_ascii=False)};",
+        f"let pageName = {json.dumps(page_name, ensure_ascii=False)};",
         f"const comps = {json.dumps(comps, ensure_ascii=False)};",
         f"const pinNetMap = {json.dumps(pin_net_map, ensure_ascii=False)};",
         f"const STUB = {STUB};",
         r"const POWER_RE = /^(\+\d+V\d*|VCC|VDD|VBUS|VBAT|VIN|VOUT)$/i;",
         r"const GND_RE = /^(GND|AGND|DGND|PGND|VSS)$/i;",
         "",
-        "// 1. Resolve devices (prefer CLI-recommended batchSearchDevices, fallback to search)",
-        "const devCache = {};",
+        "// 0. Same-session project lifecycle (fixes cross-session PROJECT_NOT_FOUND)",
         "try {",
-        "  if (eda.lib_Device && typeof eda.lib_Device.batchSearchDevices === 'function') {",
-        "    const terms = Array.from(new Set(comps.map(c => c.device).filter(Boolean)));",
-        "    const groups = await eda.lib_Device.batchSearchDevices({ queries: terms.map(q => ({ keyword: q, limit: 1 })) });",
-        "    for (const g of (groups || [])) {",
-        "      if (g && g.items && g.items.length) devCache[g.keyword || g.query] = g.items[0];",
+        "  if (createProjectName) {",
+        "    const uuid = await eda.dmt_Project.createProject(createProjectName);",
+        "    if (!uuid) throw new Error('createProject returned empty uuid (name collision?)');",
+        "    projectId = uuid;",
+        "    out.projectName = createProjectName;",
+        "    const opened = await eda.dmt_Project.openProject(projectId);",
+        "    if (!opened) throw new Error('openProject returned false for newly created uuid=' + projectId);",
+        "    await eda.dmt_Project.waitForReady(projectId, 20000);",
+        "  } else if (projectId) {",
+        "    const curInfo = (eda.dmt_Project.getCurrentProjectInfo ? await eda.dmt_Project.getCurrentProjectInfo() : null);",
+        "    if (!curInfo || curInfo.uuid !== projectId) {",
+        "      const opened = await eda.dmt_Project.openProject(projectId);",
+        "      if (!opened) out.errors.push('openProject returned false for projectId=' + projectId + ' (tip: pass --session of creator or use --create-project)');",
+        "      await eda.dmt_Project.waitForReady(projectId, 20000);",
+        "    }",
+        "  } else {",
+        "    const curInfo = (eda.dmt_Project.getCurrentProjectInfo ? await eda.dmt_Project.getCurrentProjectInfo() : null);",
+        "    if (!curInfo || !curInfo.uuid) throw new Error('no active project; pass --create-project, --project-path, or --session + --project-id');",
+        "    projectId = curInfo.uuid;",
+        "  }",
+        "  out.projectId = projectId;",
+        "  let schs0 = await eda.dmt_Schematic.getAllSchematicsInfo() || [];",
+        "  if (!schs0.length) {",
+        "    await eda.dmt_Schematic.createSchematic({ schematicName });",
+        "    await eda.dmt_Project.waitForReady(projectId, 15000);",
+        "    schs0 = await eda.dmt_Schematic.getAllSchematicsInfo() || [];",
+        "  }",
+        "  if (schs0.length && !schs0.some(s => s.name === schematicName)) schematicName = schs0[0].name;",
+        "  let pages0 = await eda.dmt_Schematic.getAllSchematicPagesInfo() || [];",
+        "  if (pages0.length && !pages0.some(p => p.name === pageName)) pageName = pages0[0].name;",
+        "  out.schematicName = schematicName;",
+        "  out.pageName = pageName;",
+        "} catch (e) { out.errors.push('initProject: ' + String(e && e.message || e)); return out; }",
+        "",
+        "// 1. Resolve devices cleanly (NEVER search undefined; support candidate fallbacks)",
+        "async function resolveDevice(c) {",
+        "  const cands = (Array.isArray(c.device_candidates) && c.device_candidates.length) ? c.device_candidates : [c.device];",
+        "  for (const rawTerm of cands) {",
+        "    const term = String(rawTerm || '').trim();",
+        "    if (!term) continue;",
+        "    let devs = null;",
+        "    for (let i = 0; i < 6; i++) {",
+        "      try { devs = await eda.lib_Device.search(term); break; } catch (e) { await sleep(300); }",
+        "    }",
+        "    if (devs && devs.length) {",
+        "      // Prefer exact/substring name match with a footprint over arbitrary first hit",
+        "      const upper = term.toUpperCase();",
+        "      const scored = devs.slice(0, 8).map(d => {",
+        "        const nm = String(d.name || d.title || '').toUpperCase();",
+        "        const fp = String(d.footprintName || '');",
+        "        let s = 0;",
+        "        if (nm === upper) s += 100;",
+        "        else if (nm.includes(upper)) s += 40;",
+        "        if (fp) s += 10;",
+        "        return { d, s };",
+        "      }).sort((a, b) => b.s - a.s);",
+        "      return { dev: scored[0].d, query: term };",
         "    }",
         "  }",
-        "} catch (e) { out.errors.push('batchSearch fallback: ' + String(e && e.message || e)); }",
+        "  return null;",
+        "}",
         "",
         "// 2. Place schematic symbols via Source API",
         "const byRef = {};",
         "for (const c of comps) {",
         "  try {",
-        "    let dev = devCache[c.device];",
-        "    if (!dev) {",
-        "      let devs = null;",
-        "      for (let i = 0; i < 10; i++) { try { devs = await eda.lib_Device.search(c.device); break; } catch (e) { await sleep(300); } }",
-        "      if (!devs || !devs.length) { out.errors.push(c.refdes + ': device not found (' + c.device + ')'); continue; }",
-        "      dev = devs[0];",
-        "    }",
+        "    if (!c.device || !String(c.device).trim()) { out.errors.push(c.refdes + ': empty device'); continue; }",
+        "    const hit = await resolveDevice(c);",
+        "    if (!hit || !hit.dev) { out.errors.push(c.refdes + ': device not found (' + c.device + ')'); continue; }",
+        "    const dev = hit.dev;",
         "    const libUuid = dev.libraryUuid || (dev.symbol && dev.symbol.libraryUuid) || '';",
         "    const devName = dev.name || dev.title || c.device;",
+        "    out.resolvedDevices[c.refdes] = { query: hit.query, name: devName, footprint: dev.footprintName || '', supplierId: dev.supplierId || '' };",
         "    const res = await eda.sch_SourcePrimitiveComponent.add({",
         "      projectId, schematicName, pageName, libraryUuid: libUuid, name: devName,",
-        "      x: c.x, y: c.y, designator: c.refdes",
+        "      x: Number(c.x), y: Number(c.y), designator: c.refdes",
         "    });",
         "    if (res && res.ok) { byRef[c.refdes] = res.value; out.placed.push(c.refdes); }",
         "    else { out.errors.push(c.refdes + ': ' + JSON.stringify(res && res.error)); }",
         "  } catch (e) { out.errors.push(c.refdes + ': ' + String(e && e.message || e)); }",
         "}",
         "",
-        "// 3. Read exact pin geometry (MUST include schematicName & pageName) and wire stubs + labels/flags",
+        "// 3. Read exact pin geometry (with schematicName & pageName) and wire stubs + labels/flags",
+        "const expectedByRef = {};",
+        "for (const c of comps) expectedByRef[c.refdes] = c.expected_pins || [];",
         "for (const ref of Object.keys(byRef)) {",
         "  const id = byRef[ref].primitiveId || byRef[ref];",
         "  let g = null;",
@@ -97,10 +261,13 @@ def build_script(project_id: str, schematic: str, page: str,
         "    g = await eda.sch_SourcePin.getGeometry({ projectId, schematicName, pageName, primitiveId: id });",
         "  } catch (e) { out.errors.push(ref + ' getGeometry: ' + String(e && e.message || e)); continue; }",
         "  const pins = (g && g.ok && Array.isArray(g.value)) ? g.value : [];",
+        "  const foundPins = pins.map(p => String(p.number || p.pinNumber || ''));",
+        "  const matchedPins = [];",
         "  for (const pin of pins) {",
         "    const pnum = String(pin.number || pin.pinNumber || '');",
         "    const net = pinNetMap[ref + '.' + pnum];",
         "    if (!net) continue;",
+        "    matchedPins.push(pnum);",
         "    const px = Number(pin.x), py = Number(pin.y);",
         "    const side = String(pin.side || 'right').toLowerCase();",
         "    let sx = px, sy = py;",
@@ -120,19 +287,25 @@ def build_script(project_id: str, schematic: str, page: str,
         "          projectId, schematicName, pageName, type: 'Ground', net, x: sx, y: sy, rotation: 0",
         "        });",
         "        if (fres && fres.ok) out.flags += 1;",
+        "        else out.errors.push(ref + '.' + pnum + ' gndFlag: ' + JSON.stringify(fres && fres.error));",
         "      } else if (POWER_RE.test(net)) {",
         "        const fres = await eda.sch_SourcePrimitiveComponent.addNetFlag({",
         "          projectId, schematicName, pageName, type: 'Power', net, x: sx, y: sy, rotation: 0",
         "        });",
         "        if (fres && fres.ok) out.flags += 1;",
+        "        else out.errors.push(ref + '.' + pnum + ' pwrFlag: ' + JSON.stringify(fres && fres.error));",
         "      } else {",
         "        const lres = await eda.sch_SourcePrimitiveAttribute.addNetLabel({",
         "          projectId, schematicName, pageName, net, x: sx, y: sy, rotation: 0",
         "        });",
         "        if (lres && lres.ok) out.labels += 1;",
+        "        else out.errors.push(ref + '.' + pnum + ' netLabel: ' + JSON.stringify(lres && lres.error));",
         "      }",
         "    } catch (e) { out.errors.push(ref + '.' + pnum + ' net: ' + String(e && e.message || e)); }",
         "  }",
+        "  const exp = expectedByRef[ref] || [];",
+        "  const missing = exp.filter(p => !matchedPins.includes(String(p)));",
+        "  out.pinDiagnostics[ref] = { foundPins, matchedPins, missingExpectedPins: missing };",
         "}",
         "",
         "// 4. Dual barrier: wait for disk persist AND activate schematic page for canvas consistency",
@@ -178,44 +351,68 @@ def build_script(project_id: str, schematic: str, page: str,
         "      out.pcbImported = await eda.pcb_Document.importChanges(targetSch.uuid, true);",
         "      const pads = await eda.pcb_PrimitivePad.getAll() || [];",
         "      out.pcbPadsTotal = pads.length;",
-        "      out.pcbPadsWithNet = pads.filter(p => p && typeof p.getState_Net === 'function' && p.getState_Net()).length;",
+        "      const withNet = pads.filter(p => p && typeof p.getState_Net === 'function' && p.getState_Net());",
+        "      out.pcbPadsWithNet = withNet.length;",
+        "      out.pcbPadsSample = pads.slice(0, 10).map(p => ({",
+        "        padNumber: typeof p.getState_PadNumber === 'function' ? p.getState_PadNumber() : '',",
+        "        net: typeof p.getState_Net === 'function' ? p.getState_Net() : ''",
+        "      }));",
         "      await eda.pcb_Document.save();",
         "    }",
         "  } catch (e) { out.errors.push('pushToPcb: ' + String(e && e.message || e)); }",
         "}",
         "return out;",
-    ])
+    ]
+    return "\n".join(lines)
 
 
-def build(project_id: str, schematic: str, page: str, comps: list, nets: list,
-          push_to_pcb: bool = True, pcb_name: str = "PCB1") -> dict:
-    session = eda.open_project(headless=True)
+def build(
+    project_id: str | None,
+    schematic_name: str,
+    page_name: str,
+    comps: list[dict[str, Any]],
+    nets: list[dict[str, Any]],
+    push_to_pcb: bool = True,
+    pcb_name: str = "PCB1",
+    session: str | None = None,
+    create_project_name: str | None = None,
+    project_path: str | None = None,
+) -> dict[str, Any]:
+    """Run M1 schematic build inside a single consistent EasyEDA Pro session."""
+    create_name = None
+    if create_project_name:
+        create_name = f"{create_project_name}-{time.strftime('%m%d%H%M%S')}"
+
+    script = build_script(
+        project_id=project_id,
+        schematic_name=schematic_name,
+        page_name=page_name,
+        comps=comps,
+        nets=nets,
+        push_to_pcb=push_to_pcb,
+        pcb_name=pcb_name,
+        create_project_name=create_name,
+    )
+    own_session = session is None
+    sid = session if session is not None else eda.open_project(path=project_path, headless=True)
     try:
-        # The fresh headless session has no project open: the source-layer APIs
-        # answer PROJECT_NOT_FOUND until we open it explicitly.
-        eda.invoke(
-            session,
-            'const ok = await eda.dmt_Project.openProject(%s);'
-            ' const r = await eda.dmt_Project.waitForReady(%s, 30000);'
-            ' return { ok: ok, ready: r };' % (json.dumps(project_id), json.dumps(project_id)),
-            timeout_ms=60000,
-        )
-        return eda.invoke(
-            session,
-            build_script(project_id, schematic, page, comps, nets, push_to_pcb=push_to_pcb, pcb_name=pcb_name),
-            timeout_ms=240000,
-        )
+        rep = eda.invoke(sid, script, timeout_ms=240000)
+        if create_name and isinstance(rep, dict) and rep.get("projectId"):
+            builder._save_registry(create_project_name, str(rep["projectId"]), create_name)
+        return rep
     finally:
-        eda.close(session)
+        if own_session:
+            eda.close(sid)
 
 
-def plan_to_sch_inputs(plan_or_path: dict | str | Path,
-                       start_x: int = ORIGIN, start_y: int = ORIGIN,
-                       spacing_x: int = 400, spacing_y: int = 250) -> tuple[list[dict], list[dict]]:
-    """Convert a `duxing-pcb/jlceda-schematic-plan/v2` JSON from `duxing_datasheet_pipeline` into (comps, nets).
-
-    Fail-closed: refuses to replicate if `hard_checks_passed` is explicitly False (e.g., INT-003 leak).
-    """
+def plan_to_sch_inputs(
+    plan_or_path: dict | str | Path,
+    start_x: int = ORIGIN,
+    start_y: int = ORIGIN,
+    spacing_x: int = 400,
+    spacing_y: int = 250,
+) -> tuple[list[dict], list[dict]]:
+    """Convert a `duxing-pcb/jlceda-schematic-plan/v2` JSON from `duxing_datasheet_pipeline` into (comps, nets)."""
     if isinstance(plan_or_path, (str, Path)):
         plan = json.loads(Path(plan_or_path).read_text(encoding="utf-8"))
     else:

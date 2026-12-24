@@ -7,6 +7,12 @@
   "components": [
     {
       "refdes": "J1",
+      "device": "TWR25-56121605-K8",
+      "device_candidates": [
+        "TWR25-56121605-K8",
+        "TYPE-C-16P",
+        "USB-C-16P"
+      ],
       "value": "USB-C-16P",
       "w": 9.0,
       "h": 7.5,
@@ -16,6 +22,11 @@
     },
     {
       "refdes": "U2",
+      "device": "TP4056",
+      "device_candidates": [
+        "TP4056",
+        "C16581"
+      ],
       "value": "TP4056",
       "w": 5.0,
       "h": 4.2,
@@ -25,6 +36,12 @@
     },
     {
       "refdes": "C1",
+      "device": "0603 100nF",
+      "device_candidates": [
+        "C14663",
+        "0603 100nF",
+        "100nF 0603"
+      ],
       "value": "100nF",
       "w": 2.0,
       "h": 1.2,
@@ -33,6 +50,12 @@
     },
     {
       "refdes": "C2",
+      "device": "0603 10uF",
+      "device_candidates": [
+        "C19702",
+        "0603 10uF",
+        "10uF 0603"
+      ],
       "value": "10uF",
       "w": 2.0,
       "h": 1.2,
@@ -41,6 +64,12 @@
     },
     {
       "refdes": "U1",
+      "device": "NE555DR",
+      "device_candidates": [
+        "NE555DR",
+        "C46749",
+        "NE555"
+      ],
       "value": "NE555DR",
       "w": 6.0,
       "h": 5.0,
@@ -50,6 +79,12 @@
     },
     {
       "refdes": "R1",
+      "device": "0603 10k",
+      "device_candidates": [
+        "C25804",
+        "0603 10k",
+        "10k 0603"
+      ],
       "value": "10k",
       "w": 2.0,
       "h": 1.2,
@@ -58,6 +93,12 @@
     },
     {
       "refdes": "Q1",
+      "device": "AO3400A",
+      "device_candidates": [
+        "AO3400A",
+        "C20917",
+        "AO3400"
+      ],
       "value": "AO3400A",
       "w": 3.0,
       "h": 2.8,
@@ -66,6 +107,12 @@
     },
     {
       "refdes": "R2",
+      "device": "0603 330R",
+      "device_candidates": [
+        "C23138",
+        "0603 330R",
+        "330R 0603"
+      ],
       "value": "330R",
       "w": 2.0,
       "h": 1.2,
@@ -74,6 +121,12 @@
     },
     {
       "refdes": "D1",
+      "device": "LED 0603",
+      "device_candidates": [
+        "C72043",
+        "LED-GREEN 0603",
+        "0603 LED"
+      ],
       "value": "LED-GREEN",
       "w": 2.0,
       "h": 1.2,

@@ -10,5 +10,9 @@
  "DUXING-PCB-DEMO": {
   "uuid": "2dff2ab30c0fa0e61a9b5e5c2d76399ae48ac4a8ba663cba852114c62fb3e13e",
   "name": "DUXING-PCB-DEMO-1205161743"
+ },
+ "DUXING-M1": {
+  "uuid": "ee9eadd7616f1a74b60c0bbdd97bd6b7e875452946e406a52f546fd27e47d57b",
+  "name": "DUXING-M1-1225001920"
  }
 }

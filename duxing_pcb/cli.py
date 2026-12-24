@@ -25,7 +25,7 @@ from .plan import build_plan
 from .report import write_explanation
 from .revision import check_locked_constraints
 from .router import route, to_eda_js
-from .sch_build import build as sch_build_run, plan_to_sch_inputs
+from .sch_build import build as sch_build_run, hydrate_sch_components, plan_to_sch_inputs
 from .schematic import check as sch_check, correct_schematic, layout as sch_layout
 from .sim_pack import export_simulation_package
 from .skill_index import audit_coverage, resolve_for_task
@@ -245,21 +245,47 @@ def cmd_sch_correct(args) -> int:
 
 
 def cmd_sch_build(args) -> int:
+    if not (args.project_id or args.create_project or args.project_path):
+        raise SystemExit("need --create-project <name>, --project-path <eprj3>, or --project-id <uuid>")
     if args.from_plan:
         comps, nets = plan_to_sch_inputs(args.from_plan)
     elif args.netlist:
-        nl = json.loads(Path(args.netlist).read_text(encoding="utf-8"))
-        comps = nl.get("components", [])
-        nets = nl.get("nets", [])
+        nl_path = Path(args.netlist)
+        nl = json.loads(nl_path.read_text(encoding="utf-8"))
+        bom_path = Path(args.bom) if args.bom else (nl_path.parent / "bom.json")
+        lay_path = Path(args.sch_layout) if args.sch_layout else (nl_path.parent / "sch-layout.json")
+        bom_data = json.loads(bom_path.read_text(encoding="utf-8")) if bom_path.exists() else None
+        lay_data = json.loads(lay_path.read_text(encoding="utf-8")) if lay_path.exists() else None
+        comps, nets = hydrate_sch_components(nl, bom=bom_data, sch_layout=lay_data)
     else:
         raise SystemExit("need --netlist or --from-plan")
-    rep = sch_build_run(args.project_id, args.schematic, args.page, comps, nets,
-                        push_to_pcb=not args.no_push, pcb_name=args.pcb)
+    rep = sch_build_run(
+        args.project_id,
+        args.schematic,
+        args.page,
+        comps,
+        nets,
+        push_to_pcb=not args.no_push,
+        pcb_name=args.pcb,
+        session=args.session,
+        create_project_name=args.create_project,
+        project_path=args.project_path,
+    )
     atomic_write_json(args.out, rep)
-    print("sch-build: placed=%d stubs=%d labels=%d flags=%d netlistChars=%d pcbImported=%s" % (
-        len(rep.get("placed", [])), rep.get("stubs", 0), rep.get("labels", 0),
-        rep.get("flags", 0), rep.get("netlistChars", 0), rep.get("pcbImported", False)))
-    return 0 if not rep.get("errors") and rep.get("netlistChars", 0) > 0 else 1
+    print(
+        "sch-build: placed=%d stubs=%d labels=%d flags=%d netlistChars=%d pcbImported=%s padsWithNet=%d/%d" % (
+            len(rep.get("placed", [])),
+            rep.get("stubs", 0),
+            rep.get("labels", 0),
+            rep.get("flags", 0),
+            rep.get("netlistChars", 0),
+            rep.get("pcbImported", False),
+            rep.get("pcbPadsWithNet", 0),
+            rep.get("pcbPadsTotal", 0),
+        )
+    )
+    ok_nets = (not nets) or (args.no_push) or (rep.get("pcbPadsWithNet", 0) > 0)
+    return 0 if not rep.get("errors") and rep.get("netlistChars", 0) > 0 and ok_nets else 1
 
 
 def cmd_place(args) -> int:
@@ -558,10 +584,15 @@ def build_parser() -> argparse.ArgumentParser:
     scc.set_defaults(func=cmd_sch_correct)
 
     sb = sub.add_parser("sch-build", help="write schematic via Source API and push netlist to PCB")
-    sb.add_argument("--project-id", required=True)
+    sb.add_argument("--project-id", default=None, help="existing project UUID (use with --session)")
+    sb.add_argument("--session", default=None, help="reuse an existing lceda-pro session ID")
+    sb.add_argument("--create-project", default=None, help="create+open+build inside ONE headless session (recommended)")
+    sb.add_argument("--project-path", default=None, help="open an existing .eprj3 project path")
     sb.add_argument("--schematic", default="Schematic1")
     sb.add_argument("--page", default="Page1")
     sb.add_argument("--netlist", default=None)
+    sb.add_argument("--bom", default=None, help="optional bom.json for device resolution (auto-detected next to --netlist)")
+    sb.add_argument("--sch-layout", default=None, help="optional sch-layout.json for x/y (auto-detected next to --netlist)")
     sb.add_argument("--from-plan", default=None, help="datasheet pipeline *_jlceda_plan.json")
     sb.add_argument("--pcb", default="PCB1")
     sb.add_argument("--no-push", action="store_true")
