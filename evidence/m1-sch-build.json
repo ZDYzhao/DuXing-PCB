@@ -1,0 +1,36 @@
+{
+ "placed": [
+  "J1",
+  "U2",
+  "C1",
+  "C2",
+  "U1",
+  "R1",
+  "Q1",
+  "R2",
+  "D1"
+ ],
+ "stubs": 0,
+ "labels": 0,
+ "flags": 0,
+ "netlistChars": 8543,
+ "schDrcErrors": [],
+ "pcbImported": true,
+ "errors": [],
+ "persist": {
+  "ok": true,
+  "value": {
+   "waitedMs": 1039,
+   "pendingDocs": []
+  }
+ },
+ "consistent": {
+  "ok": true,
+  "timeout": false,
+  "startTime": 1798128381106,
+  "endTime": 1798128381283
+ },
+ "netlistPreview": "PROTEL NETLIST 2.0\r\n[\r\nDESIGNATOR\r\nJ1\r\nFOOTPRINT\r\nR0201\r\nPARTTYPE\r\nRC-01W1653FT\r\nDESCRIPTION\r\n电阻类型:厚膜电阻;阻值:165kΩ;精度:±1%;精度:±1%;功率:50mW;工作电压:25V;温度系数:±200ppm/℃;温度系数:±200ppm/℃;\r\nComponent Kind\r\nStandard\r\nAdd into BOM\r\nyes\r\nConvert to PCB\r\nyes\r\nDevice\r\nRC-01W1653FT\r\nPCB Layer\r\nDefault\r\nName\r\nRC-01W1653FT\r\nDesignator\r\nJ1\r\nSymbol\r\nRC-01W1653FT\r\nUnique ID\r\ngge1\r\nLCSC Part Name\r\n厚膜电阻 165kΩ ±1% 50mW\r\nSupplier Part\r\nC43523078\r\nManufacturer\r\nFH(风华)\r\nManufacturer Part\r\nRC-01W1653FT\r\nSupplier Footprint\r\n0201\r\nJLCPCB Part Class\r\nExtended Part\r\nDatasheet\r\nhttps://item.szlcsc.com/datasheet/RC-01W1653FT/45613",
+ "pcbPadsTotal": 18,
+ "pcbPadsWithNet": 0
+}

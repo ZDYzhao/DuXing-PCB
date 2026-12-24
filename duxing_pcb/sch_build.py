@@ -191,6 +191,15 @@ def build(project_id: str, schematic: str, page: str, comps: list, nets: list,
           push_to_pcb: bool = True, pcb_name: str = "PCB1") -> dict:
     session = eda.open_project(headless=True)
     try:
+        # The fresh headless session has no project open: the source-layer APIs
+        # answer PROJECT_NOT_FOUND until we open it explicitly.
+        eda.invoke(
+            session,
+            'const ok = await eda.dmt_Project.openProject(%s);'
+            ' const r = await eda.dmt_Project.waitForReady(%s, 30000);'
+            ' return { ok: ok, ready: r };' % (json.dumps(project_id), json.dumps(project_id)),
+            timeout_ms=60000,
+        )
         return eda.invoke(
             session,
             build_script(project_id, schematic, page, comps, nets, push_to_pcb=push_to_pcb, pcb_name=pcb_name),
