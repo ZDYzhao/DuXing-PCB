@@ -1,16 +1,17 @@
 {
   "ok": true,
   "projectId": null,
-  "pcbUuid": "9fd3e07a0965d124",
+  "pcbUuid": "5d3e420047c53211",
   "hasBoardOutline": true,
-  "outlineCreated": false,
+  "outlineCreated": true,
   "enabledLayers": [
     1,
     2
   ],
+  "commandGroupCommitted": null,
   "cleanedPrior": {
-    "tracks": 85,
-    "vias": 11
+    "tracks": 0,
+    "vias": 0
   },
   "topologyPartition": {
     "critical": [
@@ -33,35 +34,46 @@
     }
   },
   "criticalRouting": {
-    "routed_by_topology": [
+    "routed_by_topology": [],
+    "fallback_to_autorouting": [
       "+5V",
       "GND"
     ],
-    "fallback_to_autorouting": [],
-    "tracks_written": 56,
-    "vias_written": 7
+    "tracks_written": 0,
+    "vias_written": 0
   },
   "autoRouteNets": [
     "LED_DRV",
     "LED_K",
     "TIMER_OUT",
-    "TIMER_RC"
+    "TIMER_RC",
+    "+5V",
+    "GND"
   ],
   "autoRouteResult": {
     "success": true,
-    "totalNetsCount": 4,
+    "totalNetsCount": 6,
     "successNetsCount": 0,
     "failedNets": [
       "LED_DRV",
       "LED_K",
       "TIMER_OUT",
-      "TIMER_RC"
+      "TIMER_RC",
+      "+5V",
+      "GND"
     ],
-    "duration": 188
+    "duration": 215
   },
   "fallbackWritten": {
-    "tracks": 32,
-    "vias": 4
+    "tracks": 53,
+    "vias": 6
+  },
+  "diskPersist": {
+    "files": 1,
+    "path": "E:\\Documents\\LCEDA-Pro\\projects\\DUXING-M1-5-1225012339\\pcb\\pcb1.epcb2",
+    "size": 333560,
+    "lines": 54,
+    "vias": 6
   },
   "drcGuard": {
     "passed": true,
@@ -71,38 +83,19 @@
   },
   "drcPassed": false,
   "drcSummary": {
-    "total_violations": 42,
-    "design_violations": 42,
-    "connection_errors": 12,
+    "total_violations": 15,
+    "design_violations": 15,
+    "connection_errors": 15,
     "same_footprint_library_defects": 0,
     "by_category": {
-      "Clearance Error": 30,
-      "Connection Error": 12
+      "Connection Error": 15
     },
     "by_subcategory": {
-      "Clearance Error / Track to Track": 12,
-      "Clearance Error / SMD Pad to Track": 4,
-      "Clearance Error / Track to Via": 4,
-      "Clearance Error / Hole to Track": 5,
-      "Clearance Error / TH Pad to Track": 1,
-      "Clearance Error / Slot Region to Track": 3,
-      "Clearance Error / Hole to Hole": 1,
-      "Connection Error / GND": 4,
-      "Connection Error / +5V": 8
+      "Connection Error / GND": 6,
+      "Connection Error / +5V": 7,
+      "Connection Error / TIMER_RC": 2
     }
   },
   "drcOut": "evidence/m2-drc-report.json",
-  "commandGroupCommitted": true,
-  "diskPersist": {
-    "files": 1,
-    "path": "E:\\Documents\\LCEDA-Pro\\projects\\DUXING-M1-4-1225011204\\pcb\\pcb1.epcb2",
-    "size": 365819,
-    "lines": 182,
-    "vias": 22
-  },
-  "expectedDisk": {
-    "lines": 88,
-    "vias": 11
-  },
   "errors": []
 }

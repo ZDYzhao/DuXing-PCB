@@ -1,6 +1,6 @@
 {
   "projectId": null,
-  "pcbUuid": "9fd3e07a0965d124",
+  "pcbUuid": "5d3e420047c53211",
   "drcPassed": false,
   "drcGuard": {
     "passed": true,
@@ -9,1999 +9,26 @@
     "violations": []
   },
   "summary": {
-    "total_violations": 42,
-    "design_violations": 42,
-    "connection_errors": 12,
+    "total_violations": 15,
+    "design_violations": 15,
+    "connection_errors": 15,
     "same_footprint_library_defects": 0,
     "by_category": {
-      "Clearance Error": 30,
-      "Connection Error": 12
+      "Connection Error": 15
     },
     "by_subcategory": {
-      "Clearance Error / Track to Track": 12,
-      "Clearance Error / SMD Pad to Track": 4,
-      "Clearance Error / Track to Via": 4,
-      "Clearance Error / Hole to Track": 5,
-      "Clearance Error / TH Pad to Track": 1,
-      "Clearance Error / Slot Region to Track": 3,
-      "Clearance Error / Hole to Hole": 1,
-      "Connection Error / GND": 4,
-      "Connection Error / +5V": 8
+      "Connection Error / GND": 6,
+      "Connection Error / +5V": 7,
+      "Connection Error / TIMER_RC": 2
     }
   },
   "drcDetail": [
-    {
-      "name": "Clearance Error",
-      "list": [
-        {
-          "name": "Track to Track",
-          "list": [
-            {
-              "visible": true,
-              "errorType": "Clearance Error",
-              "errorObjType": "Track to Track",
-              "ruleName": "copperThickness1oz",
-              "ruleTypeName": "Safe Spacing",
-              "obj1": {
-                "typeName": "Track",
-                "suffix": "(GND): e96"
-              },
-              "obj2": {
-                "typeName": "Track",
-                "suffix": "(+5V): e141"
-              },
-              "layer": "Top Layer",
-              "explanation": {
-                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
-                "param": {
-                  "minDistance": "0mil",
-                  "shouldBe": ">= 4mil",
-                  "obj1": "Object 1",
-                  "obj2": "object 2",
-                  "type": "ClearanceError"
-                },
-                "errData": {
-                  "globalIndex": "err63",
-                  "position": {
-                    "x": 58.47235,
-                    "y": -76.442
-                  },
-                  "name": "copperThickness1oz",
-                  "obj1": "f7c7db94a06ef267",
-                  "obj1Type": "Track",
-                  "obj2": "9144e1f5412549d7",
-                  "obj2Type": "Track",
-                  "minDistance": 0,
-                  "clearance": 0.40157,
-                  "errorType": "Safe Spacing",
-                  "isInSameComponent": false,
-                  "layerIds": [
-                    1
-                  ],
-                  "obj1Suffix": "(GND): e96",
-                  "obj2Suffix": "(+5V): e141"
-                }
-              },
-              "objs": [
-                "f7c7db94a06ef267",
-                "9144e1f5412549d7"
-              ],
-              "globalIndex": "err63",
-              "pos": {
-                "x": 58.47235,
-                "y": -76.442
-              },
-              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Track to Track"
-            },
-            {
-              "visible": true,
-              "errorType": "Clearance Error",
-              "errorObjType": "Track to Track",
-              "ruleName": "copperThickness1oz",
-              "ruleTypeName": "Safe Spacing",
-              "obj1": {
-                "typeName": "Track",
-                "suffix": "(GND): e96"
-              },
-              "obj2": {
-                "typeName": "Track",
-                "suffix": "(+5V): e120"
-              },
-              "layer": "Top Layer",
-              "explanation": {
-                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
-                "param": {
-                  "minDistance": "0mil",
-                  "shouldBe": ">= 4mil",
-                  "obj1": "Object 1",
-                  "obj2": "object 2",
-                  "type": "ClearanceError"
-                },
-                "errData": {
-                  "globalIndex": "err64",
-                  "position": {
-                    "x": 58.47235,
-                    "y": -76.442
-                  },
-                  "name": "copperThickness1oz",
-                  "obj1": "f7c7db94a06ef267",
-                  "obj1Type": "Track",
-                  "obj2": "301382af4ba7a0bc",
-                  "obj2Type": "Track",
-                  "minDistance": 0,
-                  "clearance": 0.40157,
-                  "errorType": "Safe Spacing",
-                  "isInSameComponent": false,
-                  "layerIds": [
-                    1
-                  ],
-                  "obj1Suffix": "(GND): e96",
-                  "obj2Suffix": "(+5V): e120"
-                }
-              },
-              "objs": [
-                "f7c7db94a06ef267",
-                "301382af4ba7a0bc"
-              ],
-              "globalIndex": "err64",
-              "pos": {
-                "x": 58.47235,
-                "y": -76.442
-              },
-              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Track to Track"
-            },
-            {
-              "visible": true,
-              "errorType": "Clearance Error",
-              "errorObjType": "Track to Track",
-              "ruleName": "copperThickness1oz",
-              "ruleTypeName": "Safe Spacing",
-              "obj1": {
-                "typeName": "Track",
-                "suffix": "(GND): e105"
-              },
-              "obj2": {
-                "typeName": "Track",
-                "suffix": "(+5V): e141"
-              },
-              "layer": "Top Layer",
-              "explanation": {
-                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
-                "param": {
-                  "minDistance": "0mil",
-                  "shouldBe": ">= 4mil",
-                  "obj1": "Object 1",
-                  "obj2": "object 2",
-                  "type": "ClearanceError"
-                },
-                "errData": {
-                  "globalIndex": "err65",
-                  "position": {
-                    "x": 58.47235,
-                    "y": -76.442
-                  },
-                  "name": "copperThickness1oz",
-                  "obj1": "9747804a1aa6bb6c",
-                  "obj1Type": "Track",
-                  "obj2": "9144e1f5412549d7",
-                  "obj2Type": "Track",
-                  "minDistance": 0,
-                  "clearance": 0.40157,
-                  "errorType": "Safe Spacing",
-                  "isInSameComponent": false,
-                  "layerIds": [
-                    1
-                  ],
-                  "obj1Suffix": "(GND): e105",
-                  "obj2Suffix": "(+5V): e141"
-                }
-              },
-              "objs": [
-                "9747804a1aa6bb6c",
-                "9144e1f5412549d7"
-              ],
-              "globalIndex": "err65",
-              "pos": {
-                "x": 58.47235,
-                "y": -76.442
-              },
-              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Track to Track"
-            },
-            {
-              "visible": true,
-              "errorType": "Clearance Error",
-              "errorObjType": "Track to Track",
-              "ruleName": "copperThickness1oz",
-              "ruleTypeName": "Safe Spacing",
-              "obj1": {
-                "typeName": "Track",
-                "suffix": "(GND): e105"
-              },
-              "obj2": {
-                "typeName": "Track",
-                "suffix": "(+5V): e120"
-              },
-              "layer": "Top Layer",
-              "explanation": {
-                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
-                "param": {
-                  "minDistance": "0mil",
-                  "shouldBe": ">= 4mil",
-                  "obj1": "Object 1",
-                  "obj2": "object 2",
-                  "type": "ClearanceError"
-                },
-                "errData": {
-                  "globalIndex": "err66",
-                  "position": {
-                    "x": 58.47235,
-                    "y": -76.442
-                  },
-                  "name": "copperThickness1oz",
-                  "obj1": "9747804a1aa6bb6c",
-                  "obj1Type": "Track",
-                  "obj2": "301382af4ba7a0bc",
-                  "obj2Type": "Track",
-                  "minDistance": 0,
-                  "clearance": 0.40157,
-                  "errorType": "Safe Spacing",
-                  "isInSameComponent": false,
-                  "layerIds": [
-                    1
-                  ],
-                  "obj1Suffix": "(GND): e105",
-                  "obj2Suffix": "(+5V): e120"
-                }
-              },
-              "objs": [
-                "9747804a1aa6bb6c",
-                "301382af4ba7a0bc"
-              ],
-              "globalIndex": "err66",
-              "pos": {
-                "x": 58.47235,
-                "y": -76.442
-              },
-              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Track to Track"
-            },
-            {
-              "visible": true,
-              "errorType": "Clearance Error",
-              "errorObjType": "Track to Track",
-              "ruleName": "copperThickness1oz",
-              "ruleTypeName": "Safe Spacing",
-              "obj1": {
-                "typeName": "Track",
-                "suffix": "(GND): e113"
-              },
-              "obj2": {
-                "typeName": "Track",
-                "suffix": "(TIMER_RC): e162"
-              },
-              "layer": "Top Layer",
-              "explanation": {
-                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
-                "param": {
-                  "minDistance": "0mil",
-                  "shouldBe": ">= 4mil",
-                  "obj1": "Object 1",
-                  "obj2": "object 2",
-                  "type": "ClearanceError"
-                },
-                "errData": {
-                  "globalIndex": "err67",
-                  "position": {
-                    "x": 83.0787,
-                    "y": -78.4105
-                  },
-                  "name": "copperThickness1oz",
-                  "obj1": "611d7198e3432851",
-                  "obj1Type": "Track",
-                  "obj2": "27cc3e568d868af2",
-                  "obj2Type": "Track",
-                  "minDistance": 0,
-                  "clearance": 0.40157,
-                  "errorType": "Safe Spacing",
-                  "isInSameComponent": false,
-                  "layerIds": [
-                    1
-                  ],
-                  "obj1Suffix": "(GND): e113",
-                  "obj2Suffix": "(TIMER_RC): e162"
-                }
-              },
-              "objs": [
-                "611d7198e3432851",
-                "27cc3e568d868af2"
-              ],
-              "globalIndex": "err67",
-              "pos": {
-                "x": 83.0787,
-                "y": -78.4105
-              },
-              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Track to Track"
-            },
-            {
-              "visible": true,
-              "errorType": "Clearance Error",
-              "errorObjType": "Track to Track",
-              "ruleName": "copperThickness1oz",
-              "ruleTypeName": "Safe Spacing",
-              "obj1": {
-                "typeName": "Track",
-                "suffix": "(GND): e114"
-              },
-              "obj2": {
-                "typeName": "Track",
-                "suffix": "(LED_DRV): e150"
-              },
-              "layer": "Top Layer",
-              "explanation": {
-                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
-                "param": {
-                  "minDistance": "0mil",
-                  "shouldBe": ">= 4mil",
-                  "obj1": "Object 1",
-                  "obj2": "object 2",
-                  "type": "ClearanceError"
-                },
-                "errData": {
-                  "globalIndex": "err68",
-                  "position": {
-                    "x": 104.73219999999999,
-                    "y": -76.442
-                  },
-                  "name": "copperThickness1oz",
-                  "obj1": "43ffa44cd613b121",
-                  "obj1Type": "Track",
-                  "obj2": "3fb3bb36b06d4567",
-                  "obj2Type": "Track",
-                  "minDistance": 0,
-                  "clearance": 0.40157,
-                  "errorType": "Safe Spacing",
-                  "isInSameComponent": false,
-                  "layerIds": [
-                    1
-                  ],
-                  "obj1Suffix": "(GND): e114",
-                  "obj2Suffix": "(LED_DRV): e150"
-                }
-              },
-              "objs": [
-                "43ffa44cd613b121",
-                "3fb3bb36b06d4567"
-              ],
-              "globalIndex": "err68",
-              "pos": {
-                "x": 104.73219999999999,
-                "y": -76.442
-              },
-              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Track to Track"
-            },
-            {
-              "visible": true,
-              "errorType": "Clearance Error",
-              "errorObjType": "Track to Track",
-              "ruleName": "copperThickness1oz",
-              "ruleTypeName": "Safe Spacing",
-              "obj1": {
-                "typeName": "Track",
-                "suffix": "(GND): e144"
-              },
-              "obj2": {
-                "typeName": "Track",
-                "suffix": "(+5V): e133"
-              },
-              "layer": "Top Layer",
-              "explanation": {
-                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
-                "param": {
-                  "minDistance": "0mil",
-                  "shouldBe": ">= 4mil",
-                  "obj1": "Object 1",
-                  "obj2": "object 2",
-                  "type": "ClearanceError"
-                },
-                "errData": {
-                  "globalIndex": "err69",
-                  "position": {
-                    "x": 7.537749999999999,
-                    "y": -72.71000000000001
-                  },
-                  "name": "copperThickness1oz",
-                  "obj1": "dbba711b353cc080",
-                  "obj1Type": "Track",
-                  "obj2": "8ecbf142d23af52a",
-                  "obj2Type": "Track",
-                  "minDistance": 0,
-                  "clearance": 0.40157,
-                  "errorType": "Safe Spacing",
-                  "isInSameComponent": false,
-                  "layerIds": [
-                    1
-                  ],
-                  "obj1Suffix": "(GND): e144",
-                  "obj2Suffix": "(+5V): e133"
-                }
-              },
-              "objs": [
-                "dbba711b353cc080",
-                "8ecbf142d23af52a"
-              ],
-              "globalIndex": "err69",
-              "pos": {
-                "x": 7.537749999999999,
-                "y": -72.71000000000001
-              },
-              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Track to Track"
-            },
-            {
-              "visible": true,
-              "errorType": "Clearance Error",
-              "errorObjType": "Track to Track",
-              "ruleName": "copperThickness1oz",
-              "ruleTypeName": "Safe Spacing",
-              "obj1": {
-                "typeName": "Track",
-                "suffix": "(GND): e144"
-              },
-              "obj2": {
-                "typeName": "Track",
-                "suffix": "(+5V): e134"
-              },
-              "layer": "Top Layer",
-              "explanation": {
-                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
-                "param": {
-                  "minDistance": "0mil",
-                  "shouldBe": ">= 4mil",
-                  "obj1": "Object 1",
-                  "obj2": "object 2",
-                  "type": "ClearanceError"
-                },
-                "errData": {
-                  "globalIndex": "err70",
-                  "position": {
-                    "x": 7.537749999999999,
-                    "y": -72.6075
-                  },
-                  "name": "copperThickness1oz",
-                  "obj1": "dbba711b353cc080",
-                  "obj1Type": "Track",
-                  "obj2": "41c0c2ce553359d5",
-                  "obj2Type": "Track",
-                  "minDistance": 0,
-                  "clearance": 0.40157,
-                  "errorType": "Safe Spacing",
-                  "isInSameComponent": false,
-                  "layerIds": [
-                    1
-                  ],
-                  "obj1Suffix": "(GND): e144",
-                  "obj2Suffix": "(+5V): e134"
-                }
-              },
-              "objs": [
-                "dbba711b353cc080",
-                "41c0c2ce553359d5"
-              ],
-              "globalIndex": "err70",
-              "pos": {
-                "x": 7.537749999999999,
-                "y": -72.6075
-              },
-              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Track to Track"
-            },
-            {
-              "visible": true,
-              "errorType": "Clearance Error",
-              "errorObjType": "Track to Track",
-              "ruleName": "copperThickness1oz",
-              "ruleTypeName": "Safe Spacing",
-              "obj1": {
-                "typeName": "Track",
-                "suffix": "(LED_DRV): e149"
-              },
-              "obj2": {
-                "typeName": "Track",
-                "suffix": "(GND): e115"
-              },
-              "layer": "Top Layer",
-              "explanation": {
-                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
-                "param": {
-                  "minDistance": "2.7mil",
-                  "shouldBe": ">= 4mil",
-                  "obj1": "Object 1",
-                  "obj2": "object 2",
-                  "type": "ClearanceError"
-                },
-                "errData": {
-                  "globalIndex": "err71",
-                  "position": {
-                    "x": 106.70070000000001,
-                    "y": -77.42625
-                  },
-                  "name": "copperThickness1oz",
-                  "obj1": "43325a7bc7830aa8",
-                  "obj1Type": "Track",
-                  "obj2": "13d29b8b1a5cc547",
-                  "obj2Type": "Track",
-                  "minDistance": 0.26850000000000596,
-                  "clearance": 0.40157,
-                  "errorType": "Safe Spacing",
-                  "isInSameComponent": false,
-                  "layerIds": [
-                    1
-                  ],
-                  "obj1Suffix": "(LED_DRV): e149",
-                  "obj2Suffix": "(GND): e115"
-                }
-              },
-              "objs": [
-                "43325a7bc7830aa8",
-                "13d29b8b1a5cc547"
-              ],
-              "globalIndex": "err71",
-              "pos": {
-                "x": 106.70070000000001,
-                "y": -77.42625
-              },
-              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Track to Track"
-            },
-            {
-              "visible": true,
-              "errorType": "Clearance Error",
-              "errorObjType": "Track to Track",
-              "ruleName": "copperThickness1oz",
-              "ruleTypeName": "Safe Spacing",
-              "obj1": {
-                "typeName": "Track",
-                "suffix": "(LED_DRV): e150"
-              },
-              "obj2": {
-                "typeName": "Track",
-                "suffix": "(GND): e115"
-              },
-              "layer": "Top Layer",
-              "explanation": {
-                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
-                "param": {
-                  "minDistance": "0mil",
-                  "shouldBe": ">= 4mil",
-                  "obj1": "Object 1",
-                  "obj2": "object 2",
-                  "type": "ClearanceError"
-                },
-                "errData": {
-                  "globalIndex": "err72",
-                  "position": {
-                    "x": 104.7322,
-                    "y": -76.442
-                  },
-                  "name": "copperThickness1oz",
-                  "obj1": "3fb3bb36b06d4567",
-                  "obj1Type": "Track",
-                  "obj2": "13d29b8b1a5cc547",
-                  "obj2Type": "Track",
-                  "minDistance": 0,
-                  "clearance": 0.40157,
-                  "errorType": "Safe Spacing",
-                  "isInSameComponent": false,
-                  "layerIds": [
-                    1
-                  ],
-                  "obj1Suffix": "(LED_DRV): e150",
-                  "obj2Suffix": "(GND): e115"
-                }
-              },
-              "objs": [
-                "3fb3bb36b06d4567",
-                "13d29b8b1a5cc547"
-              ],
-              "globalIndex": "err72",
-              "pos": {
-                "x": 104.7322,
-                "y": -76.442
-              },
-              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Track to Track"
-            },
-            {
-              "visible": true,
-              "errorType": "Clearance Error",
-              "errorObjType": "Track to Track",
-              "ruleName": "copperThickness1oz",
-              "ruleTypeName": "Safe Spacing",
-              "obj1": {
-                "typeName": "Track",
-                "suffix": "(TIMER_RC): e167"
-              },
-              "obj2": {
-                "typeName": "Track",
-                "suffix": "(+5V): e129"
-              },
-              "layer": "Top Layer",
-              "explanation": {
-                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
-                "param": {
-                  "minDistance": "0mil",
-                  "shouldBe": ">= 4mil",
-                  "obj1": "Object 1",
-                  "obj2": "object 2",
-                  "type": "ClearanceError"
-                },
-                "errData": {
-                  "globalIndex": "err73",
-                  "position": {
-                    "x": 85.0472,
-                    "y": -31.1664
-                  },
-                  "name": "copperThickness1oz",
-                  "obj1": "beca11629a3d2bc3",
-                  "obj1Type": "Track",
-                  "obj2": "6eb1d70471a426d8",
-                  "obj2Type": "Track",
-                  "minDistance": 0,
-                  "clearance": 0.40157,
-                  "errorType": "Safe Spacing",
-                  "isInSameComponent": false,
-                  "layerIds": [
-                    1
-                  ],
-                  "obj1Suffix": "(TIMER_RC): e167",
-                  "obj2Suffix": "(+5V): e129"
-                }
-              },
-              "objs": [
-                "beca11629a3d2bc3",
-                "6eb1d70471a426d8"
-              ],
-              "globalIndex": "err73",
-              "pos": {
-                "x": 85.0472,
-                "y": -31.1664
-              },
-              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Track to Track"
-            },
-            {
-              "visible": true,
-              "errorType": "Clearance Error",
-              "errorObjType": "Track to Track",
-              "ruleName": "copperThickness1oz",
-              "ruleTypeName": "Safe Spacing",
-              "obj1": {
-                "typeName": "Track",
-                "suffix": "(+5V): e126"
-              },
-              "obj2": {
-                "typeName": "Track",
-                "suffix": "(TIMER_OUT): e160"
-              },
-              "layer": "Bottom Layer",
-              "explanation": {
-                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
-                "param": {
-                  "minDistance": "0mil",
-                  "shouldBe": ">= 4mil",
-                  "obj1": "Object 1",
-                  "obj2": "object 2",
-                  "type": "ClearanceError"
-                },
-                "errData": {
-                  "globalIndex": "err78",
-                  "position": {
-                    "x": 94.8897,
-                    "y": -48.8829
-                  },
-                  "name": "copperThickness1oz",
-                  "obj1": "ef352f3bc2337a06",
-                  "obj1Type": "Track",
-                  "obj2": "a77176f4af0f16a9",
-                  "obj2Type": "Track",
-                  "minDistance": 0,
-                  "clearance": 0.40157,
-                  "errorType": "Safe Spacing",
-                  "isInSameComponent": false,
-                  "layerIds": [
-                    2
-                  ],
-                  "obj1Suffix": "(+5V): e126",
-                  "obj2Suffix": "(TIMER_OUT): e160"
-                }
-              },
-              "objs": [
-                "ef352f3bc2337a06",
-                "a77176f4af0f16a9"
-              ],
-              "globalIndex": "err78",
-              "pos": {
-                "x": 94.8897,
-                "y": -48.8829
-              },
-              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Track to Track"
-            }
-          ],
-          "count": 12,
-          "title": [
-            "Track",
-            "to",
-            "Track",
-            "(12)"
-          ],
-          "visible": true
-        },
-        {
-          "name": "SMD Pad to Track",
-          "list": [
-            {
-              "visible": true,
-              "errorType": "Clearance Error",
-              "errorObjType": "SMD Pad to Track",
-              "ruleName": "copperThickness1oz",
-              "ruleTypeName": "Safe Spacing",
-              "obj1": {
-                "typeName": "Track",
-                "suffix": "(+5V): e133"
-              },
-              "obj2": {
-                "typeName": "SMD Pad",
-                "suffix": "(GND): e3e35"
-              },
-              "layer": "Top Layer",
-              "explanation": {
-                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
-                "param": {
-                  "minDistance": "0mil",
-                  "shouldBe": ">= 6mil",
-                  "obj1": "Object 1",
-                  "obj2": "object 2",
-                  "type": "ClearanceError"
-                },
-                "errData": {
-                  "globalIndex": "err74",
-                  "position": {
-                    "x": 8.12925,
-                    "y": -75.27104
-                  },
-                  "name": "copperThickness1oz",
-                  "obj1": "8ecbf142d23af52a",
-                  "obj1Type": "Track",
-                  "obj2": "cd4d17bf593d6bd3e35",
-                  "obj2Type": "SMD Pad",
-                  "minDistance": 0,
-                  "clearance": 0.59843,
-                  "errorType": "Safe Spacing",
-                  "isInSameComponent": false,
-                  "layerIds": [
-                    1
-                  ],
-                  "obj1Suffix": "(+5V): e133",
-                  "obj2Suffix": "(GND): e3e35"
-                }
-              },
-              "objs": [
-                "8ecbf142d23af52a",
-                "cd4d17bf593d6bd3e35"
-              ],
-              "globalIndex": "err74",
-              "pos": {
-                "x": 8.12925,
-                "y": -75.27104
-              },
-              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|SMD Pad to Track"
-            },
-            {
-              "visible": true,
-              "errorType": "Clearance Error",
-              "errorObjType": "SMD Pad to Track",
-              "ruleName": "copperThickness1oz",
-              "ruleTypeName": "Safe Spacing",
-              "obj1": {
-                "typeName": "Track",
-                "suffix": "(+5V): e134"
-              },
-              "obj2": {
-                "typeName": "SMD Pad",
-                "suffix": "(GND): e3e35"
-              },
-              "layer": "Top Layer",
-              "explanation": {
-                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
-                "param": {
-                  "minDistance": "0mil",
-                  "shouldBe": ">= 6mil",
-                  "obj1": "Object 1",
-                  "obj2": "object 2",
-                  "type": "ClearanceError"
-                },
-                "errData": {
-                  "globalIndex": "err75",
-                  "position": {
-                    "x": 8.12925,
-                    "y": -72.505
-                  },
-                  "name": "copperThickness1oz",
-                  "obj1": "41c0c2ce553359d5",
-                  "obj1Type": "Track",
-                  "obj2": "cd4d17bf593d6bd3e35",
-                  "obj2Type": "SMD Pad",
-                  "minDistance": 0,
-                  "clearance": 0.59843,
-                  "errorType": "Safe Spacing",
-                  "isInSameComponent": false,
-                  "layerIds": [
-                    1
-                  ],
-                  "obj1Suffix": "(+5V): e134",
-                  "obj2Suffix": "(GND): e3e35"
-                }
-              },
-              "objs": [
-                "41c0c2ce553359d5",
-                "cd4d17bf593d6bd3e35"
-              ],
-              "globalIndex": "err75",
-              "pos": {
-                "x": 8.12925,
-                "y": -72.505
-              },
-              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|SMD Pad to Track"
-            },
-            {
-              "visible": true,
-              "errorType": "Clearance Error",
-              "errorObjType": "SMD Pad to Track",
-              "ruleName": "copperThickness1oz",
-              "ruleTypeName": "Safe Spacing",
-              "obj1": {
-                "typeName": "Track",
-                "suffix": "(+5V): e134"
-              },
-              "obj2": {
-                "typeName": "SMD Pad",
-                "suffix": ": J1_B8"
-              },
-              "layer": "Top Layer",
-              "explanation": {
-                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
-                "param": {
-                  "minDistance": "4.8mil",
-                  "shouldBe": ">= 6mil",
-                  "obj1": "Object 1",
-                  "obj2": "object 2",
-                  "type": "ClearanceError"
-                },
-                "errData": {
-                  "globalIndex": "err76",
-                  "position": {
-                    "x": 11.081825,
-                    "y": -72.505
-                  },
-                  "name": "copperThickness1oz",
-                  "obj1": "41c0c2ce553359d5",
-                  "obj1Type": "Track",
-                  "obj2": "cd4d17bf593d6bd3e27",
-                  "obj2Type": "SMD Pad",
-                  "minDistance": 0.475650000000001,
-                  "clearance": 0.59843,
-                  "errorType": "Safe Spacing",
-                  "isInSameComponent": false,
-                  "layerIds": [
-                    1
-                  ],
-                  "obj1Suffix": "(+5V): e134",
-                  "obj2Suffix": ": J1_B8"
-                }
-              },
-              "objs": [
-                "41c0c2ce553359d5",
-                "cd4d17bf593d6bd3e27"
-              ],
-              "globalIndex": "err76",
-              "pos": {
-                "x": 11.081825,
-                "y": -72.505
-              },
-              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|SMD Pad to Track"
-            },
-            {
-              "visible": true,
-              "errorType": "Clearance Error",
-              "errorObjType": "SMD Pad to Track",
-              "ruleName": "copperThickness1oz",
-              "ruleTypeName": "Safe Spacing",
-              "obj1": {
-                "typeName": "Track",
-                "suffix": "(+5V): e138"
-              },
-              "obj2": {
-                "typeName": "SMD Pad",
-                "suffix": ": J1_B8"
-              },
-              "layer": "Top Layer",
-              "explanation": {
-                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
-                "param": {
-                  "minDistance": "4.8mil",
-                  "shouldBe": ">= 6mil",
-                  "obj1": "Object 1",
-                  "obj2": "object 2",
-                  "type": "ClearanceError"
-                },
-                "errData": {
-                  "globalIndex": "err77",
-                  "position": {
-                    "x": 11.081825,
-                    "y": -72.505
-                  },
-                  "name": "copperThickness1oz",
-                  "obj1": "650a3818b57ca600",
-                  "obj1Type": "Track",
-                  "obj2": "cd4d17bf593d6bd3e27",
-                  "obj2Type": "SMD Pad",
-                  "minDistance": 0.475650000000001,
-                  "clearance": 0.59843,
-                  "errorType": "Safe Spacing",
-                  "isInSameComponent": false,
-                  "layerIds": [
-                    1
-                  ],
-                  "obj1Suffix": "(+5V): e138",
-                  "obj2Suffix": ": J1_B8"
-                }
-              },
-              "objs": [
-                "650a3818b57ca600",
-                "cd4d17bf593d6bd3e27"
-              ],
-              "globalIndex": "err77",
-              "pos": {
-                "x": 11.081825,
-                "y": -72.505
-              },
-              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|SMD Pad to Track"
-            }
-          ],
-          "count": 4,
-          "title": [
-            "SMD Pad",
-            "to",
-            "Track",
-            "(4)"
-          ],
-          "visible": true
-        },
-        {
-          "name": "Track to Via",
-          "list": [
-            {
-              "visible": true,
-              "errorType": "Clearance Error",
-              "errorObjType": "Track to Via",
-              "ruleName": "copperThickness1oz",
-              "ruleTypeName": "Safe Spacing",
-              "obj1": {
-                "typeName": "Track",
-                "suffix": "(+5V): e141"
-              },
-              "obj2": {
-                "typeName": "Via",
-                "suffix": "(GND): e11"
-              },
-              "layer": "Top Layer",
-              "explanation": {
-                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
-                "param": {
-                  "minDistance": "0mil",
-                  "shouldBe": ">= 6mil",
-                  "obj1": "Object 1",
-                  "obj2": "object 2",
-                  "type": "ClearanceError"
-                },
-                "errData": {
-                  "globalIndex": "err79",
-                  "position": {
-                    "x": 59.07235,
-                    "y": -76.442
-                  },
-                  "name": "copperThickness1oz",
-                  "obj1": "9144e1f5412549d7",
-                  "obj1Type": "Track",
-                  "obj2": "8b26d6c80ee36bea",
-                  "obj2Type": "Via",
-                  "minDistance": 0,
-                  "clearance": 0.59843,
-                  "errorType": "Safe Spacing",
-                  "isInSameComponent": false,
-                  "layerIds": [
-                    1
-                  ],
-                  "obj1Suffix": "(+5V): e141",
-                  "obj2Suffix": "(GND): e11"
-                }
-              },
-              "objs": [
-                "9144e1f5412549d7",
-                "8b26d6c80ee36bea"
-              ],
-              "globalIndex": "err79",
-              "pos": {
-                "x": 59.07235,
-                "y": -76.442
-              },
-              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Track to Via"
-            },
-            {
-              "visible": true,
-              "errorType": "Clearance Error",
-              "errorObjType": "Track to Via",
-              "ruleName": "copperThickness1oz",
-              "ruleTypeName": "Safe Spacing",
-              "obj1": {
-                "typeName": "Track",
-                "suffix": "(+5V): e120"
-              },
-              "obj2": {
-                "typeName": "Via",
-                "suffix": "(GND): e11"
-              },
-              "layer": "Top Layer",
-              "explanation": {
-                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
-                "param": {
-                  "minDistance": "0mil",
-                  "shouldBe": ">= 6mil",
-                  "obj1": "Object 1",
-                  "obj2": "object 2",
-                  "type": "ClearanceError"
-                },
-                "errData": {
-                  "globalIndex": "err81",
-                  "position": {
-                    "x": 59.07235,
-                    "y": -76.442
-                  },
-                  "name": "copperThickness1oz",
-                  "obj1": "301382af4ba7a0bc",
-                  "obj1Type": "Track",
-                  "obj2": "8b26d6c80ee36bea",
-                  "obj2Type": "Via",
-                  "minDistance": 0,
-                  "clearance": 0.59843,
-                  "errorType": "Safe Spacing",
-                  "isInSameComponent": false,
-                  "layerIds": [
-                    1
-                  ],
-                  "obj1Suffix": "(+5V): e120",
-                  "obj2Suffix": "(GND): e11"
-                }
-              },
-              "objs": [
-                "301382af4ba7a0bc",
-                "8b26d6c80ee36bea"
-              ],
-              "globalIndex": "err81",
-              "pos": {
-                "x": 59.07235,
-                "y": -76.442
-              },
-              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Track to Via"
-            },
-            {
-              "visible": true,
-              "errorType": "Clearance Error",
-              "errorObjType": "Track to Via",
-              "ruleName": "copperThickness1oz",
-              "ruleTypeName": "Safe Spacing",
-              "obj1": {
-                "typeName": "Track",
-                "suffix": "(+5V): e133"
-              },
-              "obj2": {
-                "typeName": "Via",
-                "suffix": "(GND): e17"
-              },
-              "layer": "Top Layer",
-              "explanation": {
-                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
-                "param": {
-                  "minDistance": "0mil",
-                  "shouldBe": ">= 6mil",
-                  "obj1": "Object 1",
-                  "obj2": "object 2",
-                  "type": "ClearanceError"
-                },
-                "errData": {
-                  "globalIndex": "err83",
-                  "position": {
-                    "x": 7.891249999999999,
-                    "y": -72.505
-                  },
-                  "name": "copperThickness1oz",
-                  "obj1": "8ecbf142d23af52a",
-                  "obj1Type": "Track",
-                  "obj2": "b02893066d699ad1",
-                  "obj2Type": "Via",
-                  "minDistance": 0,
-                  "clearance": 0.59843,
-                  "errorType": "Safe Spacing",
-                  "isInSameComponent": false,
-                  "layerIds": [
-                    1
-                  ],
-                  "obj1Suffix": "(+5V): e133",
-                  "obj2Suffix": "(GND): e17"
-                }
-              },
-              "objs": [
-                "8ecbf142d23af52a",
-                "b02893066d699ad1"
-              ],
-              "globalIndex": "err83",
-              "pos": {
-                "x": 7.891249999999999,
-                "y": -72.505
-              },
-              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Track to Via"
-            },
-            {
-              "visible": true,
-              "errorType": "Clearance Error",
-              "errorObjType": "Track to Via",
-              "ruleName": "copperThickness1oz",
-              "ruleTypeName": "Safe Spacing",
-              "obj1": {
-                "typeName": "Track",
-                "suffix": "(+5V): e134"
-              },
-              "obj2": {
-                "typeName": "Via",
-                "suffix": "(GND): e17"
-              },
-              "layer": "Top Layer",
-              "explanation": {
-                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
-                "param": {
-                  "minDistance": "0mil",
-                  "shouldBe": ">= 6mil",
-                  "obj1": "Object 1",
-                  "obj2": "object 2",
-                  "type": "ClearanceError"
-                },
-                "errData": {
-                  "globalIndex": "err85",
-                  "position": {
-                    "x": 7.891249999999999,
-                    "y": -72.505
-                  },
-                  "name": "copperThickness1oz",
-                  "obj1": "41c0c2ce553359d5",
-                  "obj1Type": "Track",
-                  "obj2": "b02893066d699ad1",
-                  "obj2Type": "Via",
-                  "minDistance": 0,
-                  "clearance": 0.59843,
-                  "errorType": "Safe Spacing",
-                  "isInSameComponent": false,
-                  "layerIds": [
-                    1
-                  ],
-                  "obj1Suffix": "(+5V): e134",
-                  "obj2Suffix": "(GND): e17"
-                }
-              },
-              "objs": [
-                "41c0c2ce553359d5",
-                "b02893066d699ad1"
-              ],
-              "globalIndex": "err85",
-              "pos": {
-                "x": 7.891249999999999,
-                "y": -72.505
-              },
-              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Track to Via"
-            }
-          ],
-          "count": 4,
-          "title": [
-            "Track",
-            "to",
-            "Via",
-            "(4)"
-          ],
-          "visible": true
-        },
-        {
-          "name": "Hole to Track",
-          "list": [
-            {
-              "visible": true,
-              "errorType": "Clearance Error",
-              "errorObjType": "Hole to Track",
-              "ruleName": "copperThickness1oz",
-              "ruleTypeName": "Safe Spacing",
-              "obj1": {
-                "typeName": "Track",
-                "suffix": "(+5V): e141"
-              },
-              "obj2": {
-                "typeName": "Hole",
-                "suffix": "(GND): e11"
-              },
-              "layer": "Top Layer",
-              "explanation": {
-                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
-                "param": {
-                  "minDistance": "1.7mil",
-                  "shouldBe": ">= 6.9mil",
-                  "obj1": "Object 1",
-                  "obj2": "object 2",
-                  "type": "ClearanceError"
-                },
-                "errData": {
-                  "globalIndex": "err80",
-                  "position": {
-                    "x": 58.77235,
-                    "y": -76.442
-                  },
-                  "name": "copperThickness1oz",
-                  "obj1": "9144e1f5412549d7",
-                  "obj1Type": "Track",
-                  "obj2": "8b26d6c80ee36bea",
-                  "obj2Type": "Hole",
-                  "minDistance": 0.16850000000000454,
-                  "clearance": 0.6929000000000001,
-                  "errorType": "Safe Spacing",
-                  "isInSameComponent": false,
-                  "layerIds": [
-                    1,
-                    12
-                  ],
-                  "obj1Suffix": "(+5V): e141",
-                  "obj2Suffix": "(GND): e11"
-                }
-              },
-              "objs": [
-                "9144e1f5412549d7",
-                "8b26d6c80ee36bea"
-              ],
-              "globalIndex": "err80",
-              "pos": {
-                "x": 58.77235,
-                "y": -76.442
-              },
-              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Hole to Track"
-            },
-            {
-              "visible": true,
-              "errorType": "Clearance Error",
-              "errorObjType": "Hole to Track",
-              "ruleName": "copperThickness1oz",
-              "ruleTypeName": "Safe Spacing",
-              "obj1": {
-                "typeName": "Track",
-                "suffix": "(+5V): e120"
-              },
-              "obj2": {
-                "typeName": "Hole",
-                "suffix": "(GND): e11"
-              },
-              "layer": "Top Layer",
-              "explanation": {
-                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
-                "param": {
-                  "minDistance": "1.7mil",
-                  "shouldBe": ">= 6.9mil",
-                  "obj1": "Object 1",
-                  "obj2": "object 2",
-                  "type": "ClearanceError"
-                },
-                "errData": {
-                  "globalIndex": "err82",
-                  "position": {
-                    "x": 58.77235,
-                    "y": -76.442
-                  },
-                  "name": "copperThickness1oz",
-                  "obj1": "301382af4ba7a0bc",
-                  "obj1Type": "Track",
-                  "obj2": "8b26d6c80ee36bea",
-                  "obj2Type": "Hole",
-                  "minDistance": 0.16850000000000454,
-                  "clearance": 0.6929000000000001,
-                  "errorType": "Safe Spacing",
-                  "isInSameComponent": false,
-                  "layerIds": [
-                    1,
-                    12
-                  ],
-                  "obj1Suffix": "(+5V): e120",
-                  "obj2Suffix": "(GND): e11"
-                }
-              },
-              "objs": [
-                "301382af4ba7a0bc",
-                "8b26d6c80ee36bea"
-              ],
-              "globalIndex": "err82",
-              "pos": {
-                "x": 58.77235,
-                "y": -76.442
-              },
-              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Hole to Track"
-            },
-            {
-              "visible": true,
-              "errorType": "Clearance Error",
-              "errorObjType": "Hole to Track",
-              "ruleName": "copperThickness1oz",
-              "ruleTypeName": "Safe Spacing",
-              "obj1": {
-                "typeName": "Track",
-                "suffix": "(+5V): e133"
-              },
-              "obj2": {
-                "typeName": "Hole",
-                "suffix": "(GND): e17"
-              },
-              "layer": "Top Layer",
-              "explanation": {
-                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
-                "param": {
-                  "minDistance": "1.7mil",
-                  "shouldBe": ">= 6.9mil",
-                  "obj1": "Object 1",
-                  "obj2": "object 2",
-                  "type": "ClearanceError"
-                },
-                "errData": {
-                  "globalIndex": "err84",
-                  "position": {
-                    "x": 7.59125,
-                    "y": -72.505
-                  },
-                  "name": "copperThickness1oz",
-                  "obj1": "8ecbf142d23af52a",
-                  "obj1Type": "Track",
-                  "obj2": "b02893066d699ad1",
-                  "obj2Type": "Hole",
-                  "minDistance": 0.1684999999999992,
-                  "clearance": 0.6929000000000001,
-                  "errorType": "Safe Spacing",
-                  "isInSameComponent": false,
-                  "layerIds": [
-                    1,
-                    12
-                  ],
-                  "obj1Suffix": "(+5V): e133",
-                  "obj2Suffix": "(GND): e17"
-                }
-              },
-              "objs": [
-                "8ecbf142d23af52a",
-                "b02893066d699ad1"
-              ],
-              "globalIndex": "err84",
-              "pos": {
-                "x": 7.59125,
-                "y": -72.505
-              },
-              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Hole to Track"
-            },
-            {
-              "visible": true,
-              "errorType": "Clearance Error",
-              "errorObjType": "Hole to Track",
-              "ruleName": "copperThickness1oz",
-              "ruleTypeName": "Safe Spacing",
-              "obj1": {
-                "typeName": "Track",
-                "suffix": "(+5V): e134"
-              },
-              "obj2": {
-                "typeName": "Hole",
-                "suffix": "(GND): e17"
-              },
-              "layer": "Top Layer",
-              "explanation": {
-                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
-                "param": {
-                  "minDistance": "1.7mil",
-                  "shouldBe": ">= 6.9mil",
-                  "obj1": "Object 1",
-                  "obj2": "object 2",
-                  "type": "ClearanceError"
-                },
-                "errData": {
-                  "globalIndex": "err86",
-                  "position": {
-                    "x": 7.59125,
-                    "y": -72.505
-                  },
-                  "name": "copperThickness1oz",
-                  "obj1": "41c0c2ce553359d5",
-                  "obj1Type": "Track",
-                  "obj2": "b02893066d699ad1",
-                  "obj2Type": "Hole",
-                  "minDistance": 0.1684999999999992,
-                  "clearance": 0.6929000000000001,
-                  "errorType": "Safe Spacing",
-                  "isInSameComponent": false,
-                  "layerIds": [
-                    1,
-                    12
-                  ],
-                  "obj1Suffix": "(+5V): e134",
-                  "obj2Suffix": "(GND): e17"
-                }
-              },
-              "objs": [
-                "41c0c2ce553359d5",
-                "b02893066d699ad1"
-              ],
-              "globalIndex": "err86",
-              "pos": {
-                "x": 7.59125,
-                "y": -72.505
-              },
-              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Hole to Track"
-            },
-            {
-              "visible": true,
-              "errorType": "Clearance Error",
-              "errorObjType": "Hole to Track",
-              "ruleName": "copperThickness1oz",
-              "ruleTypeName": "Safe Spacing",
-              "obj1": {
-                "typeName": "Track",
-                "suffix": "(GND): e106"
-              },
-              "obj2": {
-                "typeName": "Hole",
-                "suffix": ": J1_1"
-              },
-              "layer": "Bottom Layer",
-              "explanation": {
-                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
-                "param": {
-                  "minDistance": "0mil",
-                  "shouldBe": ">= 6.9mil",
-                  "obj1": "Object 1",
-                  "obj2": "object 2",
-                  "type": "ClearanceError"
-                },
-                "errData": {
-                  "globalIndex": "err88",
-                  "position": {
-                    "x": 34.8528,
-                    "y": -76.442
-                  },
-                  "name": "copperThickness1oz",
-                  "obj1": "067adc17db599f8d",
-                  "obj1Type": "Track",
-                  "obj2": "cd4d17bf593d6bd3e58",
-                  "obj2Type": "Hole",
-                  "minDistance": 0,
-                  "clearance": 0.6929000000000001,
-                  "errorType": "Safe Spacing",
-                  "isInSameComponent": false,
-                  "layerIds": [
-                    2,
-                    12
-                  ],
-                  "obj1Suffix": "(GND): e106",
-                  "obj2Suffix": ": J1_1"
-                }
-              },
-              "objs": [
-                "067adc17db599f8d",
-                "cd4d17bf593d6bd3e58"
-              ],
-              "globalIndex": "err88",
-              "pos": {
-                "x": 34.8528,
-                "y": -76.442
-              },
-              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Hole to Track"
-            }
-          ],
-          "count": 5,
-          "title": [
-            "Hole",
-            "to",
-            "Track",
-            "(5)"
-          ],
-          "visible": true
-        },
-        {
-          "name": "TH Pad to Track",
-          "list": [
-            {
-              "visible": true,
-              "errorType": "Clearance Error",
-              "errorObjType": "TH Pad to Track",
-              "ruleName": "copperThickness1oz",
-              "ruleTypeName": "Safe Spacing",
-              "obj1": {
-                "typeName": "Track",
-                "suffix": "(GND): e106"
-              },
-              "obj2": {
-                "typeName": "TH Pad",
-                "suffix": ": J1_1"
-              },
-              "layer": "Bottom Layer",
-              "explanation": {
-                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
-                "param": {
-                  "minDistance": "0mil",
-                  "shouldBe": ">= 6mil",
-                  "obj1": "Object 1",
-                  "obj2": "object 2",
-                  "type": "ClearanceError"
-                },
-                "errData": {
-                  "globalIndex": "err87",
-                  "position": {
-                    "x": 34.066,
-                    "y": -76.442
-                  },
-                  "name": "copperThickness1oz",
-                  "obj1": "067adc17db599f8d",
-                  "obj1Type": "Track",
-                  "obj2": "cd4d17bf593d6bd3e58",
-                  "obj2Type": "TH Pad",
-                  "minDistance": 0,
-                  "clearance": 0.59843,
-                  "errorType": "Safe Spacing",
-                  "isInSameComponent": false,
-                  "layerIds": [
-                    2
-                  ],
-                  "obj1Suffix": "(GND): e106",
-                  "obj2Suffix": ": J1_1"
-                }
-              },
-              "objs": [
-                "067adc17db599f8d",
-                "cd4d17bf593d6bd3e58"
-              ],
-              "globalIndex": "err87",
-              "pos": {
-                "x": 34.066,
-                "y": -76.442
-              },
-              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|TH Pad to Track"
-            }
-          ],
-          "count": 1,
-          "title": [
-            "TH Pad",
-            "to",
-            "Track",
-            "(1)"
-          ],
-          "visible": true
-        },
-        {
-          "name": "Slot Region to Track",
-          "list": [
-            {
-              "visible": true,
-              "errorType": "Clearance Error",
-              "errorObjType": "Slot Region to Track",
-              "ruleName": "copperThickness1oz",
-              "ruleTypeName": "Safe Spacing",
-              "obj1": {
-                "typeName": "Track",
-                "suffix": "(+5V): e133"
-              },
-              "obj2": {
-                "typeName": "Slot Region",
-                "suffix": ": e3e55"
-              },
-              "layer": "Top Layer",
-              "explanation": {
-                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
-                "param": {
-                  "minDistance": "0mil",
-                  "shouldBe": ">= 11.8mil",
-                  "obj1": "Object 1",
-                  "obj2": "object 2",
-                  "type": "ClearanceError"
-                },
-                "errData": {
-                  "globalIndex": "err89",
-                  "position": {
-                    "x": 8.2755,
-                    "y": -77.70624
-                  },
-                  "name": "copperThickness1oz",
-                  "obj1": "8ecbf142d23af52a",
-                  "obj1Type": "Track",
-                  "obj2": "cd4d17bf593d6bd3e55",
-                  "obj2Type": "Slot Region",
-                  "minDistance": 0,
-                  "clearance": 1.1811,
-                  "errorType": "Safe Spacing",
-                  "isInSameComponent": false,
-                  "layerIds": [
-                    1,
-                    12
-                  ],
-                  "obj1Suffix": "(+5V): e133",
-                  "obj2Suffix": ": e3e55"
-                }
-              },
-              "objs": [
-                "8ecbf142d23af52a",
-                "cd4d17bf593d6bd3e55"
-              ],
-              "globalIndex": "err89",
-              "pos": {
-                "x": 8.2755,
-                "y": -77.70624
-              },
-              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Slot Region to Track"
-            },
-            {
-              "visible": true,
-              "errorType": "Clearance Error",
-              "errorObjType": "Slot Region to Track",
-              "ruleName": "copperThickness1oz",
-              "ruleTypeName": "Safe Spacing",
-              "obj1": {
-                "typeName": "Track",
-                "suffix": "(+5V): e132"
-              },
-              "obj2": {
-                "typeName": "Slot Region",
-                "suffix": ": e3e55"
-              },
-              "layer": "Top Layer",
-              "explanation": {
-                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
-                "param": {
-                  "minDistance": "3.1mil",
-                  "shouldBe": ">= 11.8mil",
-                  "obj1": "Object 1",
-                  "obj2": "object 2",
-                  "type": "ClearanceError"
-                },
-                "errData": {
-                  "globalIndex": "err90",
-                  "position": {
-                    "x": 8.19355129885292,
-                    "y": -79.62966982388686
-                  },
-                  "name": "copperThickness1oz",
-                  "obj1": "d1af94c5ef8e9099",
-                  "obj1Type": "Track",
-                  "obj2": "cd4d17bf593d6bd3e55",
-                  "obj2Type": "Slot Region",
-                  "minDistance": 0.3075958376878507,
-                  "clearance": 1.1811,
-                  "errorType": "Safe Spacing",
-                  "isInSameComponent": false,
-                  "layerIds": [
-                    1,
-                    12
-                  ],
-                  "obj1Suffix": "(+5V): e132",
-                  "obj2Suffix": ": e3e55"
-                }
-              },
-              "objs": [
-                "d1af94c5ef8e9099",
-                "cd4d17bf593d6bd3e55"
-              ],
-              "globalIndex": "err90",
-              "pos": {
-                "x": 8.19355129885292,
-                "y": -79.62966982388686
-              },
-              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Slot Region to Track"
-            },
-            {
-              "visible": true,
-              "errorType": "Clearance Error",
-              "errorObjType": "Slot Region to Track",
-              "ruleName": "copperThickness1oz",
-              "ruleTypeName": "Safe Spacing",
-              "obj1": {
-                "typeName": "Track",
-                "suffix": "(GND): e106"
-              },
-              "obj2": {
-                "typeName": "Slot Region",
-                "suffix": ": e3e56"
-              },
-              "layer": "Bottom Layer",
-              "explanation": {
-                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
-                "param": {
-                  "minDistance": "0mil",
-                  "shouldBe": ">= 11.8mil",
-                  "obj1": "Object 1",
-                  "obj2": "object 2",
-                  "type": "ClearanceError"
-                },
-                "errData": {
-                  "globalIndex": "err91",
-                  "position": {
-                    "x": 30.8172,
-                    "y": -76.48356999999999
-                  },
-                  "name": "copperThickness1oz",
-                  "obj1": "067adc17db599f8d",
-                  "obj1Type": "Track",
-                  "obj2": "cd4d17bf593d6bd3e56",
-                  "obj2Type": "Slot Region",
-                  "minDistance": 0,
-                  "clearance": 1.1811,
-                  "errorType": "Safe Spacing",
-                  "isInSameComponent": false,
-                  "layerIds": [
-                    2,
-                    12
-                  ],
-                  "obj1Suffix": "(GND): e106",
-                  "obj2Suffix": ": e3e56"
-                }
-              },
-              "objs": [
-                "067adc17db599f8d",
-                "cd4d17bf593d6bd3e56"
-              ],
-              "globalIndex": "err91",
-              "pos": {
-                "x": 30.8172,
-                "y": -76.48356999999999
-              },
-              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Slot Region to Track"
-            }
-          ],
-          "count": 3,
-          "title": [
-            "Slot Region",
-            "to",
-            "Track",
-            "(3)"
-          ],
-          "visible": true
-        },
-        {
-          "name": "Hole to Hole",
-          "list": [
-            {
-              "visible": true,
-              "errorType": "Clearance Error",
-              "errorObjType": "Hole to Hole",
-              "ruleName": "otherClearance",
-              "ruleTypeName": "Other Spacing",
-              "obj1": {
-                "typeName": "Hole",
-                "suffix": "(+5V): e15"
-              },
-              "obj2": {
-                "typeName": "Hole",
-                "suffix": "(+5V): e14"
-              },
-              "layer": "Multi-Layer",
-              "explanation": {
-                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
-                "param": {
-                  "minDistance": "7.7mil",
-                  "shouldBe": ">= 11.8mil",
-                  "obj1": "Object 1",
-                  "obj2": "object 2",
-                  "type": "ClearanceError"
-                },
-                "errData": {
-                  "globalIndex": "err92",
-                  "position": {
-                    "x": 96.8582,
-                    "y": -83.33175
-                  },
-                  "name": "otherClearance",
-                  "obj1": "edb9a3b1ffe9898d",
-                  "obj1Type": "Hole",
-                  "obj2": "d2a7585a44692f59",
-                  "obj2Type": "Hole",
-                  "minDistance": 0.7685000000000173,
-                  "clearance": 1.1811,
-                  "errorType": "Other Spacing",
-                  "isInSameComponent": false,
-                  "layerIds": [
-                    12
-                  ],
-                  "line": {
-                    "type": "Line",
-                    "_start": {
-                      "x": 96.8582,
-                      "y": -83.71600000000001
-                    },
-                    "_end": {
-                      "x": 96.8582,
-                      "y": -82.94749999999999
-                    }
-                  },
-                  "obj1Suffix": "(+5V): e15",
-                  "obj2Suffix": "(+5V): e14"
-                }
-              },
-              "objs": [
-                "edb9a3b1ffe9898d",
-                "d2a7585a44692f59"
-              ],
-              "globalIndex": "err92",
-              "pos": {
-                "x": 96.8582,
-                "y": -83.33175
-              },
-              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Hole to Hole"
-            }
-          ],
-          "count": 1,
-          "title": [
-            "Hole",
-            "to",
-            "Hole",
-            "(1)"
-          ],
-          "visible": true
-        }
-      ],
-      "visible": true,
-      "count": 30,
-      "title": [
-        "Clearance Error",
-        "(30)"
-      ]
-    },
     {
       "name": "Connection Error",
       "list": [
         {
           "name": "GND",
           "list": [
-            {
-              "visible": true,
-              "errorType": "Connection Error",
-              "errorObjType": "Track",
-              "ruleName": "Common",
-              "obj1": {
-                "typeName": "Track",
-                "suffix": "(GND): e108"
-              },
-              "isFree": false,
-              "net": "GND",
-              "explanation": {
-                "str": "{obj1} is disconnected from other objects of the same network",
-                "param": {
-                  "obj1": "Object 1",
-                  "type": "ConnectError"
-                },
-                "errData": {
-                  "globalIndex": "err93",
-                  "position": {
-                    "x": 9.25975,
-                    "y": -72.505
-                  },
-                  "name": "Common",
-                  "obj1": "99019fe458ce800a",
-                  "obj1Type": "Track",
-                  "net": "GND",
-                  "isFree": false,
-                  "layerIds": [
-                    2
-                  ],
-                  "errorType": "No Connection",
-                  "obj1Suffix": "(GND): e108"
-                }
-              },
-              "objs": [
-                "99019fe458ce800a"
-              ],
-              "globalIndex": "err93",
-              "pos": {
-                "x": 9.25975,
-                "y": -72.505
-              },
-              "parentId": "DRCTab|_|Errors|_|Connection Error|_|GND"
-            },
-            {
-              "visible": true,
-              "errorType": "Connection Error",
-              "errorObjType": "SMD Pad",
-              "ruleName": "Common",
-              "obj1": {
-                "typeName": "SMD Pad",
-                "suffix": "(GND): e3e35"
-              },
-              "isFree": false,
-              "net": "GND",
-              "explanation": {
-                "str": "{obj1} is disconnected from other objects of the same network",
-                "param": {
-                  "obj1": "Object 1",
-                  "type": "ConnectError"
-                },
-                "errData": {
-                  "globalIndex": "err94",
-                  "position": {
-                    "x": 6.8019500000000015,
-                    "y": -72.71224
-                  },
-                  "name": "Common",
-                  "obj1": "cd4d17bf593d6bd3e35",
-                  "obj1Type": "SMD Pad",
-                  "net": "GND",
-                  "isFree": false,
-                  "layerIds": [
-                    1
-                  ],
-                  "errorType": "No Connection",
-                  "obj1Suffix": "(GND): e3e35"
-                }
-              },
-              "objs": [
-                "cd4d17bf593d6bd3e35"
-              ],
-              "globalIndex": "err94",
-              "pos": {
-                "x": 6.8019500000000015,
-                "y": -72.71224
-              },
-              "parentId": "DRCTab|_|Errors|_|Connection Error|_|GND"
-            },
-            {
-              "visible": true,
-              "errorType": "Connection Error",
-              "errorObjType": "Track",
-              "ruleName": "Common",
-              "obj1": {
-                "typeName": "Track",
-                "suffix": "(GND): e106"
-              },
-              "isFree": false,
-              "net": "GND",
-              "explanation": {
-                "str": "{obj1} is disconnected from other objects of the same network",
-                "param": {
-                  "obj1": "Object 1",
-                  "type": "ConnectError"
-                },
-                "errData": {
-                  "globalIndex": "err95",
-                  "position": {
-                    "x": 36.818799999999996,
-                    "y": -76.442
-                  },
-                  "name": "Common",
-                  "obj1": "067adc17db599f8d",
-                  "obj1Type": "Track",
-                  "net": "GND",
-                  "isFree": false,
-                  "layerIds": [
-                    2
-                  ],
-                  "errorType": "No Connection",
-                  "obj1Suffix": "(GND): e106"
-                }
-              },
-              "objs": [
-                "067adc17db599f8d"
-              ],
-              "globalIndex": "err95",
-              "pos": {
-                "x": 36.818799999999996,
-                "y": -76.442
-              },
-              "parentId": "DRCTab|_|Errors|_|Connection Error|_|GND"
-            },
             {
               "visible": true,
               "errorType": "Connection Error",
@@ -2020,13 +47,13 @@
                   "type": "ConnectError"
                 },
                 "errData": {
-                  "globalIndex": "err96",
+                  "globalIndex": "err15",
                   "position": {
                     "x": 56.3679,
                     "y": -76.72354
                   },
                   "name": "Common",
-                  "obj1": "6cf59259d1af7bfce13",
+                  "obj1": "8a63f0ed3f0b20c9e13",
                   "obj1Type": "SMD Pad",
                   "net": "GND",
                   "isFree": false,
@@ -2038,19 +65,244 @@
                 }
               },
               "objs": [
-                "6cf59259d1af7bfce13"
+                "8a63f0ed3f0b20c9e13"
               ],
-              "globalIndex": "err96",
+              "globalIndex": "err15",
               "pos": {
                 "x": 56.3679,
                 "y": -76.72354
               },
               "parentId": "DRCTab|_|Errors|_|Connection Error|_|GND"
+            },
+            {
+              "visible": true,
+              "errorType": "Connection Error",
+              "errorObjType": "SMD Pad",
+              "ruleName": "Common",
+              "obj1": {
+                "typeName": "SMD Pad",
+                "suffix": "(GND): C1_2"
+              },
+              "isFree": false,
+              "net": "GND",
+              "explanation": {
+                "str": "{obj1} is disconnected from other objects of the same network",
+                "param": {
+                  "obj1": "Object 1",
+                  "type": "ConnectError"
+                },
+                "errData": {
+                  "globalIndex": "err16",
+                  "position": {
+                    "x": 56.6239,
+                    "y": -84.63229
+                  },
+                  "name": "Common",
+                  "obj1": "422c0ac332038f71e14",
+                  "obj1Type": "SMD Pad",
+                  "net": "GND",
+                  "isFree": false,
+                  "layerIds": [
+                    1
+                  ],
+                  "errorType": "No Connection",
+                  "obj1Suffix": "(GND): C1_2"
+                }
+              },
+              "objs": [
+                "422c0ac332038f71e14"
+              ],
+              "globalIndex": "err16",
+              "pos": {
+                "x": 56.6239,
+                "y": -84.63229
+              },
+              "parentId": "DRCTab|_|Errors|_|Connection Error|_|GND"
+            },
+            {
+              "visible": true,
+              "errorType": "Connection Error",
+              "errorObjType": "SMD Pad",
+              "ruleName": "Common",
+              "obj1": {
+                "typeName": "SMD Pad",
+                "suffix": "(GND): C2_2"
+              },
+              "isFree": false,
+              "net": "GND",
+              "explanation": {
+                "str": "{obj1} is disconnected from other objects of the same network",
+                "param": {
+                  "obj1": "Object 1",
+                  "type": "ConnectError"
+                },
+                "errData": {
+                  "globalIndex": "err17",
+                  "position": {
+                    "x": 70.53699999999999,
+                    "y": -84.63229
+                  },
+                  "name": "Common",
+                  "obj1": "58020c1ebfaf1665e14",
+                  "obj1Type": "SMD Pad",
+                  "net": "GND",
+                  "isFree": false,
+                  "layerIds": [
+                    1
+                  ],
+                  "errorType": "No Connection",
+                  "obj1Suffix": "(GND): C2_2"
+                }
+              },
+              "objs": [
+                "58020c1ebfaf1665e14"
+              ],
+              "globalIndex": "err17",
+              "pos": {
+                "x": 70.53699999999999,
+                "y": -84.63229
+              },
+              "parentId": "DRCTab|_|Errors|_|Connection Error|_|GND"
+            },
+            {
+              "visible": true,
+              "errorType": "Connection Error",
+              "errorObjType": "SMD Pad",
+              "ruleName": "Common",
+              "obj1": {
+                "typeName": "SMD Pad",
+                "suffix": "(GND): U1_1"
+              },
+              "isFree": false,
+              "net": "GND",
+              "explanation": {
+                "str": "{obj1} is disconnected from other objects of the same network",
+                "param": {
+                  "obj1": "Object 1",
+                  "type": "ConnectError"
+                },
+                "errData": {
+                  "globalIndex": "err18",
+                  "position": {
+                    "x": 79.81455,
+                    "y": -45.48594
+                  },
+                  "name": "Common",
+                  "obj1": "4680667baeaaaeade25",
+                  "obj1Type": "SMD Pad",
+                  "net": "GND",
+                  "isFree": false,
+                  "layerIds": [
+                    1
+                  ],
+                  "errorType": "No Connection",
+                  "obj1Suffix": "(GND): U1_1"
+                }
+              },
+              "objs": [
+                "4680667baeaaaeade25"
+              ],
+              "globalIndex": "err18",
+              "pos": {
+                "x": 79.81455,
+                "y": -45.48594
+              },
+              "parentId": "DRCTab|_|Errors|_|Connection Error|_|GND"
+            },
+            {
+              "visible": true,
+              "errorType": "Connection Error",
+              "errorObjType": "SMD Pad",
+              "ruleName": "Common",
+              "obj1": {
+                "typeName": "SMD Pad",
+                "suffix": "(GND): Q1_2"
+              },
+              "isFree": false,
+              "net": "GND",
+              "explanation": {
+                "str": "{obj1} is disconnected from other objects of the same network",
+                "param": {
+                  "obj1": "Object 1",
+                  "type": "ConnectError"
+                },
+                "errData": {
+                  "globalIndex": "err19",
+                  "position": {
+                    "x": 118.76025,
+                    "y": -78.71274
+                  },
+                  "name": "Common",
+                  "obj1": "5a2b260329eb8945e10",
+                  "obj1Type": "SMD Pad",
+                  "net": "GND",
+                  "isFree": false,
+                  "layerIds": [
+                    1
+                  ],
+                  "errorType": "No Connection",
+                  "obj1Suffix": "(GND): Q1_2"
+                }
+              },
+              "objs": [
+                "5a2b260329eb8945e10"
+              ],
+              "globalIndex": "err19",
+              "pos": {
+                "x": 118.76025,
+                "y": -78.71274
+              },
+              "parentId": "DRCTab|_|Errors|_|Connection Error|_|GND"
+            },
+            {
+              "visible": true,
+              "errorType": "Connection Error",
+              "errorObjType": "SMD Pad",
+              "ruleName": "Common",
+              "obj1": {
+                "typeName": "SMD Pad",
+                "suffix": "(GND): e3e35"
+              },
+              "isFree": false,
+              "net": "GND",
+              "explanation": {
+                "str": "{obj1} is disconnected from other objects of the same network",
+                "param": {
+                  "obj1": "Object 1",
+                  "type": "ConnectError"
+                },
+                "errData": {
+                  "globalIndex": "err20",
+                  "position": {
+                    "x": 6.8019500000000015,
+                    "y": -72.71224
+                  },
+                  "name": "Common",
+                  "obj1": "e83f19b339a75b73e35",
+                  "obj1Type": "SMD Pad",
+                  "net": "GND",
+                  "isFree": false,
+                  "layerIds": [
+                    1
+                  ],
+                  "errorType": "No Connection",
+                  "obj1Suffix": "(GND): e3e35"
+                }
+              },
+              "objs": [
+                "e83f19b339a75b73e35"
+              ],
+              "globalIndex": "err20",
+              "pos": {
+                "x": 6.8019500000000015,
+                "y": -72.71224
+              },
+              "parentId": "DRCTab|_|Errors|_|Connection Error|_|GND"
             }
           ],
           "doNotTranslate": true,
-          "count": 4,
-          "title": "GND (4)",
+          "count": 6,
+          "title": "GND (6)",
           "visible": true
         },
         {
@@ -2059,11 +311,11 @@
             {
               "visible": true,
               "errorType": "Connection Error",
-              "errorObjType": "Track",
+              "errorObjType": "SMD Pad",
               "ruleName": "Common",
               "obj1": {
-                "typeName": "Track",
-                "suffix": "(+5V): e123"
+                "typeName": "SMD Pad",
+                "suffix": "(+5V): U2_4"
               },
               "isFree": false,
               "net": "+5V",
@@ -2074,120 +326,30 @@
                   "type": "ConnectError"
                 },
                 "errData": {
-                  "globalIndex": "err97",
+                  "globalIndex": "err21",
                   "position": {
-                    "x": 96.8582,
-                    "y": -83.33175
+                    "x": 61.3679,
+                    "y": -76.72354
                   },
                   "name": "Common",
-                  "obj1": "21a873e94423ec48",
-                  "obj1Type": "Track",
+                  "obj1": "8a63f0ed3f0b20c9e14",
+                  "obj1Type": "SMD Pad",
                   "net": "+5V",
                   "isFree": false,
                   "layerIds": [
                     1
                   ],
                   "errorType": "No Connection",
-                  "obj1Suffix": "(+5V): e123"
+                  "obj1Suffix": "(+5V): U2_4"
                 }
               },
               "objs": [
-                "21a873e94423ec48"
+                "8a63f0ed3f0b20c9e14"
               ],
-              "globalIndex": "err97",
+              "globalIndex": "err21",
               "pos": {
-                "x": 96.8582,
-                "y": -83.33175
-              },
-              "parentId": "DRCTab|_|Errors|_|Connection Error|_|+5V"
-            },
-            {
-              "visible": true,
-              "errorType": "Connection Error",
-              "errorObjType": "Track",
-              "ruleName": "Common",
-              "obj1": {
-                "typeName": "Track",
-                "suffix": "(+5V): e124"
-              },
-              "isFree": false,
-              "net": "+5V",
-              "explanation": {
-                "str": "{obj1} is disconnected from other objects of the same network",
-                "param": {
-                  "obj1": "Object 1",
-                  "type": "ConnectError"
-                },
-                "errData": {
-                  "globalIndex": "err98",
-                  "position": {
-                    "x": 96.8582,
-                    "y": -76.44200000000001
-                  },
-                  "name": "Common",
-                  "obj1": "6751051d5492811c",
-                  "obj1Type": "Track",
-                  "net": "+5V",
-                  "isFree": false,
-                  "layerIds": [
-                    2
-                  ],
-                  "errorType": "No Connection",
-                  "obj1Suffix": "(+5V): e124"
-                }
-              },
-              "objs": [
-                "6751051d5492811c"
-              ],
-              "globalIndex": "err98",
-              "pos": {
-                "x": 96.8582,
-                "y": -76.44200000000001
-              },
-              "parentId": "DRCTab|_|Errors|_|Connection Error|_|+5V"
-            },
-            {
-              "visible": true,
-              "errorType": "Connection Error",
-              "errorObjType": "Track",
-              "ruleName": "Common",
-              "obj1": {
-                "typeName": "Track",
-                "suffix": "(+5V): e122"
-              },
-              "isFree": false,
-              "net": "+5V",
-              "explanation": {
-                "str": "{obj1} is disconnected from other objects of the same network",
-                "param": {
-                  "obj1": "Object 1",
-                  "type": "ConnectError"
-                },
-                "errData": {
-                  "globalIndex": "err99",
-                  "position": {
-                    "x": 81.11015,
-                    "y": -84.316
-                  },
-                  "name": "Common",
-                  "obj1": "dd89ffaa6fd30517",
-                  "obj1Type": "Track",
-                  "net": "+5V",
-                  "isFree": false,
-                  "layerIds": [
-                    2
-                  ],
-                  "errorType": "No Connection",
-                  "obj1Suffix": "(+5V): e122"
-                }
-              },
-              "objs": [
-                "dd89ffaa6fd30517"
-              ],
-              "globalIndex": "err99",
-              "pos": {
-                "x": 81.11015,
-                "y": -84.316
+                "x": 61.3679,
+                "y": -76.72354
               },
               "parentId": "DRCTab|_|Errors|_|Connection Error|_|+5V"
             },
@@ -2209,13 +371,13 @@
                   "type": "ConnectError"
                 },
                 "errData": {
-                  "globalIndex": "err100",
+                  "globalIndex": "err22",
                   "position": {
                     "x": 65.02499999999999,
                     "y": -84.63229
                   },
                   "name": "Common",
-                  "obj1": "044d1be01677a564e15",
+                  "obj1": "58020c1ebfaf1665e15",
                   "obj1Type": "SMD Pad",
                   "net": "+5V",
                   "isFree": false,
@@ -2227,102 +389,12 @@
                 }
               },
               "objs": [
-                "044d1be01677a564e15"
+                "58020c1ebfaf1665e15"
               ],
-              "globalIndex": "err100",
+              "globalIndex": "err22",
               "pos": {
                 "x": 65.02499999999999,
                 "y": -84.63229
-              },
-              "parentId": "DRCTab|_|Errors|_|Connection Error|_|+5V"
-            },
-            {
-              "visible": true,
-              "errorType": "Connection Error",
-              "errorObjType": "Track",
-              "ruleName": "Common",
-              "obj1": {
-                "typeName": "Track",
-                "suffix": "(+5V): e126"
-              },
-              "isFree": false,
-              "net": "+5V",
-              "explanation": {
-                "str": "{obj1} is disconnected from other objects of the same network",
-                "param": {
-                  "obj1": "Object 1",
-                  "type": "ConnectError"
-                },
-                "errData": {
-                  "globalIndex": "err101",
-                  "position": {
-                    "x": 94.8897,
-                    "y": -56.75695
-                  },
-                  "name": "Common",
-                  "obj1": "ef352f3bc2337a06",
-                  "obj1Type": "Track",
-                  "net": "+5V",
-                  "isFree": false,
-                  "layerIds": [
-                    2
-                  ],
-                  "errorType": "No Connection",
-                  "obj1Suffix": "(+5V): e126"
-                }
-              },
-              "objs": [
-                "ef352f3bc2337a06"
-              ],
-              "globalIndex": "err101",
-              "pos": {
-                "x": 94.8897,
-                "y": -56.75695
-              },
-              "parentId": "DRCTab|_|Errors|_|Connection Error|_|+5V"
-            },
-            {
-              "visible": true,
-              "errorType": "Connection Error",
-              "errorObjType": "SMD Pad",
-              "ruleName": "Common",
-              "obj1": {
-                "typeName": "SMD Pad",
-                "suffix": "(+5V): U1_4"
-              },
-              "isFree": false,
-              "net": "+5V",
-              "explanation": {
-                "str": "{obj1} is disconnected from other objects of the same network",
-                "param": {
-                  "obj1": "Object 1",
-                  "type": "ConnectError"
-                },
-                "errData": {
-                  "globalIndex": "err102",
-                  "position": {
-                    "x": 94.81455,
-                    "y": -45.48594
-                  },
-                  "name": "Common",
-                  "obj1": "5c207d95ff49acade28",
-                  "obj1Type": "SMD Pad",
-                  "net": "+5V",
-                  "isFree": false,
-                  "layerIds": [
-                    1
-                  ],
-                  "errorType": "No Connection",
-                  "obj1Suffix": "(+5V): U1_4"
-                }
-              },
-              "objs": [
-                "5c207d95ff49acade28"
-              ],
-              "globalIndex": "err102",
-              "pos": {
-                "x": 94.81455,
-                "y": -45.48594
               },
               "parentId": "DRCTab|_|Errors|_|Connection Error|_|+5V"
             },
@@ -2344,13 +416,13 @@
                   "type": "ConnectError"
                 },
                 "errData": {
-                  "globalIndex": "err103",
+                  "globalIndex": "err23",
                   "position": {
                     "x": 51.1119,
                     "y": -84.63229
                   },
                   "name": "Common",
-                  "obj1": "95eb070a0435d63be15",
+                  "obj1": "422c0ac332038f71e15",
                   "obj1Type": "SMD Pad",
                   "net": "+5V",
                   "isFree": false,
@@ -2362,9 +434,9 @@
                 }
               },
               "objs": [
-                "95eb070a0435d63be15"
+                "422c0ac332038f71e15"
               ],
-              "globalIndex": "err103",
+              "globalIndex": "err23",
               "pos": {
                 "x": 51.1119,
                 "y": -84.63229
@@ -2374,11 +446,11 @@
             {
               "visible": true,
               "errorType": "Connection Error",
-              "errorObjType": "Track",
+              "errorObjType": "SMD Pad",
               "ruleName": "Common",
               "obj1": {
-                "typeName": "Track",
-                "suffix": "(+5V): e117"
+                "typeName": "SMD Pad",
+                "suffix": "(+5V): U1_8"
               },
               "isFree": false,
               "net": "+5V",
@@ -2389,45 +461,279 @@
                   "type": "ConnectError"
                 },
                 "errData": {
-                  "globalIndex": "err104",
+                  "globalIndex": "err24",
                   "position": {
-                    "x": 57.4881,
-                    "y": -84.316
+                    "x": 79.81455,
+                    "y": -23.691940000000002
                   },
                   "name": "Common",
-                  "obj1": "9f748ea96d0c2805",
-                  "obj1Type": "Track",
+                  "obj1": "4680667baeaaaeade29",
+                  "obj1Type": "SMD Pad",
                   "net": "+5V",
                   "isFree": false,
                   "layerIds": [
-                    2
+                    1
                   ],
                   "errorType": "No Connection",
-                  "obj1Suffix": "(+5V): e117"
+                  "obj1Suffix": "(+5V): U1_8"
                 }
               },
               "objs": [
-                "9f748ea96d0c2805"
+                "4680667baeaaaeade29"
               ],
-              "globalIndex": "err104",
+              "globalIndex": "err24",
               "pos": {
-                "x": 57.4881,
-                "y": -84.316
+                "x": 79.81455,
+                "y": -23.691940000000002
+              },
+              "parentId": "DRCTab|_|Errors|_|Connection Error|_|+5V"
+            },
+            {
+              "visible": true,
+              "errorType": "Connection Error",
+              "errorObjType": "SMD Pad",
+              "ruleName": "Common",
+              "obj1": {
+                "typeName": "SMD Pad",
+                "suffix": "(+5V): U1_4"
+              },
+              "isFree": false,
+              "net": "+5V",
+              "explanation": {
+                "str": "{obj1} is disconnected from other objects of the same network",
+                "param": {
+                  "obj1": "Object 1",
+                  "type": "ConnectError"
+                },
+                "errData": {
+                  "globalIndex": "err25",
+                  "position": {
+                    "x": 94.81455,
+                    "y": -45.48594
+                  },
+                  "name": "Common",
+                  "obj1": "4680667baeaaaeade28",
+                  "obj1Type": "SMD Pad",
+                  "net": "+5V",
+                  "isFree": false,
+                  "layerIds": [
+                    1
+                  ],
+                  "errorType": "No Connection",
+                  "obj1Suffix": "(+5V): U1_4"
+                }
+              },
+              "objs": [
+                "4680667baeaaaeade28"
+              ],
+              "globalIndex": "err25",
+              "pos": {
+                "x": 94.81455,
+                "y": -45.48594
+              },
+              "parentId": "DRCTab|_|Errors|_|Connection Error|_|+5V"
+            },
+            {
+              "visible": true,
+              "errorType": "Connection Error",
+              "errorObjType": "SMD Pad",
+              "ruleName": "Common",
+              "obj1": {
+                "typeName": "SMD Pad",
+                "suffix": "(+5V): D1_1"
+              },
+              "isFree": false,
+              "net": "+5V",
+              "explanation": {
+                "str": "{obj1} is disconnected from other objects of the same network",
+                "param": {
+                  "obj1": "Object 1",
+                  "type": "ConnectError"
+                },
+                "errData": {
+                  "globalIndex": "err26",
+                  "position": {
+                    "x": 98.24735,
+                    "y": -84.64578999999999
+                  },
+                  "name": "Common",
+                  "obj1": "6a580d54b0e9a186e21",
+                  "obj1Type": "SMD Pad",
+                  "net": "+5V",
+                  "isFree": false,
+                  "layerIds": [
+                    1
+                  ],
+                  "errorType": "No Connection",
+                  "obj1Suffix": "(+5V): D1_1"
+                }
+              },
+              "objs": [
+                "6a580d54b0e9a186e21"
+              ],
+              "globalIndex": "err26",
+              "pos": {
+                "x": 98.24735,
+                "y": -84.64578999999999
+              },
+              "parentId": "DRCTab|_|Errors|_|Connection Error|_|+5V"
+            },
+            {
+              "visible": true,
+              "errorType": "Connection Error",
+              "errorObjType": "SMD Pad",
+              "ruleName": "Common",
+              "obj1": {
+                "typeName": "SMD Pad",
+                "suffix": "(+5V): e3e38"
+              },
+              "isFree": false,
+              "net": "+5V",
+              "explanation": {
+                "str": "{obj1} is disconnected from other objects of the same network",
+                "param": {
+                  "obj1": "Object 1",
+                  "type": "ConnectError"
+                },
+                "errData": {
+                  "globalIndex": "err27",
+                  "position": {
+                    "x": 9.951550000000001,
+                    "y": -72.71248999999999
+                  },
+                  "name": "Common",
+                  "obj1": "e83f19b339a75b73e38",
+                  "obj1Type": "SMD Pad",
+                  "net": "+5V",
+                  "isFree": false,
+                  "layerIds": [
+                    1
+                  ],
+                  "errorType": "No Connection",
+                  "obj1Suffix": "(+5V): e3e38"
+                }
+              },
+              "objs": [
+                "e83f19b339a75b73e38"
+              ],
+              "globalIndex": "err27",
+              "pos": {
+                "x": 9.951550000000001,
+                "y": -72.71248999999999
               },
               "parentId": "DRCTab|_|Errors|_|Connection Error|_|+5V"
             }
           ],
           "doNotTranslate": true,
-          "count": 8,
-          "title": "+5V (8)",
+          "count": 7,
+          "title": "+5V (7)",
+          "visible": true
+        },
+        {
+          "name": "TIMER_RC",
+          "list": [
+            {
+              "visible": true,
+              "errorType": "Connection Error",
+              "errorObjType": "Track",
+              "ruleName": "Common",
+              "obj1": {
+                "typeName": "Track",
+                "suffix": "(TIMER_RC): e41"
+              },
+              "isFree": false,
+              "net": "TIMER_RC",
+              "explanation": {
+                "str": "{obj1} is disconnected from other objects of the same network",
+                "param": {
+                  "obj1": "Object 1",
+                  "type": "ConnectError"
+                },
+                "errData": {
+                  "globalIndex": "err28",
+                  "position": {
+                    "x": 85.0472,
+                    "y": -34.316
+                  },
+                  "name": "Common",
+                  "obj1": "d520c78f971632ab",
+                  "obj1Type": "Track",
+                  "net": "TIMER_RC",
+                  "isFree": false,
+                  "layerIds": [
+                    2
+                  ],
+                  "errorType": "No Connection",
+                  "obj1Suffix": "(TIMER_RC): e41"
+                }
+              },
+              "objs": [
+                "d520c78f971632ab"
+              ],
+              "globalIndex": "err28",
+              "pos": {
+                "x": 85.0472,
+                "y": -34.316
+              },
+              "parentId": "DRCTab|_|Errors|_|Connection Error|_|TIMER_RC"
+            },
+            {
+              "visible": true,
+              "errorType": "Connection Error",
+              "errorObjType": "SMD Pad",
+              "ruleName": "Common",
+              "obj1": {
+                "typeName": "SMD Pad",
+                "suffix": "(TIMER_RC): U1_7"
+              },
+              "isFree": false,
+              "net": "TIMER_RC",
+              "explanation": {
+                "str": "{obj1} is disconnected from other objects of the same network",
+                "param": {
+                  "obj1": "Object 1",
+                  "type": "ConnectError"
+                },
+                "errData": {
+                  "globalIndex": "err29",
+                  "position": {
+                    "x": 84.81455,
+                    "y": -23.691940000000002
+                  },
+                  "name": "Common",
+                  "obj1": "4680667baeaaaeade30",
+                  "obj1Type": "SMD Pad",
+                  "net": "TIMER_RC",
+                  "isFree": false,
+                  "layerIds": [
+                    1
+                  ],
+                  "errorType": "No Connection",
+                  "obj1Suffix": "(TIMER_RC): U1_7"
+                }
+              },
+              "objs": [
+                "4680667baeaaaeade30"
+              ],
+              "globalIndex": "err29",
+              "pos": {
+                "x": 84.81455,
+                "y": -23.691940000000002
+              },
+              "parentId": "DRCTab|_|Errors|_|Connection Error|_|TIMER_RC"
+            }
+          ],
+          "doNotTranslate": true,
+          "count": 2,
+          "title": "TIMER_RC (2)",
           "visible": true
         }
       ],
       "visible": true,
-      "count": 12,
+      "count": 15,
       "title": [
         "Connection Error",
-        "(12)"
+        "(15)"
       ]
     }
   ]

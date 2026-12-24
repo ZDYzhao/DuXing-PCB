@@ -440,7 +440,8 @@ def route(board_w: float, board_h: float, placements: list, nets: list,
           grid_mm: float = 0.5, layers: int = 2, footprints: dict = None,
           via_outer_mm: float = 0.61, allow_45: bool = True,
           max_ripup_rounds: int = 8, mounting_holes: list[dict] | None = None,
-          net_classes: dict | None = None, auto_return_vias: bool = True) -> dict:
+          net_classes: dict | None = None, auto_return_vias: bool = True,
+          slot_keepouts: list[dict] | None = None) -> dict:
     """Topology-aware, layered real-pad 45-deg PathFinder router."""
     grid = Grid(board_w, board_h, grid_mm, layers)
     centre, rect = {}, {}
@@ -448,10 +449,16 @@ def route(board_w: float, board_h: float, placements: list, nets: list,
         centre[p["refdes"]] = (p["x"] + p["w"] / 2.0, p["y"] + p["h"] / 2.0)
         rect[p["refdes"]] = (p["x"], p["y"], p["w"], p["h"])
 
-    # Block mounting holes across ALL copper layers
+    max_net_w = max([width_mm] + [_net_width_mm(n, width_mm, net_classes) for n in nets]) if nets else width_mm
+    # Block mounting holes & pad holes across ALL copper layers (EasyEDA 1oz Hole->Track >= 0.176 mm)
     for h in mounting_holes or []:
-        r = float(h.get("keepout_r", float(h.get("diameter_mm", 3.2)) / 2.0 + 0.5))
-        grid.block_circle_hard_all_layers(float(h["x"]), float(h["y"]), r + width_mm / 2.0)
+        r = float(h.get("keepout_r", float(h.get("diameter_mm", 3.2)) / 2.0 + 0.2))
+        grid.block_circle_hard_all_layers(float(h["x"]), float(h["y"]), r + max(clearance_mm, 0.20) + max_net_w * 0.5)
+    # Block slot regions across ALL copper layers (EasyEDA 1oz Slot Region->Track >= 0.30 mm)
+    for sl in slot_keepouts or []:
+        sm = max(clearance_mm, 0.32) + max_net_w * 0.5
+        for lyr in range(layers):
+            grid.block_rect_hard(lyr, float(sl["x0"]) - sm, float(sl["y0"]) - sm, float(sl["x1"]) + sm, float(sl["y1"]) + sm)
 
     # Map pin -> net for real-pad ownership
     pin_to_net: dict[tuple[str, str], str] = {}
@@ -463,15 +470,16 @@ def route(board_w: float, board_h: float, placements: list, nets: list,
                 pin_to_net[(r, pn)] = nname
 
     pads = _abs_pads(placements, footprints)
-    pad_margin = clearance_mm + width_mm / 2.0
+    # Use worst-case net half-width so wide power traces (e.g. 0.6 mm) never graze adjacent SMD/TH pads
+    pad_margin = clearance_mm + max_net_w * 0.5 + 0.03
 
-    # Register obstacles layer-by-layer (SMD pads only block their own layer!)
+    # Register obstacles layer-by-layer (SMD pads block their own layer; TH/multi-layer lid in {0,11,12} block ALL layers!)
     for p in placements:
         ref = p["refdes"]
         if ref in pads:
             for pnum, (px, py, pw, ph, lid) in pads[ref].items():
                 owner = pin_to_net.get((ref, pnum), f"__UNUSED_{ref}_{pnum}")
-                target_layers = list(range(layers)) if lid in (0, 11) else ([0] if lid != 2 else [layers - 1])
+                target_layers = list(range(layers)) if lid in (0, 11, 12) else ([0] if lid != 2 else [layers - 1])
                 for lyr in target_layers:
                     grid.register_pad(lyr, px - pw / 2.0 - pad_margin, py - ph / 2.0 - pad_margin,
                                       px + pw / 2.0 + pad_margin, py + ph / 2.0 + pad_margin, owner)
@@ -504,7 +512,7 @@ def route(board_w: float, board_h: float, placements: list, nets: list,
             node_layers[nd] = min(plyr, layers - 1)
         for na, nb in _mst_pairs(valid_nodes, coords, ncls):
             tasks.append({
-                "net": nname, "net_class": ncls, "topology_class": _topo_class_for_net(net)["id"], "width_mm": nw,
+                "net": nname, "net_class": ncls, "width_mm": nw,
                 "from": na, "to": nb,
                 "start_xy": coords[na], "goal_xy": coords[nb],
                 "start": grid.idx(*coords[na]), "goal": grid.idx(*coords[nb]),
@@ -521,8 +529,9 @@ def route(board_w: float, board_h: float, placements: list, nets: list,
     else:
         sig_layers = list(range(layers))
 
-    trace_radius = max(1, int(math.ceil((clearance_mm + width_mm * 0.5) / grid_mm)))
-    via_radius = max(trace_radius, int(math.ceil((via_outer_mm * 0.5 + clearance_mm) / grid_mm)))
+    trace_radius = max(1, int(math.ceil((clearance_mm + max_net_w + 0.03) / grid_mm)))
+    via_radius = max(trace_radius, int(math.ceil((via_outer_mm * 0.5 + max_net_w * 0.5 + clearance_mm + 0.03) / grid_mm)))
+    via_to_via_radius = max(via_radius, int(math.ceil((max(via_outer_mm + clearance_mm, 0.30 + 0.32) + 0.03) / grid_mm)))
 
     # PathFinder state: task_idx -> routed path
     routed_paths: dict[int, list[tuple[int, int, int]]] = {}
@@ -532,6 +541,8 @@ def route(board_w: float, board_h: float, placements: list, nets: list,
                             start_ref: str, goal_ref: str) -> tuple[list[set[tuple[int, int]]], set[tuple[int, int]]]:
         hb = [set(s) for s in grid.hard_blocked]
         via_blk = set()
+        for lyr in range(layers):
+            via_blk.update(hb[lyr])
         for lyr in range(layers):
             for cell, owners in grid.pad_owner[lyr].items():
                 # Allow net's own pads and its own non-footprint component escape body
@@ -589,26 +600,43 @@ def route(board_w: float, board_h: float, placements: list, nets: list,
             occ, vlist = _occupancy_maps(exclude_idx=idx)
 
             soft_cost: list[dict[tuple[int, int], float]] = [dict(history_cost[l]) for l in range(layers)]
-            # Other nets' traces + inflated clearance
-            for lyr in range(layers):
-                foreign_cells = {c for c, owners in occ[lyr].items() if any(o != nm for o in owners)}
-                if not foreign_cells:
-                    continue
-                inflated = _inflate_cells(foreign_cells, trace_radius, grid.nx, grid.ny)
-                for cell in inflated:
-                    if cell == t["start"] or cell == t["goal"]:
-                        continue
-                    if soft_mode:
-                        soft_cost[lyr][cell] = soft_cost[lyr].get(cell, 0.0) + present_weight
-                    else:
-                        hb[lyr].add(cell)
+            net_w_map = {tk["net"]: float(tk["width_mm"]) for tk in tasks}
+            cur_w = float(t["width_mm"])
+            cur_tv_rad = max(1, int(math.ceil((via_outer_mm * 0.5 + cur_w * 0.5 + clearance_mm + 0.03) / grid_mm)))
 
-            # Other nets' vias inflated across ALL layers
+            # Other nets' traces + exact (w_other/2 + cur_w/2 + clearance) inflation
+            for lyr in range(layers):
+                by_rad: dict[int, set[tuple[int, int]]] = {}
+                for c, owners in occ[lyr].items():
+                    f_owners = [o for o in owners if o != nm]
+                    if not f_owners:
+                        continue
+                    fw = max(net_w_map.get(o, width_mm) for o in f_owners)
+                    rad = max(1, int(math.ceil((fw * 0.5 + cur_w * 0.5 + clearance_mm + 0.03) / grid_mm)))
+                    by_rad.setdefault(rad, set()).add(c)
+                for rad, fcells in by_rad.items():
+                    inflated = _inflate_cells(fcells, rad, grid.nx, grid.ny)
+                    for cell in inflated:
+                        if cell == t["start"] or cell == t["goal"]:
+                            continue
+                        if soft_mode:
+                            soft_cost[lyr][cell] = soft_cost[lyr].get(cell, 0.0) + present_weight
+                        else:
+                            hb[lyr].add(cell)
+                all_f = set().union(*by_rad.values()) if by_rad else set()
+                if all_f:
+                    for cell in _inflate_cells(all_f, cur_tv_rad, grid.nx, grid.ny):
+                        via_blk.add(cell)
+
+            # All vias block nearby via placement (Hole->Hole >= 0.30 mm + outer pad clearance)
+            all_vias = {(vx, vy) for (vx, vy, _o) in vlist}
+            if all_vias:
+                for cell in _inflate_cells(all_vias, via_to_via_radius, grid.nx, grid.ny):
+                    via_blk.add(cell)
             foreign_vias = {(vx, vy) for (vx, vy, o) in vlist if o != nm}
             if foreign_vias:
-                v_infl = _inflate_cells(foreign_vias, via_radius, grid.nx, grid.ny)
+                v_infl = _inflate_cells(foreign_vias, cur_tv_rad, grid.nx, grid.ny)
                 for cell in v_infl:
-                    via_blk.add(cell)
                     if cell == t["start"] or cell == t["goal"]:
                         continue
                     for lyr in range(layers):
