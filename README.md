@@ -6,9 +6,9 @@
 
 ## 当前状态（诚实边界）
 
-- **云端离线能力已全部收口**：物理契约 → 目标卡 → 规格三件套 → 原理图 `S-1..S-6` 与严格 ERC → 封装几何 → 拓扑感知布局（`P5/T3` 罚项 + 安装孔避让 + 连接器贴边）→ 12 类网类 45° PathFinder 布线 → 回流投影闸门（`P2/P3/P6/P8/P9/P10`）→ 剩余 8 条设计规则（`T2/T3/R1/R2/D2-D5`）→ DRC 防篡改 SHA-256 锁（`drc-guard`）→ 10 步 L4 Recipe JS → 增量改版三向合并（`case2-revision`）→ 零幻觉仿真包（`sim-export`）→ 统一三分闸门（`gate`）；当前全量单元测试 **104 项全过**（单一真相源见 `evidence/unittest-summary.json`）。
-- **尚未闭环（需本机桌面端实跑）**：EasyEDA Pro **M1 原理图网表回读闭环** 与 **原生 DRC 归零**（详见 [`ACCEPTANCE.md`](ACCEPTANCE.md)、[`limitations.md`](limitations.md) 与本地联调脚本 [`scripts/local_m1_verify.ps1`](scripts/local_m1_verify.ps1)）。
-- **评审入口**：[`ACCEPTANCE.md`](ACCEPTANCE.md) · [`evidence/README.md`](evidence/README.md) · [`docs/topology-rules.md`](docs/topology-rules.md) · [`limitations.md`](limitations.md) · [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) · [`CHANGELOG.md`](CHANGELOG.md)。
+- **M1 真机网表闭环已通过（`evidence/m1-sch-build.json`）**：本地 EasyEDA Pro 桌面端实测 `placed=9/9`、`stubs=23`、`labels=10`、`flags=13`、`netlistChars=8014`、`pcbImported=true`、`pcbPadsWithNet=23/52`、`errors=[]`。
+- **离线全栈能力与门禁已收口**：当前全量单元测试 **113 项全过**（单一真相源见 `evidence/unittest-summary.json`）。
+- **下一步（M2 真机布线 + 原生 DRC 归零）**：`duxing-pcb pcb-route` 已就绪（关键网按 `rules/topology.json` 12 类先布、非关键网交 `autoRouting({layers, cornerStyle: 0, optimization: 1})`、绝不调 `autoLayout()`、`drc-guard` 防改规则），待本地实跑输出 `evidence/m2-drc-report.json` 闭环 `A2/A3-DRC`（详见 [`ACCEPTANCE.md`](ACCEPTANCE.md) 与 [`limitations.md`](limitations.md)）。
 
 ## 快速开始
 

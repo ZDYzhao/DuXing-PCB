@@ -1,0 +1,86 @@
+{
+  "ok": true,
+  "projectId": null,
+  "pcbUuid": "ad6cacd517ce5a0f",
+  "enabledLayers": [
+    1,
+    2
+  ],
+  "topologyPartition": {
+    "critical": [
+      "+5V",
+      "GND"
+    ],
+    "non_critical": [
+      "LED_DRV",
+      "LED_K",
+      "TIMER_OUT",
+      "TIMER_RC"
+    ],
+    "classes": {
+      "+5V": "power_main",
+      "GND": "gnd_main",
+      "LED_DRV": "signal_std",
+      "LED_K": "signal_std",
+      "TIMER_OUT": "signal_std",
+      "TIMER_RC": "signal_std"
+    }
+  },
+  "criticalRouting": {
+    "routed_by_topology": [
+      "+5V",
+      "GND"
+    ],
+    "fallback_to_autorouting": [],
+    "tracks_written": 41,
+    "vias_written": 5
+  },
+  "autoRouteNets": [
+    "LED_DRV",
+    "LED_K",
+    "TIMER_OUT",
+    "TIMER_RC"
+  ],
+  "autoRouteResult": {
+    "success": false,
+    "totalNetsCount": 6,
+    "successNetsCount": 0,
+    "failedNets": [
+      "GND",
+      "+5V",
+      "LED_K",
+      "TIMER_OUT",
+      "LED_DRV",
+      "TIMER_RC"
+    ],
+    "duration": 0
+  },
+  "drcGuard": {
+    "passed": true,
+    "expected_sha256": "67e6e20eaf033633cc442b2c295ed94ef4153293e78dd80b7472438dbae72c99",
+    "actual_sha256": "67e6e20eaf033633cc442b2c295ed94ef4153293e78dd80b7472438dbae72c99",
+    "violations": []
+  },
+  "drcPassed": false,
+  "drcSummary": {
+    "total_violations": 17,
+    "design_violations": 16,
+    "connection_errors": 16,
+    "same_footprint_library_defects": 1,
+    "by_category": {
+      "Clearance Error in the same footprint": 1,
+      "Connection Error": 16
+    },
+    "by_subcategory": {
+      "Clearance Error in the same footprint / SMD Pad to TH Pad": 1,
+      "Connection Error / GND": 2,
+      "Connection Error / +5V": 4,
+      "Connection Error / LED_K": 2,
+      "Connection Error / TIMER_OUT": 2,
+      "Connection Error / LED_DRV": 2,
+      "Connection Error / TIMER_RC": 4
+    }
+  },
+  "drcOut": "evidence/m2-drc-report.json",
+  "errors": []
+}

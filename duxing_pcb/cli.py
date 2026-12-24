@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 from . import __version__
-from . import design_rules, drc_guard, eda, recipes, revision, topology
+from . import design_rules, drc_guard, eda, pcb_route, recipes, revision, topology
 from ._io import atomic_write_json, atomic_write_text
 from .bom import validate_bom
 from .builder import build as build_board, probe_api
@@ -260,28 +260,16 @@ def cmd_sch_build(args) -> int:
     else:
         raise SystemExit("need --netlist or --from-plan")
     rep = sch_build_run(
-        args.project_id,
-        args.schematic,
-        args.page,
-        comps,
-        nets,
-        push_to_pcb=not args.no_push,
-        pcb_name=args.pcb,
-        session=args.session,
-        create_project_name=args.create_project,
-        project_path=args.project_path,
+        args.project_id, args.schematic, args.page, comps, nets,
+        push_to_pcb=not args.no_push, pcb_name=args.pcb,
+        session=args.session, create_project_name=args.create_project, project_path=args.project_path,
     )
     atomic_write_json(args.out, rep)
     print(
         "sch-build: placed=%d stubs=%d labels=%d flags=%d netlistChars=%d pcbImported=%s padsWithNet=%d/%d" % (
-            len(rep.get("placed", [])),
-            rep.get("stubs", 0),
-            rep.get("labels", 0),
-            rep.get("flags", 0),
-            rep.get("netlistChars", 0),
-            rep.get("pcbImported", False),
-            rep.get("pcbPadsWithNet", 0),
-            rep.get("pcbPadsTotal", 0),
+            len(rep.get("placed", [])), rep.get("stubs", 0), rep.get("labels", 0),
+            rep.get("flags", 0), rep.get("netlistChars", 0), rep.get("pcbImported", False),
+            rep.get("pcbPadsWithNet", 0), rep.get("pcbPadsTotal", 0),
         )
     )
     ok_nets = (not nets) or (args.no_push) or (rep.get("pcbPadsWithNet", 0) > 0)
@@ -476,8 +464,7 @@ def cmd_topo_check(args) -> int:
 def cmd_design_check(args) -> int:
     proj = Path(args.project)
     meta = json.loads((proj / "board-meta.json").read_text(encoding="utf-8"))
-    pl_p = proj / "placement.json"
-    nl_p = proj / "netlist.json"
+    pl_p, nl_p = proj / "placement.json", proj / "netlist.json"
     pl = json.loads(pl_p.read_text(encoding="utf-8")) if pl_p.exists() else None
     nl = json.loads(nl_p.read_text(encoding="utf-8")) if nl_p.exists() else None
     res = design_rules.evaluate_design_rules(meta, placement=pl, netlist=nl)
@@ -529,6 +516,35 @@ def cmd_rev_merge(args) -> int:
         atomic_write_json(args.out, res)
     print(f"REV MERGE: merged={len(res['merged'])} human_preserved={len(res['human_preserved'])} agent_applied={len(res['agent_applied'])} conflicts={len(res['conflicts'])}")
     return 0
+
+
+def cmd_pcb_route(args) -> int:
+    if not (args.project_id or args.project_path or args.session):
+        raise SystemExit("need --project-path <eprj3>, --project-id <uuid>, or --session <sid>")
+    rep = pcb_route.route_project_pcb(
+        project_id=args.project_id,
+        project_path=args.project_path,
+        session=args.session,
+        layers=args.layers,
+        critical_max_priority=args.critical_max_priority,
+        grid_mm=args.grid,
+        clearance_mm=args.clearance,
+        drc_out=args.drc_out,
+        drc_lock_out=args.drc_lock_out,
+    )
+    atomic_write_json(args.out, rep)
+    s = rep.get("drcSummary") or {}
+    print(
+        "pcb-route: drcPassed=%s totalViolations=%d designViolations=%d connErrors=%d sameFpDefects=%d drcGuardPassed=%s" % (
+            rep.get("drcPassed", False),
+            s.get("total_violations", -1),
+            s.get("design_violations", -1),
+            s.get("connection_errors", -1),
+            s.get("same_footprint_library_defects", -1),
+            (rep.get("drcGuard") or {}).get("passed", False),
+        )
+    )
+    return 0 if rep.get("ok") and s.get("design_violations", 1) == 0 else 1
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -589,10 +605,10 @@ def build_parser() -> argparse.ArgumentParser:
     sb.add_argument("--create-project", default=None, help="create+open+build inside ONE headless session (recommended)")
     sb.add_argument("--project-path", default=None, help="open an existing .eprj3 project path")
     sb.add_argument("--schematic", default="Schematic1")
-    sb.add_argument("--page", default="Page1")
+    sb.add_argument("--page", default="P1")
     sb.add_argument("--netlist", default=None)
-    sb.add_argument("--bom", default=None, help="optional bom.json for device resolution (auto-detected next to --netlist)")
-    sb.add_argument("--sch-layout", default=None, help="optional sch-layout.json for x/y (auto-detected next to --netlist)")
+    sb.add_argument("--bom", default=None, help="optional bom.json for device resolution")
+    sb.add_argument("--sch-layout", default=None, help="optional sch-layout.json for x/y")
     sb.add_argument("--from-plan", default=None, help="datasheet pipeline *_jlceda_plan.json")
     sb.add_argument("--pcb", default="PCB1")
     sb.add_argument("--no-push", action="store_true")
@@ -712,35 +728,37 @@ def build_parser() -> argparse.ArgumentParser:
     sa.add_argument("--json", action="store_true"); sa.add_argument("--out", default=None)
     sa.set_defaults(func=cmd_skill_audit)
     tc = sub.add_parser("topo-check", help="run 12-class topology & reference-plane projection gate (P2/P3/P6/P8/P9/P10)")
-    tc.add_argument("project")
-    tc.add_argument("--planes", default="")
-    tc.add_argument("--out", default="")
+    tc.add_argument("project"); tc.add_argument("--planes", default=""); tc.add_argument("--out", default="")
     tc.set_defaults(func=cmd_topo_check)
 
     dc = sub.add_parser("design-check", help="run T2/T3/R1/R2/D2/D3/D4/D5 deterministic design rule checks")
-    dc.add_argument("project")
-    dc.add_argument("--out", default="")
+    dc.add_argument("project"); dc.add_argument("--out", default="")
     dc.set_defaults(func=cmd_design_check)
 
     dg = sub.add_parser("drc-guard", help="lock or verify DRC rule configuration SHA-256 anti-tamper guard")
-    dg.add_argument("action", choices=["lock", "verify", "emit-js"])
-    dg.add_argument("--rules", default="drc-rules.json")
-    dg.add_argument("--lock", default="drc-rules.lock.json")
+    dg.add_argument("action", choices=["lock", "verify", "emit-js"]); dg.add_argument("--rules", default="drc-rules.json"); dg.add_argument("--lock", default="drc-rules.lock.json")
     dg.set_defaults(func=cmd_drc_guard)
 
     rcp = sub.add_parser("recipe", help="export 10-step L4 orchestration EasyEDA Pro JS recipes")
-    rcp.add_argument("--step", default="all", help="01..10 or all")
-    rcp.add_argument("--project-name", default="DuXing-Board")
-    rcp.add_argument("--out", default="")
+    rcp.add_argument("--step", default="all"); rcp.add_argument("--project-name", default="DuXing-Board"); rcp.add_argument("--out", default="")
     rcp.set_defaults(func=cmd_recipe)
 
     rm = sub.add_parser("rev-merge", help="3-way merge base/human/agent records (human wins conflicts)")
-    rm.add_argument("--base", required=True)
-    rm.add_argument("--human", required=True)
-    rm.add_argument("--agent", required=True)
-    rm.add_argument("--key", default="refdes")
-    rm.add_argument("--out", default="")
+    rm.add_argument("--base", required=True); rm.add_argument("--human", required=True); rm.add_argument("--agent", required=True); rm.add_argument("--key", default="refdes"); rm.add_argument("--out", default="")
     rm.set_defaults(func=cmd_rev_merge)
+
+    pr2 = sub.add_parser("pcb-route", help="M2 hybrid routing (12-class critical nets + EasyEDA autoRouting + DRC guard)")
+    pr2.add_argument("--project-id", default=None, help="project UUID (or name prefix)")
+    pr2.add_argument("--project-path", default=None, help="path to .eprj3 project directory (recommended)")
+    pr2.add_argument("--session", default=None, help="optional existing lceda-pro session ID")
+    pr2.add_argument("--layers", type=int, choices=[2, 4, 6], default=2)
+    pr2.add_argument("--critical-max-priority", type=int, default=2, help="max topology priority routed before autoRouting (0..3)")
+    pr2.add_argument("--grid", type=float, default=0.5)
+    pr2.add_argument("--clearance", type=float, default=0.2)
+    pr2.add_argument("--out", default="evidence/m2-route-report.json")
+    pr2.add_argument("--drc-out", default="evidence/m2-drc-report.json")
+    pr2.add_argument("--drc-lock-out", default="evidence/m2-drc-rules.lock.json")
+    pr2.set_defaults(func=cmd_pcb_route)
 
     return p
 
