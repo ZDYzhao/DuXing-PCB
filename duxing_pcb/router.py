@@ -264,8 +264,13 @@ def _astar_45(grid: Grid, start: tuple[int, int], goal: tuple[int, int],
         _, _, cur = heapq.heappop(frontier)
         expansions += 1
         layer, x, y = cur
-        if (x, y) == (gx_, gy_) and (layer == goal_layer or (x, y) not in via_blk):
+        if (x, y) == (gx_, gy_) and layer == goal_layer:
             path = [cur]
+            while path[-1] in came:
+                path.append(came[path[-1]])
+            return list(reversed(path))
+        if (x, y) == (gx_, gy_) and layer != goal_layer and (x, y) not in via_blk:
+            path = [(goal_layer, gx_, gy_), cur]
             while path[-1] in came:
                 path.append(came[path[-1]])
             return list(reversed(path))
@@ -479,9 +484,9 @@ def route(board_w: float, board_h: float, placements: list, nets: list,
     for sl in slot_keepouts or []:
         sx0, sy0, sx1, sy1 = float(sl["x0"]), float(sl["y0"]), float(sl["x1"]), float(sl["y1"])
         raw_slots.append((sx0, sy0, sx1, sy1))
-        sm = max(clearance_mm, 0.30) + width_mm * 0.5
+        # EasyEDA 1oz Slot Region -> Track clearance is 0.30 mm (12 mil) across ALL layers!
+        sm = max(clearance_mm, 0.32) + max_net_w * 0.5
         for lyr in range(layers):
-            # Exact rounded-rect slot keepout (avoids coarse square corner bloat!)
             gx0, gy0 = max(0, int(math.floor((sx0 - sm) / grid_mm))), max(0, int(math.floor((sy0 - sm) / grid_mm)))
             gx1, gy1 = min(grid.nx - 1, int(math.ceil((sx1 + sm) / grid_mm))), min(grid.ny - 1, int(math.ceil((sy1 + sm) / grid_mm)))
             for cx in range(gx0, gx1 + 1):
@@ -593,7 +598,6 @@ def route(board_w: float, board_h: float, placements: list, nets: list,
                     hb[lyr].add(cell)
                     via_blk.add(cell)
 
-        # Strict full-width pad clearance (+0.08mm covers diagonal chord dip so SMD Pad->Track stays >= 6 mil!)
         m_trace = clearance_mm + task_w * 0.5 + 0.08
         m_via = clearance_mm + via_outer_mm * 0.5 + 0.05
 
@@ -666,8 +670,6 @@ def route(board_w: float, board_h: float, placements: list, nets: list,
             net_w_map = {tk["net"]: float(tk["width_mm"]) for tk in tasks}
             allowed_lyrs = sig_layers if t["net_class"] not in ("power", "gnd") else list(range(layers))
 
-            # Try nominal task width first; if a wide power/GND edge (> 0.30 mm) is pinched at a fine-pitch
-            # connector (e.g. 0.80 mm USB-C pitch next to a shield slot), automatically retry at 0.30 mm neckdown!
             base_w = float(t["width_mm"])
             width_candidates = [base_w] if base_w <= 0.25 else [base_w, 0.30, 0.25]
             path = None
@@ -721,9 +723,6 @@ def route(board_w: float, board_h: float, placements: list, nets: list,
                             else:
                                 hb[lyr].add(cell)
 
-                # Post-inflation escape check: if start_cell or goal_cell is completely trapped
-                # (0 free orthogonal neighbors) by an adjacent pad/slot/trace at fine pitch, carve
-                # the cleanest cardinal ray (up to 1.6 mm) that stays outside ALL raw foreign pads/holes/slots.
                 def _raw_foreign_clearance(lyr: int, cx: int, cy: int) -> float:
                     wx, wy = cx * grid_mm, cy * grid_mm
                     best = 1e9
@@ -757,11 +756,11 @@ def route(board_w: float, board_h: float, placements: list, nets: list,
                                 if (nx, ny) not in hb[end_lyr]:
                                     escaped = True
                                     break
-                                # Never step onto a foreign trace cell
                                 if any(o != nm for o in occ[end_lyr].get((nx, ny), set())):
                                     break
                                 clr = _raw_foreign_clearance(end_lyr, nx, ny)
-                                if clr < 0.16:
+                                # Require >= 0.17 + try_w/2 so carved ray NEVER grazes a foreign SMD pad!
+                                if clr < 0.17 + try_w * 0.5:
                                     break
                                 min_clr = min(min_clr, clr)
                                 ray_cells.append((nx, ny))

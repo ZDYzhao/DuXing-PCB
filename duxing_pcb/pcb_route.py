@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""M2 PCB Routing Orchestrator: unified topology-aware routing + exact clearance guard + DRC guard + disk persist verify."""
+"""M2 PCB Routing Orchestrator: unified topology-aware routing + exact BBox obstacles + DRC guard + disk persist verify."""
 from __future__ import annotations
 
 import json
@@ -141,12 +141,20 @@ def plan_critical_routes_from_pcb_pads(
 
     for idx, p in enumerate(pads):
         ref = f"P{idx}"
-        px = float(p["x_mil"]) * MIL_MM - ox
-        py = float(p["y_mil"]) * MIL_MM - oy
         rot = float(p.get("rotation") or 0.0)
         w_mil = float(p.get("w_mil") or 16.0)
         h_mil = float(p.get("h_mil") or 16.0)
-        pw, ph = _pad_rotated_wh_mm(w_mil, h_mil, rot)
+        if p.get("bbox_minX_mil") is not None and p.get("bbox_maxX_mil") is not None:
+            bx0, bx1 = float(p["bbox_minX_mil"]), float(p["bbox_maxX_mil"])
+            by0, by1 = float(p["bbox_minY_mil"]), float(p["bbox_maxY_mil"])
+            px = ((bx0 + bx1) * 0.5) * MIL_MM - ox
+            py = ((by0 + by1) * 0.5) * MIL_MM - oy
+            pw = max(0.25, abs(bx1 - bx0) * MIL_MM)
+            ph = max(0.25, abs(by1 - by0) * MIL_MM)
+        else:
+            px = float(p["x_mil"]) * MIL_MM - ox
+            py = float(p["y_mil"]) * MIL_MM - oy
+            pw, ph = _pad_rotated_wh_mm(w_mil, h_mil, rot)
 
         raw_layer = int(p.get("layer", 1))
         hole_info = p.get("hole")
@@ -176,12 +184,13 @@ def plan_critical_routes_from_pcb_pads(
             pads=[Pad(number="1", x=0.0, y=0.0, w=pw, h=ph, shape="rect", layer=fp_layer)],
         )
 
-        # Save rotated pad box in mil for final mathematical clearance guard
         rw_mil, rh_mil = pw / MIL_MM, ph / MIL_MM
+        cx_mil = (px + ox) / MIL_MM
+        cy_mil = (py + oy) / MIL_MM
         all_pad_boxes_mil.append((
             net, 1 if is_th else raw_layer, is_th,
-            float(p["x_mil"]) - rw_mil / 2.0, float(p["y_mil"]) - rh_mil / 2.0,
-            float(p["x_mil"]) + rw_mil / 2.0, float(p["y_mil"]) + rh_mil / 2.0,
+            cx_mil - rw_mil / 2.0, cy_mil - rh_mil / 2.0,
+            cx_mil + rw_mil / 2.0, cy_mil + rh_mil / 2.0,
         ))
 
         if net:
@@ -250,7 +259,6 @@ def plan_critical_routes_from_pcb_pads(
         _add_via(v["net"], (float(v["x"]) + ox) / MIL_MM, (float(v["y"]) + oy) / MIL_MM, w_mil=wn)
 
     def _safe_width_mil(net: str, lyr_id: int, x1: float, y1: float, x2: float, y2: float, w_mil: int) -> int:
-        """If a segment grazes any foreign pad (< 6.5 mil), neck it down cleanly while staying >= 8 mil."""
         if w_mil <= 10:
             return w_mil
         min_center_dist = 1e9
@@ -259,7 +267,6 @@ def plan_critical_routes_from_pcb_pads(
                 continue
             if not p_th and plyr != lyr_id:
                 continue
-            # Fast bounding-box prefilter
             if max(x1, x2) + w_mil + 10 < rx0 or min(x1, x2) - w_mil - 10 > rx1:
                 continue
             if max(y1, y2) + w_mil + 10 < ry0 or min(y1, y2) - w_mil - 10 > ry1:
@@ -296,12 +303,13 @@ def plan_critical_routes_from_pcb_pads(
             continue
         for pad in pads_by_net.get(net, []):
             px, py, plyr = pad["x_mil"], pad["y_mil"], pad["layer"]
-            same_lyr = [e for e in eps if e[2] == plyr or pad["is_th"]]
-            pool = same_lyr if same_lyr else eps
+            near_same = [e for e in eps if (e[2] == plyr or pad["is_th"]) and math.hypot(e[0] - px, e[1] - py) <= max_snap_mil]
+            near_any = [e for e in eps if math.hypot(e[0] - px, e[1] - py) <= max_snap_mil]
+            pool = near_same if near_same else near_any
+            if not pool:
+                continue
             ex, ey, elyr, ew = min(pool, key=lambda e: math.hypot(e[0] - px, e[1] - py))
             dist = math.hypot(ex - px, ey - py)
-            if dist > max_snap_mil:
-                continue
             if not pad["is_th"] and elyr != plyr:
                 _add_via(net, ex, ey, w_mil=ew)
             if dist >= 0.2:
@@ -373,6 +381,17 @@ def build_inspect_pcb_script(project_id: str | None = None, layers_hint: int = 2
         "    if (!out.enabledLayers.length) out.enabledLayers = [1, 2];",
         "  }",
         "  try { out.drcRulesBefore = await eda.pcb_Drc.getCurrentRuleConfiguration(); } catch (e) { out.errors.push('drcRulesBefore: ' + String(e)); }",
+        "  async function _primBBox(prim) {",
+        "    try {",
+        "      if (eda.pcb_Primitive && eda.pcb_Primitive.getPrimitivesBBox) {",
+        "        const b = await eda.pcb_Primitive.getPrimitivesBBox([prim]);",
+        "        if (b && isFinite(b.minX) && isFinite(b.maxX) && isFinite(b.minY) && isFinite(b.maxY)) {",
+        "          return { minX_mil: Number(b.minX), minY_mil: Number(b.minY), maxX_mil: Number(b.maxX), maxY_mil: Number(b.maxY) };",
+        "        }",
+        "      }",
+        "    } catch (e) {}",
+        "    return null;",
+        "  }",
         "  const rawPads = await eda.pcb_PrimitivePad.getAll() || [];",
         "  const netSet = new Set();",
         "  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;",
@@ -388,27 +407,21 @@ def build_inspect_pcb_script(project_id: str | None = None, layers_hint: int = 2
         "    const hMil = Array.isArray(padShape) && padShape.length >= 3 ? Number(padShape[2]) || 16 : wMil;",
         "    const rot = typeof p.getState_Rotation === 'function' ? Number(p.getState_Rotation() || 0) : 0;",
         "    const hole = typeof p.getState_Hole === 'function' ? p.getState_Hole() : null;",
+        "    const pbox = await _primBBox(p);",
         "    out.pads.push({",
         "      padNumber: typeof p.getState_PadNumber === 'function' ? String(p.getState_PadNumber() || '') : '',",
         "      net, layer: typeof p.getState_Layer === 'function' ? Number(p.getState_Layer()) : 1,",
         "      x_mil: px, y_mil: py, w_mil: wMil, h_mil: hMil, rotation: rot, hole: hole || null,",
+        "      bbox_minX_mil: pbox ? pbox.minX_mil : null, bbox_minY_mil: pbox ? pbox.minY_mil : null,",
+        "      bbox_maxX_mil: pbox ? pbox.maxX_mil : null, bbox_maxY_mil: pbox ? pbox.maxY_mil : null,",
         "    });",
         "  }",
         "  out.nets = Array.from(netSet).sort();",
         "  try {",
         "    const regs = (eda.pcb_PrimitiveRegion && eda.pcb_PrimitiveRegion.getAll) ? (await eda.pcb_PrimitiveRegion.getAll() || []) : [];",
         "    for (const r of regs) {",
-        "      if (!r || typeof r.getState_ComplexPolygon !== 'function') continue;",
-        "      const cp = r.getState_ComplexPolygon();",
-        "      const src = cp && typeof cp.getSource === 'function' ? cp.getSource() : null;",
-        "      if (Array.isArray(src)) {",
-        "        const nums = src.flat(3).filter(v => typeof v === 'number' && isFinite(v));",
-        "        if (nums.length >= 4) {",
-        "          const xs = [], ys = [];",
-        "          for (let i = 0; i + 1 < nums.length; i += 2) { xs.push(nums[i]); ys.push(nums[i+1]); }",
-        "          if (xs.length && ys.length) out.slots.push({ minX_mil: Math.min(...xs), minY_mil: Math.min(...ys), maxX_mil: Math.max(...xs), maxY_mil: Math.max(...ys) });",
-        "        }",
-        "      }",
+        "      const b = await _primBBox(r);",
+        "      if (b) out.slots.push(b);",
         "    }",
         "  } catch (e) {}",
         "  try {",
@@ -418,16 +431,8 @@ def build_inspect_pcb_script(project_id: str | None = None, layers_hint: int = 2
         "      const lyr = Number(f.getState_Layer());",
         "      if (!out.enabledLayers.includes(lyr) && lyr !== 12) continue;",
         "      const fnet = typeof f.getState_Net === 'function' ? String(f.getState_Net() || '') : '';",
-        "      const cp = typeof f.getState_ComplexPolygon === 'function' ? f.getState_ComplexPolygon() : null;",
-        "      const src = cp && typeof cp.getSource === 'function' ? cp.getSource() : null;",
-        "      if (Array.isArray(src)) {",
-        "        const nums = src.flat(3).filter(v => typeof v === 'number' && isFinite(v));",
-        "        if (nums.length >= 4) {",
-        "          const xs = [], ys = [];",
-        "          for (let i = 0; i + 1 < nums.length; i += 2) { xs.push(nums[i]); ys.push(nums[i+1]); }",
-        "          if (xs.length && ys.length) out.fills.push({ layer: lyr, net: fnet, minX_mil: Math.min(...xs), minY_mil: Math.min(...ys), maxX_mil: Math.max(...xs), maxY_mil: Math.max(...ys) });",
-        "        }",
-        "      }",
+        "      const b = await _primBBox(f);",
+        "      if (b) out.fills.push({ layer: lyr, net: fnet, ...b });",
         "    }",
         "  } catch (e) {}",
         "  try {",
@@ -586,6 +591,16 @@ def route_project_pcb(
             build_inspect_pcb_script(project_id=project_id if not resolved_path else None, layers_hint=layers),
             timeout_ms=120000,
         )
+        # Cold-start auto-retry: if first headless session fails to load project tree, reopen once
+        if own_session and insp.get("errors") and not insp.get("pads"):
+            eda.close(sid)
+            time.sleep(2.0)
+            sid = eda.open_project(path=resolved_path, headless=True)
+            insp = eda.invoke(
+                sid,
+                build_inspect_pcb_script(project_id=project_id if not resolved_path else None, layers_hint=layers),
+                timeout_ms=120000,
+            )
         if insp.get("errors") and not insp.get("pads"):
             return {"ok": False, "stage": "inspect", "inspect": insp, "errors": insp["errors"]}
 
@@ -674,6 +689,7 @@ def route_project_pcb(
             "outlineCreated": insp.get("outlineCreated", False),
             "enabledLayers": enabled_layers,
             "clearedRouting": exec_res.get("clearedRouting", False),
+            "slotsDetected": len(insp.get("slots") or []),
             "fillsDetected": len(insp.get("fills") or []),
             "commandGroupCommitted": exec_res.get("commandGroupCommitted"),
             "cleanedPrior": {"tracks": exec_res.get("cleanedTracks", 0), "vias": exec_res.get("cleanedVias", 0)},
