@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import math
+import time
 from pathlib import Path
 from typing import Any
 
@@ -355,7 +356,7 @@ def build_execute_route_and_drc_script(
 ) -> str:
     """JS Stage 2: clean old copper tracks/vias (keeps components), write critical tracks, run autoRouting, fallback if needed, save & strict DRC."""
     return "\n".join([
-        "const out = { cleanedTracks: 0, cleanedVias: 0, criticalTracksWritten: 0, criticalViasWritten: 0, autoRouteResult: null, fallbackTracksWritten: 0, fallbackViasWritten: 0, drcRulesAfter: null, drcPassed: false, drcDetail: null, saved: false, errors: [] };",
+        "const out = { commandGroupCommitted: null, cleanedTracks: 0, cleanedVias: 0, criticalTracksWritten: 0, criticalViasWritten: 0, autoRouteResult: null, fallbackTracksWritten: 0, fallbackViasWritten: 0, drcRulesAfter: null, drcPassed: false, drcDetail: null, saved: false, errors: [] };",
         f"const tracks = {json.dumps(tracks, ensure_ascii=False)};",
         f"const vias = {json.dumps(vias, ensure_ascii=False)};",
         f"const autoRouteNets = {json.dumps(auto_route_nets, ensure_ascii=False)};",
@@ -379,8 +380,8 @@ def build_execute_route_and_drc_script(
         "",
         "  // 1. Write topology-constrained critical net tracks & vias",
         "  if (tracks.length || vias.length) {",
-        "    let inGrp = false;",
-        "    try { await eda.pcb_Document.beginCommandGroup('duxing_m2_critical_topology'); inGrp = true; } catch (e) {}",
+        "    let grpId = null;",
+        "    try { const grp = await eda.pcb_Document.beginCommandGroup('duxing_m2_critical_topology'); grpId = (grp && grp.groupId) ? grp.groupId : null; if (!grpId) out.errors.push('beginCommandGroup returned no groupId: ' + JSON.stringify(grp)); } catch (e) { out.errors.push('beginCommandGroup: ' + String(e && e.message || e)); }",
         "    for (const t of tracks) {",
         "      try {",
         "        const res = await eda.pcb_PrimitiveLine.create(t.net, t.layer, t.x1_mil, t.y1_mil, t.x2_mil, t.y2_mil, t.width_mil, false);",
@@ -393,7 +394,7 @@ def build_execute_route_and_drc_script(
         "        if (res) out.criticalViasWritten += 1;",
         "      } catch (e) { out.errors.push('via ' + v.net + ': ' + String(e && e.message || e)); }",
         "    }",
-        "    if (inGrp) { try { await eda.pcb_Document.commitCommandGroup(); } catch (e) {} }",
+        "    if (grpId) { try { out.commandGroupCommitted = await eda.pcb_Document.commitCommandGroup(grpId); if (!out.commandGroupCommitted) out.errors.push('commitCommandGroup returned false'); } catch (e) { out.errors.push('commitCommandGroup: ' + String(e && e.message || e)); } }",
         "  }",
         "",
         "  // 2. Route non-critical nets via EasyEDA autoRouting({layers, cornerStyle: 0, optimization: 1, existingPrimitiveMode: 'keep'})",
@@ -428,7 +429,7 @@ def build_execute_route_and_drc_script(
         "",
         "  // 3. Save, snapshot DRC rules post-route (anti-tamper guard), and run strict 3-arg DRC",
         "  await eda.pcb_Document.save();",
-        "  await sleep(1500);",
+        "  await new Promise(r => setTimeout(r, 1500));",
         "  await eda.pcb_Document.save();",
         "  out.saved = true;",
         "  try { out.drcRulesAfter = await eda.pcb_Drc.getCurrentRuleConfiguration(); } catch (e) { out.errors.push('drcRulesAfter: ' + String(e)); }",
@@ -437,6 +438,27 @@ def build_execute_route_and_drc_script(
         "} catch (e) { out.errors.push('execute: ' + String(e && e.message || e)); }",
         "return out;",
     ])
+
+
+def _count_epcb2_primitives(eprj3_path: str | Path) -> dict[str, Any]:
+    """Count persisted (non-deleted) LINE / VIA records in pcb/*.epcb2 on disk."""
+    base = Path(eprj3_path)
+    if base.is_file():
+        base = base.parent
+    pcbd = base / "pcb"
+    epcbs = sorted(pcbd.glob("*.epcb2")) if pcbd.is_dir() else sorted(base.rglob("*.epcb2"))
+    if not epcbs:
+        return {"files": 0, "size": 0, "lines": 0, "vias": 0}
+    target = epcbs[0]
+    lines_n = vias_n = 0
+    for raw in target.read_text(encoding="utf-8", errors="ignore").splitlines():
+        if '||""' in raw:
+            continue
+        if '"type":"LINE"' in raw or '"type": "LINE"' in raw:
+            lines_n += 1
+        elif '"type":"VIA"' in raw or '"type": "VIA"' in raw:
+            vias_n += 1
+    return {"files": len(epcbs), "path": str(target), "size": target.stat().st_size, "lines": lines_n, "vias": vias_n}
 
 
 def locate_project_eprj3(project_name_or_id: str) -> str | None:
@@ -528,6 +550,22 @@ def route_project_pcb(
             timeout_ms=600000,
         )
 
+        # --- Disk persistence barrier: save() == true does NOT mean .epcb2 was written.
+        expected_vias = int(exec_res.get("criticalViasWritten", 0)) + int(exec_res.get("fallbackViasWritten", 0))
+        expected_lines = int(exec_res.get("criticalTracksWritten", 0)) + int(exec_res.get("fallbackTracksWritten", 0))
+        disk_state: dict[str, Any] = {}
+        if resolved_path:
+            for attempt in range(16):
+                disk_state = _count_epcb2_primitives(resolved_path)
+                if disk_state.get("vias", 0) >= expected_vias and disk_state.get("lines", 0) >= expected_lines:
+                    break
+                if attempt in (4, 10):
+                    try:
+                        eda.invoke(sid, "await eda.pcb_Document.save(); return { resaved: true };", timeout_ms=30000)
+                    except Exception:
+                        pass
+                time.sleep(0.5)
+
         drc_guard_res = {"passed": True, "skipped": True, "reason": "getCurrentRuleConfiguration unavailable"}
         if drc_lock and isinstance(exec_res.get("drcRulesAfter"), dict) and exec_res["drcRulesAfter"]:
             drc_guard_res = drc_guard.verify_drc_rules(drc_lock, exec_res["drcRulesAfter"])
@@ -570,6 +608,9 @@ def route_project_pcb(
             "drcPassed": bool(exec_res.get("drcPassed")),
             "drcSummary": drc_summary,
             "drcOut": str(drc_out) if drc_out else None,
+            "commandGroupCommitted": exec_res.get("commandGroupCommitted"),
+            "diskPersist": disk_state,
+            "expectedDisk": {"lines": expected_lines, "vias": expected_vias},
             "errors": (insp.get("errors") or []) + (exec_res.get("errors") or []),
         }
     finally:

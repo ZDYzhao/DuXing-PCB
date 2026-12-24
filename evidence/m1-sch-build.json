@@ -1,6 +1,6 @@
 {
-  "projectId": "fe99337a77b8b9ba886a61ffb5c740c898b5f406997dff663421719bd407b798",
-  "projectName": "DUXING-M1-3-1225005837",
+  "projectId": "5cc320d9decc2f54fc4a9d7973753717a990a67c378037bf3a24e0f13d5268db",
+  "projectName": "DUXING-M1-4-1225011204",
   "schematicName": "Schematic1",
   "pageName": "P1",
   "placed": [
@@ -258,15 +258,15 @@
   "persist": {
     "ok": true,
     "value": {
-      "waitedMs": 474,
+      "waitedMs": 1046,
       "pendingDocs": []
     }
   },
   "consistent": {
     "ok": true,
     "timeout": false,
-    "startTime": 1798131564039,
-    "endTime": 1798131564332
+    "startTime": 1798132366751,
+    "endTime": 1798132367027
   },
   "netlistPreview": "PROTEL NETLIST 2.0\r\n[\r\nDESIGNATOR\r\nJ1\r\nFOOTPRINT\r\nUSB-C_SMD-TYPE-C-31-M-12_1\r\nPARTTYPE\r\nTYPE-C-31-M-12\r\nDESCRIPTION\r\n连接器类型:Type-C;协议标准:-;公母:母;安装方式:卧贴;触点数量:16P;端口数量:1;额定电流 - 电源:5A;工作温度:-30℃~+80℃;\r\nComponent Kind\r\nStandard\r\nAdd into BOM\r\nyes\r\nConvert to PCB\r\nyes\r\nDevice\r\nTYPE-C-31-M-12\r\nPCB Layer\r\nDefault\r\nSymbol\r\nTYPE-C-31-M-12\r\nDesignator\r\nJ1\r\nUnique ID\r\ngge1\r\nLCSC Part Name\r\nType-C 母 卧贴\r\nSupplier Part\r\nC165948\r\nManufacturer\r\n韩国韩荣\r\nManufacturer Part\r\nTYPE-C-31-M-12\r\nSupplier Footprint\r\nSMD\r\nJLCPCB Part Class\r\nExtended Part\r\nDatasheet\r\nhttps://item.szlcsc.com/datasheet/TYPE-C-31-M-12/177331.htm"
 }

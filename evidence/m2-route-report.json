@@ -1,7 +1,7 @@
 {
-  "ok": false,
+  "ok": true,
   "projectId": null,
-  "pcbUuid": "7d9efeb30ecf8493",
+  "pcbUuid": "9fd3e07a0965d124",
   "hasBoardOutline": true,
   "outlineCreated": false,
   "enabledLayers": [
@@ -9,8 +9,8 @@
     2
   ],
   "cleanedPrior": {
-    "tracks": 3,
-    "vias": 0
+    "tracks": 85,
+    "vias": 11
   },
   "topologyPartition": {
     "critical": [
@@ -57,7 +57,7 @@
       "TIMER_OUT",
       "TIMER_RC"
     ],
-    "duration": 216
+    "duration": 188
   },
   "fallbackWritten": {
     "tracks": 32,
@@ -65,20 +65,44 @@
   },
   "drcGuard": {
     "passed": true,
-    "skipped": true,
-    "reason": "getCurrentRuleConfiguration unavailable"
+    "expected_sha256": "67e6e20eaf033633cc442b2c295ed94ef4153293e78dd80b7472438dbae72c99",
+    "actual_sha256": "67e6e20eaf033633cc442b2c295ed94ef4153293e78dd80b7472438dbae72c99",
+    "violations": []
   },
   "drcPassed": false,
   "drcSummary": {
-    "total_violations": 0,
-    "design_violations": 0,
-    "connection_errors": 0,
+    "total_violations": 42,
+    "design_violations": 42,
+    "connection_errors": 12,
     "same_footprint_library_defects": 0,
-    "by_category": {},
-    "by_subcategory": {}
+    "by_category": {
+      "Clearance Error": 30,
+      "Connection Error": 12
+    },
+    "by_subcategory": {
+      "Clearance Error / Track to Track": 12,
+      "Clearance Error / SMD Pad to Track": 4,
+      "Clearance Error / Track to Via": 4,
+      "Clearance Error / Hole to Track": 5,
+      "Clearance Error / TH Pad to Track": 1,
+      "Clearance Error / Slot Region to Track": 3,
+      "Clearance Error / Hole to Hole": 1,
+      "Connection Error / GND": 4,
+      "Connection Error / +5V": 8
+    }
   },
   "drcOut": "evidence/m2-drc-report.json",
-  "errors": [
-    "execute: sleep is not defined"
-  ]
+  "commandGroupCommitted": true,
+  "diskPersist": {
+    "files": 1,
+    "path": "E:\\Documents\\LCEDA-Pro\\projects\\DUXING-M1-4-1225011204\\pcb\\pcb1.epcb2",
+    "size": 365819,
+    "lines": 182,
+    "vias": 22
+  },
+  "expectedDisk": {
+    "lines": 88,
+    "vias": 11
+  },
+  "errors": []
 }
