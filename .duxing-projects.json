@@ -30,5 +30,9 @@
  "DUXING-M1-5": {
   "uuid": "40382b8a7014857703bd39eeb6c33154e1609ddf7e6ae07cf5e93f58dec1780c",
   "name": "DUXING-M1-5-1225012339"
+ },
+ "DUXING-M2-CLEAN": {
+  "uuid": "28bb0e37531c51f4cff236dfcd172cf921361ce5e337c0a0664d3e5e9f833de1",
+  "name": "DUXING-M2-CLEAN-1225023708"
  }
 }

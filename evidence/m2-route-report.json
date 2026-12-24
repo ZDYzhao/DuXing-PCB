@@ -1,19 +1,19 @@
 {
   "ok": true,
   "projectId": null,
-  "pcbUuid": "5d3e420047c53211",
+  "pcbUuid": "a536a73833ab2273",
   "hasBoardOutline": true,
-  "outlineCreated": false,
+  "outlineCreated": true,
   "enabledLayers": [
     1,
     2
   ],
-  "clearedRouting": true,
+  "clearedRouting": false,
   "fillsDetected": 0,
   "commandGroupCommitted": true,
   "cleanedPrior": {
-    "tracks": 111,
-    "vias": 9
+    "tracks": 0,
+    "vias": 0
   },
   "topologyPartition": {
     "critical": [
@@ -61,7 +61,7 @@
       "TIMER_OUT",
       "TIMER_RC"
     ],
-    "duration": 177
+    "duration": 176
   },
   "fallbackWritten": {
     "tracks": 45,
@@ -69,10 +69,10 @@
   },
   "diskPersist": {
     "files": 1,
-    "path": "E:\\Documents\\LCEDA-Pro\\projects\\DUXING-M1-5-1225012339\\pcb\\pcb1.epcb2",
-    "size": 384458,
-    "lines": 431,
-    "vias": 38
+    "path": "E:\\Documents\\LCEDA-Pro\\projects\\DUXING-M2-CLEAN-1225023708\\pcb\\pcb1.epcb2",
+    "size": 353485,
+    "lines": 116,
+    "vias": 11
   },
   "drcGuard": {
     "passed": true,
@@ -82,24 +82,20 @@
   },
   "drcPassed": false,
   "drcSummary": {
-    "total_violations": 35,
-    "design_violations": 35,
-    "connection_errors": 17,
+    "total_violations": 12,
+    "design_violations": 12,
+    "connection_errors": 6,
     "same_footprint_library_defects": 0,
     "by_category": {
-      "Clearance Error": 18,
-      "Connection Error": 17
+      "Clearance Error": 6,
+      "Connection Error": 6
     },
     "by_subcategory": {
       "Clearance Error / SMD Pad to Track": 4,
-      "Clearance Error / TearDrop to Track": 5,
-      "Clearance Error / TearDrop to Via": 4,
-      "Clearance Error / Hole to TearDrop": 3,
       "Clearance Error / Slot Region to Track": 2,
-      "Connection Error / LED_DRV": 2,
-      "Connection Error / LED_K": 6,
-      "Connection Error / TIMER_RC": 7,
-      "Connection Error / +5V": 2
+      "Connection Error / +5V": 2,
+      "Connection Error / LED_K": 2,
+      "Connection Error / TIMER_RC": 2
     }
   },
   "drcOut": "evidence/m2-drc-report.json",
