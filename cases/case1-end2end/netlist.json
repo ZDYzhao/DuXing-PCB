@@ -7,14 +7,14 @@
   "components": [
     {
       "refdes": "J1",
-      "device": "TWR25-56121605-K8",
+      "device": "TYPE-C-31-M-12",
       "device_candidates": [
-        "TWR25-56121605-K8",
-        "TYPE-C-16P",
-        "USB-C-16P"
+        "TYPE-C-31-M-12",
+        "C165948",
+        "TYPE-C-16P"
       ],
       "value": "USB-C-16P",
-      "w": 9.0,
+      "w": 9,
       "h": 7.5,
       "group": "connector",
       "edge": "left",
@@ -28,7 +28,7 @@
         "C16581"
       ],
       "value": "TP4056",
-      "w": 5.0,
+      "w": 5,
       "h": 4.2,
       "group": "power",
       "module": "电源",
@@ -43,7 +43,7 @@
         "100nF 0603"
       ],
       "value": "100nF",
-      "w": 2.0,
+      "w": 2,
       "h": 1.2,
       "group": "power",
       "module": "电源"
@@ -57,7 +57,7 @@
         "10uF 0603"
       ],
       "value": "10uF",
-      "w": 2.0,
+      "w": 2,
       "h": 1.2,
       "group": "power",
       "module": "电源"
@@ -71,8 +71,8 @@
         "NE555"
       ],
       "value": "NE555DR",
-      "w": 6.0,
-      "h": 5.0,
+      "w": 6,
+      "h": 5,
       "group": "mcu",
       "module": "定时器",
       "power_w": 0.1
@@ -86,7 +86,7 @@
         "10k 0603"
       ],
       "value": "10k",
-      "w": 2.0,
+      "w": 2,
       "h": 1.2,
       "group": "other",
       "module": "定时器"
@@ -100,7 +100,7 @@
         "AO3400"
       ],
       "value": "AO3400A",
-      "w": 3.0,
+      "w": 3,
       "h": 2.8,
       "group": "driver",
       "module": "驱动"
@@ -114,7 +114,7 @@
         "330R 0603"
       ],
       "value": "330R",
-      "w": 2.0,
+      "w": 2,
       "h": 1.2,
       "group": "driver",
       "module": "驱动"
@@ -128,7 +128,7 @@
         "0603 LED"
       ],
       "value": "LED-GREEN",
-      "w": 2.0,
+      "w": 2,
       "h": 1.2,
       "group": "driver",
       "module": "驱动"
@@ -140,7 +140,7 @@
       "net_class": "power",
       "width_mm": 0.5,
       "nodes": [
-        "J1.A4",
+        "J1.A4B9",
         "C2.1",
         "U2.4",
         "C1.1",
@@ -154,7 +154,7 @@
       "net_class": "gnd",
       "width_mm": 0.5,
       "nodes": [
-        "J1.A1",
+        "J1.A1B12",
         "C2.2",
         "U2.3",
         "C1.2",

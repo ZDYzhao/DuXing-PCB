@@ -1,106 +1,19 @@
 {
   "projectId": null,
-  "pcbUuid": "ad6cacd517ce5a0f",
+  "pcbUuid": "7d9efeb30ecf8493",
   "drcPassed": false,
   "drcGuard": {
     "passed": true,
-    "expected_sha256": "67e6e20eaf033633cc442b2c295ed94ef4153293e78dd80b7472438dbae72c99",
-    "actual_sha256": "67e6e20eaf033633cc442b2c295ed94ef4153293e78dd80b7472438dbae72c99",
-    "violations": []
+    "skipped": true,
+    "reason": "getCurrentRuleConfiguration unavailable"
   },
   "summary": {
-    "total_violations": 1,
+    "total_violations": 0,
     "design_violations": 0,
     "connection_errors": 0,
-    "same_footprint_library_defects": 1,
-    "by_category": {
-      "Clearance Error in the same footprint": 1
-    },
-    "by_subcategory": {
-      "Clearance Error in the same footprint / SMD Pad to TH Pad": 1
-    }
+    "same_footprint_library_defects": 0,
+    "by_category": {},
+    "by_subcategory": {}
   },
-  "drcDetail": [
-    {
-      "name": "Clearance Error in the same footprint",
-      "list": [
-        {
-          "name": "SMD Pad to TH Pad",
-          "list": [
-            {
-              "visible": true,
-              "errorType": "Clearance Error in the same footprint",
-              "errorObjType": "SMD Pad to TH Pad",
-              "ruleName": "copperThickness1oz",
-              "ruleTypeName": "Safe Spacing",
-              "obj1": {
-                "typeName": "SMD Pad",
-                "suffix": "(GND): J1_A1"
-              },
-              "obj2": {
-                "typeName": "TH Pad",
-                "suffix": ": J1_21"
-              },
-              "layer": "Top Layer",
-              "explanation": {
-                "str": "{obj1} to {obj2} in the same footprint distance is {minDistance}, should be {shouldBe}",
-                "param": {
-                  "minDistance": "5.9mil",
-                  "shouldBe": ">= 6mil",
-                  "obj1": "Object 1",
-                  "obj2": "object 2",
-                  "type": "ClearanceError"
-                },
-                "errData": {
-                  "globalIndex": "err25",
-                  "position": {
-                    "x": 10.539425046557142,
-                    "y": -78.60759001903821
-                  },
-                  "name": "copperThickness1oz",
-                  "obj1": "a1d63e6cf4939cb4e1",
-                  "obj1Type": "SMD Pad",
-                  "obj2": "a1d63e6cf4939cb4e30",
-                  "obj2Type": "TH Pad",
-                  "minDistance": 0.5911000571323952,
-                  "clearance": 0.59843,
-                  "errorType": "Safe Spacing",
-                  "isInSameComponent": true,
-                  "layerIds": [
-                    1
-                  ],
-                  "obj1Suffix": "(GND): J1_A1",
-                  "obj2Suffix": ": J1_21"
-                }
-              },
-              "objs": [
-                "a1d63e6cf4939cb4e1",
-                "a1d63e6cf4939cb4e30"
-              ],
-              "globalIndex": "err25",
-              "pos": {
-                "x": 10.539425046557142,
-                "y": -78.60759001903821
-              },
-              "parentId": "DRCTab|_|Errors|_|Clearance Error in the same footprint|_|SMD Pad to TH Pad"
-            }
-          ],
-          "count": 1,
-          "title": [
-            "SMD Pad",
-            "to",
-            "TH Pad",
-            "(1)"
-          ],
-          "visible": true
-        }
-      ],
-      "visible": true,
-      "count": 1,
-      "title": [
-        "Clearance Error in the same footprint",
-        "(1)"
-      ]
-    }
-  ]
+  "drcDetail": null
 }

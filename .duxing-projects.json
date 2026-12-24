@@ -14,5 +14,13 @@
  "DUXING-M1": {
   "uuid": "ee9eadd7616f1a74b60c0bbdd97bd6b7e875452946e406a52f546fd27e47d57b",
   "name": "DUXING-M1-1225001920"
+ },
+ "DUXING-M1-2": {
+  "uuid": "c4c1ec91fe3cf1ab05a2b62b328f0228cbab703ee6d93b9653b913115085bf7f",
+  "name": "DUXING-M1-2-1225005736"
+ },
+ "DUXING-M1-3": {
+  "uuid": "fe99337a77b8b9ba886a61ffb5c740c898b5f406997dff663421719bd407b798",
+  "name": "DUXING-M1-3-1225005837"
  }
 }

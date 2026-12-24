@@ -1,15 +1,15 @@
 {
-  "ok": true,
+  "ok": false,
   "projectId": null,
-  "pcbUuid": "ad6cacd517ce5a0f",
+  "pcbUuid": "7d9efeb30ecf8493",
   "hasBoardOutline": true,
-  "outlineCreated": true,
+  "outlineCreated": false,
   "enabledLayers": [
     1,
     2
   ],
   "cleanedPrior": {
-    "tracks": 1,
+    "tracks": 3,
     "vias": 0
   },
   "topologyPartition": {
@@ -38,8 +38,8 @@
       "GND"
     ],
     "fallback_to_autorouting": [],
-    "tracks_written": 53,
-    "vias_written": 9
+    "tracks_written": 56,
+    "vias_written": 7
   },
   "autoRouteNets": [
     "LED_DRV",
@@ -57,31 +57,28 @@
       "TIMER_OUT",
       "TIMER_RC"
     ],
-    "duration": 208
+    "duration": 216
   },
   "fallbackWritten": {
-    "tracks": 28,
+    "tracks": 32,
     "vias": 4
   },
   "drcGuard": {
     "passed": true,
-    "expected_sha256": "67e6e20eaf033633cc442b2c295ed94ef4153293e78dd80b7472438dbae72c99",
-    "actual_sha256": "67e6e20eaf033633cc442b2c295ed94ef4153293e78dd80b7472438dbae72c99",
-    "violations": []
+    "skipped": true,
+    "reason": "getCurrentRuleConfiguration unavailable"
   },
   "drcPassed": false,
   "drcSummary": {
-    "total_violations": 1,
+    "total_violations": 0,
     "design_violations": 0,
     "connection_errors": 0,
-    "same_footprint_library_defects": 1,
-    "by_category": {
-      "Clearance Error in the same footprint": 1
-    },
-    "by_subcategory": {
-      "Clearance Error in the same footprint / SMD Pad to TH Pad": 1
-    }
+    "same_footprint_library_defects": 0,
+    "by_category": {},
+    "by_subcategory": {}
   },
   "drcOut": "evidence/m2-drc-report.json",
-  "errors": []
+  "errors": [
+    "execute: sleep is not defined"
+  ]
 }

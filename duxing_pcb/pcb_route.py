@@ -428,6 +428,8 @@ def build_execute_route_and_drc_script(
         "",
         "  // 3. Save, snapshot DRC rules post-route (anti-tamper guard), and run strict 3-arg DRC",
         "  await eda.pcb_Document.save();",
+        "  await sleep(1500);",
+        "  await eda.pcb_Document.save();",
         "  out.saved = true;",
         "  try { out.drcRulesAfter = await eda.pcb_Drc.getCurrentRuleConfiguration(); } catch (e) { out.errors.push('drcRulesAfter: ' + String(e)); }",
         "  out.drcPassed = await eda.pcb_Drc.check(true, false, false);",

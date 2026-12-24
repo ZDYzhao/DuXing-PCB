@@ -1,6 +1,6 @@
 {
-  "projectId": "ee9eadd7616f1a74b60c0bbdd97bd6b7e875452946e406a52f546fd27e47d57b",
-  "projectName": "DUXING-M1-1225001920",
+  "projectId": "fe99337a77b8b9ba886a61ffb5c740c898b5f406997dff663421719bd407b798",
+  "projectName": "DUXING-M1-3-1225005837",
   "schematicName": "Schematic1",
   "pageName": "P1",
   "placed": [
@@ -16,10 +16,10 @@
   ],
   "resolvedDevices": {
     "J1": {
-      "query": "TWR25-56121605-K8",
-      "name": "TWR25-56121605-K8",
-      "footprint": "USB-C-SMD_TWR25-56121605-K8",
-      "supplierId": "C9900206937"
+      "query": "TYPE-C-31-M-12",
+      "name": "TYPE-C-31-M-12",
+      "footprint": "USB-C_SMD-TYPE-C-31-M-12_1",
+      "supplierId": "C165948"
     },
     "U2": {
       "query": "TP4056",
@@ -29,9 +29,9 @@
     },
     "C1": {
       "query": "0603 100nF",
-      "name": "ST18B104K500CT",
+      "name": "CAP_0603",
       "footprint": "C0603",
-      "supplierId": "C2918557"
+      "supplierId": ""
     },
     "C2": {
       "query": "0603 10uF",
@@ -73,31 +73,26 @@
   "pinDiagnostics": {
     "J1": {
       "foundPins": [
-        "B1",
-        "B4",
-        "B5",
-        "B6",
-        "B7",
+        "A1B12",
+        "A4B9",
         "B8",
-        "B9",
-        "B12",
-        "18",
-        "17",
-        "A1",
-        "A4",
         "A5",
+        "B7",
         "A6",
         "A7",
+        "B6",
         "A8",
-        "A9",
-        "A12",
-        "19",
-        "20",
-        "21"
+        "B5",
+        "B4A9",
+        "B1A12",
+        "4",
+        "3",
+        "2",
+        "1"
       ],
       "matchedPins": [
-        "A1",
-        "A4"
+        "A1B12",
+        "A4B9"
       ],
       "missingExpectedPins": []
     },
@@ -212,10 +207,10 @@
   "stubs": 23,
   "labels": 10,
   "flags": 13,
-  "netlistChars": 8014,
+  "netlistChars": 8163,
   "schDrcErrors": [],
   "pcbImported": true,
-  "pcbPadsTotal": 52,
+  "pcbPadsTotal": 46,
   "pcbPadsWithNet": 23,
   "pcbPadsSample": [
     {
@@ -243,15 +238,15 @@
       "net": "LED_K"
     },
     {
-      "padNumber": "A1",
-      "net": "GND"
-    },
-    {
-      "padNumber": "A4",
-      "net": "+5V"
+      "padNumber": "B8",
+      "net": ""
     },
     {
       "padNumber": "A5",
+      "net": ""
+    },
+    {
+      "padNumber": "B7",
       "net": ""
     },
     {
@@ -263,15 +258,15 @@
   "persist": {
     "ok": true,
     "value": {
-      "waitedMs": 1061,
+      "waitedMs": 474,
       "pendingDocs": []
     }
   },
   "consistent": {
     "ok": true,
     "timeout": false,
-    "startTime": 1798129197014,
-    "endTime": 1798129197297
+    "startTime": 1798131564039,
+    "endTime": 1798131564332
   },
-  "netlistPreview": "PROTEL NETLIST 2.0\r\n[\r\nDESIGNATOR\r\nJ1\r\nFOOTPRINT\r\nUSB-C-SMD_TWR25-56121605-K8\r\nPARTTYPE\r\nTWR25-56121605-K8\r\nDESCRIPTION\r\n\r\nComponent Kind\r\nStandard\r\nAdd into BOM\r\nyes\r\nConvert to PCB\r\nyes\r\nDevice\r\nTWR25-56121605-K8\r\nPCB Layer\r\nDefault\r\nSymbol\r\nTWR25-56121605-K8\r\nDesignator\r\nJ1\r\nUnique ID\r\ngge1\r\nLCSC Part Name\r\nTWR25-56121605-K8\r\nSupplier Part\r\nC9900206937\r\nManufacturer\r\n\r\nManufacturer Part\r\nTWR25-56121605-K8\r\nSupplier Footprint\r\nUSB-C-16P\r\nJLCPCB Part Class\r\n\r\nDatasheet\r\n\r\nSupplier\r\nLCSC\r\nName\r\nTWR25-56121605-K8\r\n3D Model Title\r\nUSB-C-SMD_TWR25-56121605-K8\r\nDescription\r\n\r\nReuse Block\r\n\r\nGroup "
+  "netlistPreview": "PROTEL NETLIST 2.0\r\n[\r\nDESIGNATOR\r\nJ1\r\nFOOTPRINT\r\nUSB-C_SMD-TYPE-C-31-M-12_1\r\nPARTTYPE\r\nTYPE-C-31-M-12\r\nDESCRIPTION\r\n连接器类型:Type-C;协议标准:-;公母:母;安装方式:卧贴;触点数量:16P;端口数量:1;额定电流 - 电源:5A;工作温度:-30℃~+80℃;\r\nComponent Kind\r\nStandard\r\nAdd into BOM\r\nyes\r\nConvert to PCB\r\nyes\r\nDevice\r\nTYPE-C-31-M-12\r\nPCB Layer\r\nDefault\r\nSymbol\r\nTYPE-C-31-M-12\r\nDesignator\r\nJ1\r\nUnique ID\r\ngge1\r\nLCSC Part Name\r\nType-C 母 卧贴\r\nSupplier Part\r\nC165948\r\nManufacturer\r\n韩国韩荣\r\nManufacturer Part\r\nTYPE-C-31-M-12\r\nSupplier Footprint\r\nSMD\r\nJLCPCB Part Class\r\nExtended Part\r\nDatasheet\r\nhttps://item.szlcsc.com/datasheet/TYPE-C-31-M-12/177331.htm"
 }
