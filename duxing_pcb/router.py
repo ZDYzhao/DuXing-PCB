@@ -484,8 +484,9 @@ def route(board_w: float, board_h: float, placements: list, nets: list,
     for sl in slot_keepouts or []:
         sx0, sy0, sx1, sy1 = float(sl["x0"]), float(sl["y0"]), float(sl["x1"]), float(sl["y1"])
         raw_slots.append((sx0, sy0, sx1, sy1))
-        # EasyEDA 1oz Slot Region -> Track clearance is 0.30 mm (12 mil) across ALL layers!
-        sm = max(clearance_mm, 0.32) + max_net_w * 0.5
+        # EasyEDA 1oz Slot Region -> Track clearance is 0.30 mm (12 mil) across ALL layers;
+        # add +0.15 mm buffer for 0.2 mm grid quantization & 45-deg diagonal corner chord dip!
+        sm = max(clearance_mm, 0.45) + max_net_w * 0.5
         for lyr in range(layers):
             gx0, gy0 = max(0, int(math.floor((sx0 - sm) / grid_mm))), max(0, int(math.floor((sy0 - sm) / grid_mm)))
             gx1, gy1 = min(grid.nx - 1, int(math.ceil((sx1 + sm) / grid_mm))), min(grid.ny - 1, int(math.ceil((sy1 + sm) / grid_mm)))
@@ -723,21 +724,22 @@ def route(board_w: float, board_h: float, placements: list, nets: list,
                             else:
                                 hb[lyr].add(cell)
 
-                def _raw_foreign_clearance(lyr: int, cx: int, cy: int) -> float:
+                def _raw_foreign_clearance(lyr: int, cx: int, cy: int) -> tuple[float, float]:
                     wx, wy = cx * grid_mm, cy * grid_mm
-                    best = 1e9
+                    best_pad = 1e9
+                    best_slot = 1e9
                     for pl, px0, py0, px1, py1, pown, _, _ in raw_pad_rects:
                         if pl != lyr or pown == nm:
                             continue
                         d = math.hypot(max(px0 - wx, 0.0, wx - px1), max(py0 - wy, 0.0, wy - py1))
-                        if d < best: best = d
+                        if d < best_pad: best_pad = d
                     for hx, hy, hr in raw_holes:
                         d = math.hypot(wx - hx, wy - hy) - hr
-                        if d < best: best = d
+                        if d < best_pad: best_pad = d
                     for sx0, sy0, sx1, sy1 in raw_slots:
                         d = math.hypot(max(sx0 - wx, 0.0, wx - sx1), max(sy0 - wy, 0.0, wy - sy1))
-                        if d < best: best = d
-                    return best
+                        if d < best_slot: best_slot = d
+                    return best_pad, best_slot
 
                 max_esc = max(4, int(math.ceil(1.6 / grid_mm)))
                 for end_cell, end_lyr in ((t["start"], t["start_layer"]), (t["goal"], t["goal_layer"])):
@@ -758,11 +760,11 @@ def route(board_w: float, board_h: float, placements: list, nets: list,
                                     break
                                 if any(o != nm for o in occ[end_lyr].get((nx, ny), set())):
                                     break
-                                clr = _raw_foreign_clearance(end_lyr, nx, ny)
-                                # Require >= 0.17 + try_w/2 so carved ray NEVER grazes a foreign SMD pad!
-                                if clr < 0.17 + try_w * 0.5:
+                                clr_pad, clr_slot = _raw_foreign_clearance(end_lyr, nx, ny)
+                                # Strict 1oz clearances: Pads/Holes >= 0.17 + w/2, Slot Regions >= 0.36 + w/2!
+                                if clr_pad < 0.17 + try_w * 0.5 or clr_slot < 0.36 + try_w * 0.5:
                                     break
-                                min_clr = min(min_clr, clr)
+                                min_clr = min(min_clr, clr_pad, clr_slot)
                                 ray_cells.append((nx, ny))
                             if escaped and ray_cells:
                                 score = (round(min_clr, 3), -len(ray_cells))

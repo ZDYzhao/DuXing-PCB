@@ -35,7 +35,7 @@
               "ruleTypeName": "Safe Spacing",
               "obj1": {
                 "typeName": "Track",
-                "suffix": "(+5V): e175"
+                "suffix": "(+5V): e299"
               },
               "obj2": {
                 "typeName": "Slot Region",
@@ -58,7 +58,7 @@
                     "y": -77.34594463039451
                   },
                   "name": "copperThickness1oz",
-                  "obj1": "a075928f2ac32638",
+                  "obj1": "a0cfd6eb6db07a5b",
                   "obj1Type": "Track",
                   "obj2": "eb8035eee65d3e72e55",
                   "obj2Type": "Slot Region",
@@ -70,12 +70,12 @@
                     1,
                     12
                   ],
-                  "obj1Suffix": "(+5V): e175",
+                  "obj1Suffix": "(+5V): e299",
                   "obj2Suffix": ": e3e55"
                 }
               },
               "objs": [
-                "a075928f2ac32638",
+                "a0cfd6eb6db07a5b",
                 "eb8035eee65d3e72e55"
               ],
               "globalIndex": "err4",
@@ -93,7 +93,7 @@
               "ruleTypeName": "Safe Spacing",
               "obj1": {
                 "typeName": "Track",
-                "suffix": "(+5V): e174"
+                "suffix": "(+5V): e298"
               },
               "obj2": {
                 "typeName": "Slot Region",
@@ -116,7 +116,7 @@
                     "y": -77.34594463039451
                   },
                   "name": "copperThickness1oz",
-                  "obj1": "64e127a2b64525fa",
+                  "obj1": "b25e91a145bc1635",
                   "obj1Type": "Track",
                   "obj2": "eb8035eee65d3e72e55",
                   "obj2Type": "Slot Region",
@@ -128,12 +128,12 @@
                     1,
                     12
                   ],
-                  "obj1Suffix": "(+5V): e174",
+                  "obj1Suffix": "(+5V): e298",
                   "obj2Suffix": ": e3e55"
                 }
               },
               "objs": [
-                "64e127a2b64525fa",
+                "b25e91a145bc1635",
                 "eb8035eee65d3e72e55"
               ],
               "globalIndex": "err5",

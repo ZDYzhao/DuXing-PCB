@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""M2 PCB Routing Orchestrator: unified topology-aware routing + exact BBox obstacles + DRC guard + disk persist verify."""
+"""M2 PCB Routing Orchestrator: unified topology-aware routing + exact BBox & Slot Region guard + DRC guard."""
 from __future__ import annotations
 
 import json
@@ -135,6 +135,7 @@ def plan_critical_routes_from_pcb_pads(
     by_net: dict[str, list[str]] = {}
     pads_by_net: dict[str, list[dict[str, Any]]] = {}
     all_pad_boxes_mil: list[tuple[str, int, bool, float, float, float, float]] = []
+    all_slot_boxes_mil: list[tuple[float, float, float, float]] = []
     hole_keepouts: list[dict[str, Any]] = []
     slot_keepouts: list[dict[str, Any]] = []
     fill_keepouts: list[dict[str, Any]] = []
@@ -168,6 +169,10 @@ def plan_critical_routes_from_pcb_pads(
                 sw, slen = _pad_rotated_wh_mm(float(hole_info[1]), float(hole_info[2]), rot)
                 if not net:
                     slot_keepouts.append({"x0": px - sw / 2.0, "y0": py - slen / 2.0, "x1": px + sw / 2.0, "y1": py + slen / 2.0})
+                    all_slot_boxes_mil.append((
+                        float(p["x_mil"]) - (sw / MIL_MM) / 2.0, float(p["y_mil"]) - (slen / MIL_MM) / 2.0,
+                        float(p["x_mil"]) + (sw / MIL_MM) / 2.0, float(p["y_mil"]) + (slen / MIL_MM) / 2.0,
+                    ))
                 else:
                     pw, ph = max(pw, sw + 0.10), max(ph, slen + 0.10)
             else:
@@ -206,10 +211,13 @@ def plan_critical_routes_from_pcb_pads(
         hd = max(0.3, float(h.get("diameter_mil") or 30.0) * MIL_MM)
         hole_keepouts.append({"x": hx, "y": hy, "diameter_mm": hd, "keepout_r": hd / 2.0 + 0.05})
     for sl in (slots or []):
+        sx0_mil, sy0_mil = float(sl["minX_mil"]), float(sl["minY_mil"])
+        sx1_mil, sy1_mil = float(sl["maxX_mil"]), float(sl["maxY_mil"])
         slot_keepouts.append({
-            "x0": float(sl["minX_mil"]) * MIL_MM - ox, "y0": float(sl["minY_mil"]) * MIL_MM - oy,
-            "x1": float(sl["maxX_mil"]) * MIL_MM - ox, "y1": float(sl["maxY_mil"]) * MIL_MM - oy,
+            "x0": sx0_mil * MIL_MM - ox, "y0": sy0_mil * MIL_MM - oy,
+            "x1": sx1_mil * MIL_MM - ox, "y1": sy1_mil * MIL_MM - oy,
         })
+        all_slot_boxes_mil.append((sx0_mil, sy0_mil, sx1_mil, sy1_mil))
     for fl in (fills or []):
         fill_keepouts.append({
             "layer": int(fl.get("layer", 1)),
@@ -259,25 +267,38 @@ def plan_critical_routes_from_pcb_pads(
         _add_via(v["net"], (float(v["x"]) + ox) / MIL_MM, (float(v["y"]) + oy) / MIL_MM, w_mil=wn)
 
     def _safe_width_mil(net: str, lyr_id: int, x1: float, y1: float, x2: float, y2: float, w_mil: int) -> int:
-        if w_mil <= 10:
+        if w_mil <= 8:
             return w_mil
-        min_center_dist = 1e9
+        out_w = w_mil
+        # 1) Foreign pad clearance guard (>= 6.5 mil)
+        min_pad_d = 1e9
         for pnet, plyr, p_th, rx0, ry0, rx1, ry1 in all_pad_boxes_mil:
             if pnet == net:
                 continue
             if not p_th and plyr != lyr_id:
                 continue
-            if max(x1, x2) + w_mil + 10 < rx0 or min(x1, x2) - w_mil - 10 > rx1:
+            if max(x1, x2) + out_w + 10 < rx0 or min(x1, x2) - out_w - 10 > rx1:
                 continue
-            if max(y1, y2) + w_mil + 10 < ry0 or min(y1, y2) - w_mil - 10 > ry1:
+            if max(y1, y2) + out_w + 10 < ry0 or min(y1, y2) - out_w - 10 > ry1:
                 continue
             d = _seg_to_rect_dist_mil(x1, y1, x2, y2, rx0, ry0, rx1, ry1)
-            if d < min_center_dist:
-                min_center_dist = d
-        if min_center_dist - w_mil / 2.0 < 6.5:
-            safe_w = int(math.floor((min_center_dist - 6.5) * 2.0))
-            return max(8, min(w_mil, safe_w))
-        return w_mil
+            if d < min_pad_d:
+                min_pad_d = d
+        if min_pad_d - out_w / 2.0 < 6.5:
+            out_w = max(8, min(out_w, int(math.floor((min_pad_d - 6.5) * 2.0))))
+        # 2) Slot Region clearance guard (>= 12.5 mil across ALL layers, matching EasyEDA 1oz 0.30 mm rule!)
+        min_slot_d = 1e9
+        for sx0, sy0, sx1, sy1 in all_slot_boxes_mil:
+            if max(x1, x2) + out_w + 16 < sx0 or min(x1, x2) - out_w - 16 > sx1:
+                continue
+            if max(y1, y2) + out_w + 16 < sy0 or min(y1, y2) - out_w - 16 > sy1:
+                continue
+            d = _seg_to_rect_dist_mil(x1, y1, x2, y2, sx0, sy0, sx1, sy1)
+            if d < min_slot_d:
+                min_slot_d = d
+        if min_slot_d - out_w / 2.0 < 12.5:
+            out_w = max(8, min(out_w, int(math.floor((min_slot_d - 12.5) * 2.0))))
+        return out_w
 
     for seg in res.get("segments", []):
         pts = seg.get("points", [])
@@ -417,11 +438,32 @@ def build_inspect_pcb_script(project_id: str | None = None, layers_hint: int = 2
         "    });",
         "  }",
         "  out.nets = Array.from(netSet).sort();",
+        "  // Collect Slot Regions from BOTH pcb_PrimitiveRegion.getAll() AND findPrimitives({primitiveTypes:['Region']}) (captures footprint-embedded slots!)",
+        "  const seenSlotIds = new Set();",
         "  try {",
         "    const regs = (eda.pcb_PrimitiveRegion && eda.pcb_PrimitiveRegion.getAll) ? (await eda.pcb_PrimitiveRegion.getAll() || []) : [];",
         "    for (const r of regs) {",
+        "      const rid = (r && typeof r.getState_PrimitiveId === 'function') ? String(r.getState_PrimitiveId()) : '';",
+        "      if (rid) seenSlotIds.add(rid);",
         "      const b = await _primBBox(r);",
         "      if (b) out.slots.push(b);",
+        "    }",
+        "  } catch (e) {}",
+        "  try {",
+        "    if (eda.pcb_Primitive && typeof eda.pcb_Primitive.findPrimitives === 'function') {",
+        "      let cursor = undefined;",
+        "      for (let pg = 0; pg < 5; pg++) {",
+        "        const res = await eda.pcb_Primitive.findPrimitives({ primitiveTypes: ['Region'], limit: 200, cursor });",
+        "        for (const it of (res && res.items) || []) {",
+        "          const pid = String(it.primitiveId || it.id || '');",
+        "          if (!pid || seenSlotIds.has(pid)) continue;",
+        "          seenSlotIds.add(pid);",
+        "          const b = await _primBBox(pid);",
+        "          if (b) out.slots.push(b);",
+        "        }",
+        "        if (!res || !res.hasMore || !res.nextCursor) break;",
+        "        cursor = res.nextCursor;",
+        "      }",
         "    }",
         "  } catch (e) {}",
         "  try {",
@@ -591,7 +633,6 @@ def route_project_pcb(
             build_inspect_pcb_script(project_id=project_id if not resolved_path else None, layers_hint=layers),
             timeout_ms=120000,
         )
-        # Cold-start auto-retry: if first headless session fails to load project tree, reopen once
         if own_session and insp.get("errors") and not insp.get("pads"):
             eda.close(sid)
             time.sleep(2.0)

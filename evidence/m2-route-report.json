@@ -13,8 +13,8 @@
   "fillsDetected": 0,
   "commandGroupCommitted": true,
   "cleanedPrior": {
-    "tracks": 108,
-    "vias": 11
+    "tracks": 117,
+    "vias": 14
   },
   "topologyPartition": {
     "critical": [
@@ -62,7 +62,7 @@
       "TIMER_OUT",
       "TIMER_RC"
     ],
-    "duration": 189
+    "duration": 173
   },
   "fallbackWritten": {
     "tracks": 50,
@@ -71,9 +71,9 @@
   "diskPersist": {
     "files": 1,
     "path": "E:\\Documents\\LCEDA-Pro\\projects\\DUXING-M2-CLEAN-1225023708\\pcb\\pcb1.epcb2",
-    "size": 367222,
-    "lines": 240,
-    "vias": 25
+    "size": 377453,
+    "lines": 364,
+    "vias": 39
   },
   "drcGuard": {
     "passed": true,
