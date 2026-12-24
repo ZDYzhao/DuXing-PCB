@@ -12,8 +12,8 @@
   "fillsDetected": 0,
   "commandGroupCommitted": true,
   "cleanedPrior": {
-    "tracks": 0,
-    "vias": 0
+    "tracks": 94,
+    "vias": 7
   },
   "topologyPartition": {
     "critical": [
@@ -36,9 +36,10 @@
     }
   },
   "criticalRouting": {
-    "routed_by_topology": [],
+    "routed_by_topology": [
+      "+5V"
+    ],
     "fallback_to_autorouting": [
-      "+5V",
       "GND"
     ],
     "unrouted_edges": [
@@ -47,49 +48,41 @@
         "from": "P39.1",
         "to": "P14.1",
         "net_class": "gnd_main"
-      },
-      {
-        "net": "+5V",
-        "from": "P1.1",
-        "to": "P17.1",
-        "net_class": "power_main"
       }
     ],
-    "tracks_written": 54,
-    "vias_written": 2
+    "tracks_written": 59,
+    "vias_written": 3
   },
   "autoRouteNets": [
     "LED_DRV",
     "LED_K",
     "TIMER_OUT",
     "TIMER_RC",
-    "+5V",
     "GND"
   ],
   "autoRouteResult": {
     "success": true,
-    "totalNetsCount": 6,
+    "totalNetsCount": 5,
     "successNetsCount": 0,
     "failedNets": [
       "LED_DRV",
       "LED_K",
       "TIMER_OUT",
       "TIMER_RC",
-      "+5V",
       "GND"
     ],
-    "duration": 464
+    "duration": 308
   },
   "fallbackWritten": {
-    "tracks": 42,
-    "vias": 5
+    "tracks": 52,
+    "vias": 6
   },
   "diskPersist": {
     "files": 1,
     "path": "E:\\Documents\\LCEDA-Pro\\projects\\DUXING-M1-5-1225012339\\pcb\\pcb1.epcb2",
-    "size": 358297,
-    "lines": 195,
-    "vias": 18
+    "size": 374474,
+    "lines": 315,
+    "vias": 27
   },
   "drcGuard": {
     "passed": true,
@@ -99,23 +92,23 @@
   },
   "drcPassed": false,
   "drcSummary": {
-    "total_violations": 37,
-    "design_violations": 37,
-    "connection_errors": 28,
+    "total_violations": 26,
+    "design_violations": 26,
+    "connection_errors": 19,
     "same_footprint_library_defects": 0,
     "by_category": {
-      "Clearance Error": 9,
-      "Connection Error": 28
+      "Clearance Error": 7,
+      "Connection Error": 19
     },
     "by_subcategory": {
       "Clearance Error / SMD Pad to Track": 4,
-      "Clearance Error / TearDrop to Track": 4,
+      "Clearance Error / TearDrop to Track": 2,
       "Clearance Error / TearDrop to Via": 1,
       "Connection Error / LED_DRV": 2,
       "Connection Error / LED_K": 6,
-      "Connection Error / TIMER_RC": 8,
+      "Connection Error / TIMER_RC": 7,
       "Connection Error / GND": 2,
-      "Connection Error / +5V": 10
+      "Connection Error / +5V": 2
     }
   },
   "drcOut": "evidence/m2-drc-report.json",

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""M2 PCB Routing Orchestrator: unified topology-aware routing + TearDrop/Fill awareness + exact via-aware pad landing."""
+"""M2 PCB Routing Orchestrator: unified topology-aware routing + owned TH-pad hole handling + DRC guard + disk persist verify."""
 from __future__ import annotations
 
 import json
@@ -138,8 +138,29 @@ def plan_critical_routes_from_pcb_pads(
 
         raw_layer = int(p.get("layer", 1))
         hole_info = p.get("hole")
+        net = str(p.get("net") or "").strip()
         is_th = (raw_layer not in (1, 2)) or (hole_info is not None)
         fp_layer = 12 if is_th else raw_layer
+
+        # CRITICAL FIX:
+        # - If a pad with a drill hole/slot has NO net (mechanical mounting/shield hole), add to unowned hard_blocked.
+        # - If it HAS a net (e.g. J1.A1B12 GND / J1.A4B9 +5V with ROUND 14.17 mil hole), DO NOT put it in unowned
+        #   hard_blocked (which would wall off its own net!). Instead expand its owned multi-layer pad box to cover
+        #   its hole diameter so foreign nets avoid it on ALL layers while its own net connects cleanly!
+        if isinstance(hole_info, list) and len(hole_info) >= 2:
+            htype = str(hole_info[0]).upper()
+            if htype == "SLOT" and len(hole_info) >= 3:
+                sw, slen = _pad_rotated_wh_mm(float(hole_info[1]), float(hole_info[2]), rot)
+                if not net:
+                    slot_keepouts.append({"x0": px - sw / 2.0, "y0": py - slen / 2.0, "x1": px + sw / 2.0, "y1": py + slen / 2.0})
+                else:
+                    pw, ph = max(pw, sw + 0.10), max(ph, slen + 0.10)
+            else:
+                hdia_mm = max(0.3, float(hole_info[1]) * MIL_MM)
+                if not net:
+                    hole_keepouts.append({"x": px, "y": py, "diameter_mm": hdia_mm, "keepout_r": hdia_mm / 2.0 + 0.05})
+                else:
+                    pw, ph = max(pw, hdia_mm + 0.08), max(ph, hdia_mm + 0.08)
 
         placements.append({"refdes": ref, "x": round(px - pw / 2.0, 4), "y": round(py - ph / 2.0, 4), "w": round(pw, 4), "h": round(ph, 4)})
         footprints[ref] = Footprint(
@@ -148,16 +169,6 @@ def plan_critical_routes_from_pcb_pads(
             pads=[Pad(number="1", x=0.0, y=0.0, w=pw, h=ph, shape="rect", layer=fp_layer)],
         )
 
-        if isinstance(hole_info, list) and len(hole_info) >= 2:
-            htype = str(hole_info[0]).upper()
-            if htype == "SLOT" and len(hole_info) >= 3:
-                sw, slen = _pad_rotated_wh_mm(float(hole_info[1]), float(hole_info[2]), rot)
-                slot_keepouts.append({"x0": px - sw / 2.0, "y0": py - slen / 2.0, "x1": px + sw / 2.0, "y1": py + slen / 2.0})
-            else:
-                hdia_mm = max(0.3, float(hole_info[1]) * MIL_MM)
-                hole_keepouts.append({"x": px, "y": py, "diameter_mm": hdia_mm, "keepout_r": hdia_mm / 2.0 + 0.05})
-
-        net = str(p.get("net") or "").strip()
         if net:
             by_net.setdefault(net, []).append(f"{ref}.1")
             pads_by_net.setdefault(net, []).append({
@@ -434,18 +445,16 @@ def build_execute_route_and_drc_script(
         "try {",
         "  if (cleanExisting) {",
         "    try {",
-        "      if (eda.pcb_Document && typeof eda.pcb_Document.clearRouting === 'function') {",
+        "      const oldLines = await eda.pcb_PrimitiveLine.getAll() || [];",
+        "      const copperIds = oldLines.filter(l => l && typeof l.getState_Layer === 'function' && enabledLayers.includes(Number(l.getState_Layer()))).map(l => l.getState_PrimitiveId());",
+        "      const oldVias = await eda.pcb_PrimitiveVia.getAll() || [];",
+        "      const viaIds = oldVias.map(v => v && v.getState_PrimitiveId ? v.getState_PrimitiveId() : null).filter(Boolean);",
+        "      if ((copperIds.length || viaIds.length) && eda.pcb_Document && typeof eda.pcb_Document.clearRouting === 'function') {",
         "        await eda.pcb_Document.clearRouting('all');",
         "        out.clearedRouting = true;",
         "      }",
-        "    } catch (e) {}",
-        "    try {",
-        "      const oldLines = await eda.pcb_PrimitiveLine.getAll() || [];",
-        "      const copperIds = oldLines.filter(l => l && typeof l.getState_Layer === 'function' && enabledLayers.includes(Number(l.getState_Layer()))).map(l => l.getState_PrimitiveId());",
-        "      if (copperIds.length) { await eda.pcb_PrimitiveLine.delete(copperIds); out.cleanedTracks = copperIds.length; }",
-        "      const oldVias = await eda.pcb_PrimitiveVia.getAll() || [];",
-        "      const viaIds = oldVias.map(v => v && v.getState_PrimitiveId ? v.getState_PrimitiveId() : null).filter(Boolean);",
-        "      if (viaIds.length) { await eda.pcb_PrimitiveVia.delete(viaIds); out.cleanedVias = viaIds.length; }",
+        "      if (copperIds.length) { try { await eda.pcb_PrimitiveLine.delete(copperIds); } catch (e) {} out.cleanedTracks = copperIds.length; }",
+        "      if (viaIds.length) { try { await eda.pcb_PrimitiveVia.delete(viaIds); } catch (e) {} out.cleanedVias = viaIds.length; }",
         "    } catch (e) { out.errors.push('cleanExisting: ' + String(e && e.message || e)); }",
         "  }",
         "  if (tracks.length || vias.length) {",

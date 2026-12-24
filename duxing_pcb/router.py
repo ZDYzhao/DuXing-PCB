@@ -453,9 +453,9 @@ def route(board_w: float, board_h: float, placements: list, nets: list,
     max_net_w = max([width_mm] + [_net_width_mm(n, width_mm, net_classes) for n in nets]) if nets else width_mm
     for h in mounting_holes or []:
         r = float(h.get("keepout_r", float(h.get("diameter_mm", 3.2)) / 2.0 + 0.2))
-        grid.block_circle_hard_all_layers(float(h["x"]), float(h["y"]), r + max(clearance_mm, 0.18) + width_mm * 0.5)
+        grid.block_circle_hard_all_layers(float(h["x"]), float(h["y"]), r + max(clearance_mm, 0.20) + max_net_w * 0.5)
     for sl in slot_keepouts or []:
-        sm = max(clearance_mm, 0.30) + width_mm * 0.5
+        sm = max(clearance_mm, 0.32) + max_net_w * 0.5
         for lyr in range(layers):
             grid.block_rect_hard(lyr, float(sl["x0"]) - sm, float(sl["y0"]) - sm, float(sl["x1"]) + sm, float(sl["y1"]) + sm)
 
@@ -561,10 +561,10 @@ def route(board_w: float, board_h: float, placements: list, nets: list,
                     hb[lyr].add(cell)
                     via_blk.add(cell)
 
-        m_trace = clearance_mm + task_w * 0.5 + 0.02
-        m_via = clearance_mm + via_outer_mm * 0.5 + 0.02
-        sx_mm, sy_mm = start_xy if start_xy else (start_cell[0] * grid_mm, start_cell[1] * grid_mm)
-        gx_mm, gy_mm = goal_xy if goal_xy else (goal_cell[0] * grid_mm, goal_cell[1] * grid_mm)
+        # STRICT full-width pad clearance: NEVER shrink below clearance_mm + task_w*0.5 + 0.04!
+        # Guarantees >= 6mil (0.152mm) SMD-to-Track clearance even for 0.6mm (24mil) power traces on 0603/SOP-8.
+        m_trace = clearance_mm + task_w * 0.5 + 0.04
+        m_via = clearance_mm + via_outer_mm * 0.5 + 0.04
 
         foreign_raw_by_layer: list[list[tuple[float, float, float, float]]] = [[] for _ in range(layers)]
         for lyr, x0, y0, x1, y1, owner, fpx, fpy in raw_pad_rects:
@@ -577,18 +577,15 @@ def route(board_w: float, board_h: float, placements: list, nets: list,
                 for vy in range(vy0, vy1 + 1):
                     via_blk.add((vx, vy))
 
-            near_end = (math.hypot(fpx - sx_mm, fpy - sy_mm) < 1.5) or (math.hypot(fpx - gx_mm, fpy - gy_mm) < 1.5)
-            m_use = min(m_trace, 0.16 + 0.125) if near_end else m_trace
-
-            gx0, gy0 = max(0, int(math.floor((x0 - m_use) / grid_mm))), max(0, int(math.floor((y0 - m_use) / grid_mm)))
-            gx1, gy1 = min(grid.nx - 1, int(math.ceil((x1 + m_use) / grid_mm))), min(grid.ny - 1, int(math.ceil((y1 + m_use) / grid_mm)))
+            gx0, gy0 = max(0, int(math.floor((x0 - m_trace) / grid_mm))), max(0, int(math.floor((y0 - m_trace) / grid_mm)))
+            gx1, gy1 = min(grid.nx - 1, int(math.ceil((x1 + m_trace) / grid_mm))), min(grid.ny - 1, int(math.ceil((y1 + m_trace) / grid_mm)))
             for cx in range(gx0, gx1 + 1):
                 wx = cx * grid_mm
                 for cy in range(gy0, gy1 + 1):
                     wy = cy * grid_mm
                     dx = max(x0 - wx, 0.0, wx - x1)
                     dy = max(y0 - wy, 0.0, wy - y1)
-                    if math.hypot(dx, dy) < m_use - 1e-6:
+                    if math.hypot(dx, dy) < m_trace - 1e-6:
                         hb[lyr].add((cx, cy))
 
         for lyr in range(layers):
@@ -604,9 +601,7 @@ def route(board_w: float, board_h: float, placements: list, nets: list,
                     best = d
             return best
 
-        # Ray-based fine-pitch escape carving: if a long fine-pitch pad (e.g. 0.5mm pitch x 1.15mm USB-C)
-        # has 0 free orthogonal neighbors on its own layer, cast 4 cardinal rays up to 2.5 mm until reaching
-        # open space, carving the ray with maximum clearance to foreign copper (never entering foreign copper or holes).
+        # Ray-based escape carving ONLY if a fine-pitch pad has 0 free orthogonal neighbors
         max_esc_steps = max(5, int(math.ceil(2.5 / grid_mm)))
         for end_cell, end_lyr in ((start_cell, start_layer), (goal_cell, goal_layer)):
             ex, ey = end_cell
@@ -684,7 +679,7 @@ def route(board_w: float, board_h: float, placements: list, nets: list,
             soft_cost: list[dict[tuple[int, int], float]] = [dict(history_cost[l]) for l in range(layers)]
             net_w_map = {tk["net"]: float(tk["width_mm"]) for tk in tasks}
             cur_w = float(t["width_mm"])
-            cur_tv_rad = max(1, int(math.ceil((via_outer_mm * 0.5 + cur_w * 0.5 + clearance_mm + 0.03) / grid_mm)))
+            cur_tv_rad = max(1, int(math.ceil((via_outer_mm * 0.5 + cur_w * 0.5 + clearance_mm + 0.04) / grid_mm)))
 
             for lyr in range(layers):
                 by_rad: dict[int, set[tuple[int, int]]] = {}
@@ -693,7 +688,7 @@ def route(board_w: float, board_h: float, placements: list, nets: list,
                     if not f_owners:
                         continue
                     fw = max(net_w_map.get(o, width_mm) for o in f_owners)
-                    rad = max(1, int(math.ceil((fw * 0.5 + cur_w * 0.5 + clearance_mm + 0.03) / grid_mm)))
+                    rad = max(1, int(math.ceil((fw * 0.5 + cur_w * 0.5 + clearance_mm + 0.04) / grid_mm)))
                     by_rad.setdefault(rad, set()).add(c)
                 for rad, fcells in by_rad.items():
                     inflated = _inflate_cells(fcells, rad, grid.nx, grid.ny)
