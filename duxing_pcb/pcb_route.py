@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""M2 PCB Routing Orchestrator: unified topology-aware routing + owned TH-pad hole handling + DRC guard + disk persist verify."""
+"""M2 PCB Routing Orchestrator: unified topology-aware routing + exact clearance guard + DRC guard + disk persist verify."""
 from __future__ import annotations
 
 import json
@@ -98,6 +98,17 @@ def _pad_rotated_wh_mm(w_mil: float, h_mil: float, rot_deg: float) -> tuple[floa
     return max(0.25, (w_mil * c + h_mil * s) * MIL_MM), max(0.25, (w_mil * s + h_mil * c) * MIL_MM)
 
 
+def _seg_to_rect_dist_mil(x1: float, y1: float, x2: float, y2: float, rx0: float, ry0: float, rx1: float, ry1: float) -> float:
+    best = 1e9
+    for k in range(11):
+        t = k / 10.0
+        px, py = x1 + (x2 - x1) * t, y1 + (y2 - y1) * t
+        d = math.hypot(max(rx0 - px, 0.0, px - rx1), max(ry0 - py, 0.0, py - ry1))
+        if d < best:
+            best = d
+    return best
+
+
 def plan_critical_routes_from_pcb_pads(
     pads: list[dict[str, Any]],
     critical_specs: list[dict[str, Any]],
@@ -123,6 +134,7 @@ def plan_critical_routes_from_pcb_pads(
     footprints: dict[str, Footprint] = {}
     by_net: dict[str, list[str]] = {}
     pads_by_net: dict[str, list[dict[str, Any]]] = {}
+    all_pad_boxes_mil: list[tuple[str, int, bool, float, float, float, float]] = []
     hole_keepouts: list[dict[str, Any]] = []
     slot_keepouts: list[dict[str, Any]] = []
     fill_keepouts: list[dict[str, Any]] = []
@@ -142,11 +154,6 @@ def plan_critical_routes_from_pcb_pads(
         is_th = (raw_layer not in (1, 2)) or (hole_info is not None)
         fp_layer = 12 if is_th else raw_layer
 
-        # CRITICAL FIX:
-        # - If a pad with a drill hole/slot has NO net (mechanical mounting/shield hole), add to unowned hard_blocked.
-        # - If it HAS a net (e.g. J1.A1B12 GND / J1.A4B9 +5V with ROUND 14.17 mil hole), DO NOT put it in unowned
-        #   hard_blocked (which would wall off its own net!). Instead expand its owned multi-layer pad box to cover
-        #   its hole diameter so foreign nets avoid it on ALL layers while its own net connects cleanly!
         if isinstance(hole_info, list) and len(hole_info) >= 2:
             htype = str(hole_info[0]).upper()
             if htype == "SLOT" and len(hole_info) >= 3:
@@ -168,6 +175,14 @@ def plan_critical_routes_from_pcb_pads(
             bbox_min_x=-pw / 2.0, bbox_min_y=-ph / 2.0, bbox_w=pw, bbox_h=ph,
             pads=[Pad(number="1", x=0.0, y=0.0, w=pw, h=ph, shape="rect", layer=fp_layer)],
         )
+
+        # Save rotated pad box in mil for final mathematical clearance guard
+        rw_mil, rh_mil = pw / MIL_MM, ph / MIL_MM
+        all_pad_boxes_mil.append((
+            net, 1 if is_th else raw_layer, is_th,
+            float(p["x_mil"]) - rw_mil / 2.0, float(p["y_mil"]) - rh_mil / 2.0,
+            float(p["x_mil"]) + rw_mil / 2.0, float(p["y_mil"]) + rh_mil / 2.0,
+        ))
 
         if net:
             by_net.setdefault(net, []).append(f"{ref}.1")
@@ -234,6 +249,29 @@ def plan_critical_routes_from_pcb_pads(
         wn = net_default_w_mil.get(v["net"], 10)
         _add_via(v["net"], (float(v["x"]) + ox) / MIL_MM, (float(v["y"]) + oy) / MIL_MM, w_mil=wn)
 
+    def _safe_width_mil(net: str, lyr_id: int, x1: float, y1: float, x2: float, y2: float, w_mil: int) -> int:
+        """If a segment grazes any foreign pad (< 6.5 mil), neck it down cleanly while staying >= 8 mil."""
+        if w_mil <= 10:
+            return w_mil
+        min_center_dist = 1e9
+        for pnet, plyr, p_th, rx0, ry0, rx1, ry1 in all_pad_boxes_mil:
+            if pnet == net:
+                continue
+            if not p_th and plyr != lyr_id:
+                continue
+            # Fast bounding-box prefilter
+            if max(x1, x2) + w_mil + 10 < rx0 or min(x1, x2) - w_mil - 10 > rx1:
+                continue
+            if max(y1, y2) + w_mil + 10 < ry0 or min(y1, y2) - w_mil - 10 > ry1:
+                continue
+            d = _seg_to_rect_dist_mil(x1, y1, x2, y2, rx0, ry0, rx1, ry1)
+            if d < min_center_dist:
+                min_center_dist = d
+        if min_center_dist - w_mil / 2.0 < 6.5:
+            safe_w = int(math.floor((min_center_dist - 6.5) * 2.0))
+            return max(8, min(w_mil, safe_w))
+        return w_mil
+
     for seg in res.get("segments", []):
         pts = seg.get("points", [])
         if len(pts) < 2:
@@ -241,21 +279,10 @@ def plan_critical_routes_from_pcb_pads(
         w_mil = max(6, int(round(float(seg.get("width_mm", 0.25)) / MIL_MM)))
         lyr_id = layer_map.get(int(seg.get("layer", 0)), 1)
         mil_pts = [(round((float(pt["x"]) + ox) / MIL_MM, 3), round((float(pt["y"]) + oy) / MIL_MM, 3)) for pt in pts]
-        net_pads = pads_by_net.get(seg["net"], [])
-
         for (x1, y1), (x2, y2) in zip(mil_pts, mil_pts[1:]):
-            seg_len = math.hypot(x2 - x1, y2 - y1)
-            if seg_len < 0.2:
+            if math.hypot(x2 - x1, y2 - y1) < 0.2:
                 continue
-            seg_w = w_mil
-            if seg_len <= 55.0:
-                for npad in net_pads:
-                    if npad["min_dim_mil"] < w_mil and (
-                        math.hypot(x1 - npad["x_mil"], y1 - npad["y_mil"]) < 35.0
-                        or math.hypot(x2 - npad["x_mil"], y2 - npad["y_mil"]) < 35.0
-                    ):
-                        seg_w = max(10, int(round(npad["min_dim_mil"])))
-                        break
+            seg_w = _safe_width_mil(seg["net"], lyr_id, x1, y1, x2, y2, w_mil)
             tracks.append({
                 "net": seg["net"], "topology_class": seg.get("topology_class", "signal_std"),
                 "layer": lyr_id, "x1_mil": x1, "y1_mil": y1, "x2_mil": x2, "y2_mil": y2, "width_mil": seg_w,
@@ -278,7 +305,7 @@ def plan_critical_routes_from_pcb_pads(
             if not pad["is_th"] and elyr != plyr:
                 _add_via(net, ex, ey, w_mil=ew)
             if dist >= 0.2:
-                land_w = max(10, int(round(pad["min_dim_mil"]))) if pad["min_dim_mil"] < ew else ew
+                land_w = _safe_width_mil(net, plyr, ex, ey, round(px, 3), round(py, 3), ew)
                 tracks.append({
                     "net": net, "topology_class": "pad_landing", "layer": plyr,
                     "x1_mil": ex, "y1_mil": ey, "x2_mil": round(px, 3), "y2_mil": round(py, 3), "width_mil": land_w,

@@ -9,22 +9,23 @@
     "violations": []
   },
   "summary": {
-    "total_violations": 26,
-    "design_violations": 26,
-    "connection_errors": 19,
+    "total_violations": 35,
+    "design_violations": 35,
+    "connection_errors": 17,
     "same_footprint_library_defects": 0,
     "by_category": {
-      "Clearance Error": 7,
-      "Connection Error": 19
+      "Clearance Error": 18,
+      "Connection Error": 17
     },
     "by_subcategory": {
       "Clearance Error / SMD Pad to Track": 4,
-      "Clearance Error / TearDrop to Track": 2,
-      "Clearance Error / TearDrop to Via": 1,
+      "Clearance Error / TearDrop to Track": 5,
+      "Clearance Error / TearDrop to Via": 4,
+      "Clearance Error / Hole to TearDrop": 3,
+      "Clearance Error / Slot Region to Track": 2,
       "Connection Error / LED_DRV": 2,
       "Connection Error / LED_K": 6,
       "Connection Error / TIMER_RC": 7,
-      "Connection Error / GND": 2,
       "Connection Error / +5V": 2
     }
   },
@@ -43,11 +44,11 @@
               "ruleTypeName": "Safe Spacing",
               "obj1": {
                 "typeName": "Track",
-                "suffix": "(+5V): e246"
+                "suffix": "(GND): e336"
               },
               "obj2": {
                 "typeName": "SMD Pad",
-                "suffix": ": e3e37"
+                "suffix": "(+5V): e3e38"
               },
               "layer": "Top Layer",
               "explanation": {
@@ -60,15 +61,15 @@
                   "type": "ClearanceError"
                 },
                 "errData": {
-                  "globalIndex": "err33",
+                  "globalIndex": "err49",
                   "position": {
-                    "x": 30.0308,
-                    "y": -69.75412
+                    "x": 8.719850000000001,
+                    "y": -69.75447
                   },
                   "name": "copperThickness1oz",
-                  "obj1": "8f5cac0d67b38078",
+                  "obj1": "2d607b64b1f94e0c",
                   "obj1Type": "Track",
-                  "obj2": "e83f19b339a75b73e37",
+                  "obj2": "e83f19b339a75b73e38",
                   "obj2Type": "SMD Pad",
                   "minDistance": 0,
                   "clearance": 0.59843,
@@ -77,18 +78,18 @@
                   "layerIds": [
                     1
                   ],
-                  "obj1Suffix": "(+5V): e246",
-                  "obj2Suffix": ": e3e37"
+                  "obj1Suffix": "(GND): e336",
+                  "obj2Suffix": "(+5V): e3e38"
                 }
               },
               "objs": [
-                "8f5cac0d67b38078",
-                "e83f19b339a75b73e37"
+                "2d607b64b1f94e0c",
+                "e83f19b339a75b73e38"
               ],
-              "globalIndex": "err33",
+              "globalIndex": "err49",
               "pos": {
-                "x": 30.0308,
-                "y": -69.75412
+                "x": 8.719850000000001,
+                "y": -69.75447
               },
               "parentId": "DRCTab|_|Errors|_|Clearance Error|_|SMD Pad to Track"
             },
@@ -100,11 +101,11 @@
               "ruleTypeName": "Safe Spacing",
               "obj1": {
                 "typeName": "Track",
-                "suffix": "(+5V): e246"
+                "suffix": "(GND): e337"
               },
               "obj2": {
                 "typeName": "SMD Pad",
-                "suffix": ": e3e36"
+                "suffix": "(+5V): e3e38"
               },
               "layer": "Top Layer",
               "explanation": {
@@ -117,15 +118,15 @@
                   "type": "ClearanceError"
                 },
                 "errData": {
-                  "globalIndex": "err34",
+                  "globalIndex": "err50",
                   "position": {
-                    "x": 30.817500000000003,
-                    "y": -69.75412
+                    "x": 8.719850000000001,
+                    "y": -69.75447
                   },
                   "name": "copperThickness1oz",
-                  "obj1": "8f5cac0d67b38078",
+                  "obj1": "1d0d3de3ea254ed1",
                   "obj1Type": "Track",
-                  "obj2": "e83f19b339a75b73e36",
+                  "obj2": "e83f19b339a75b73e38",
                   "obj2Type": "SMD Pad",
                   "minDistance": 0,
                   "clearance": 0.59843,
@@ -134,18 +135,18 @@
                   "layerIds": [
                     1
                   ],
-                  "obj1Suffix": "(+5V): e246",
-                  "obj2Suffix": ": e3e36"
+                  "obj1Suffix": "(GND): e337",
+                  "obj2Suffix": "(+5V): e3e38"
                 }
               },
               "objs": [
-                "8f5cac0d67b38078",
-                "e83f19b339a75b73e36"
+                "1d0d3de3ea254ed1",
+                "e83f19b339a75b73e38"
               ],
-              "globalIndex": "err34",
+              "globalIndex": "err50",
               "pos": {
-                "x": 30.817500000000003,
-                "y": -69.75412
+                "x": 8.719850000000001,
+                "y": -69.75447
               },
               "parentId": "DRCTab|_|Errors|_|Clearance Error|_|SMD Pad to Track"
             },
@@ -157,52 +158,52 @@
               "ruleTypeName": "Safe Spacing",
               "obj1": {
                 "typeName": "Track",
-                "suffix": "(+5V): e247"
+                "suffix": "(GND): e338"
               },
               "obj2": {
                 "typeName": "SMD Pad",
-                "suffix": ": e3e37"
+                "suffix": "(+5V): e3e38"
               },
               "layer": "Top Layer",
               "explanation": {
                 "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
                 "param": {
-                  "minDistance": "0mil",
+                  "minDistance": "4.8mil",
                   "shouldBe": ">= 6mil",
                   "obj1": "Object 1",
                   "obj2": "object 2",
                   "type": "ClearanceError"
                 },
                 "errData": {
-                  "globalIndex": "err35",
+                  "globalIndex": "err51",
                   "position": {
-                    "x": 29.9291,
-                    "y": -69.75412
+                    "x": 7.932450000000001,
+                    "y": -70.15353999999999
                   },
                   "name": "copperThickness1oz",
-                  "obj1": "c9efe67d6b5f9ce4",
+                  "obj1": "e02008521287348c",
                   "obj1Type": "Track",
-                  "obj2": "e83f19b339a75b73e37",
+                  "obj2": "e83f19b339a75b73e38",
                   "obj2Type": "SMD Pad",
-                  "minDistance": 0,
+                  "minDistance": 0.47610000000000174,
                   "clearance": 0.59843,
                   "errorType": "Safe Spacing",
                   "isInSameComponent": false,
                   "layerIds": [
                     1
                   ],
-                  "obj1Suffix": "(+5V): e247",
-                  "obj2Suffix": ": e3e37"
+                  "obj1Suffix": "(GND): e338",
+                  "obj2Suffix": "(+5V): e3e38"
                 }
               },
               "objs": [
-                "c9efe67d6b5f9ce4",
-                "e83f19b339a75b73e37"
+                "e02008521287348c",
+                "e83f19b339a75b73e38"
               ],
-              "globalIndex": "err35",
+              "globalIndex": "err51",
               "pos": {
-                "x": 29.9291,
-                "y": -69.75412
+                "x": 7.932450000000001,
+                "y": -70.15353999999999
               },
               "parentId": "DRCTab|_|Errors|_|Clearance Error|_|SMD Pad to Track"
             },
@@ -214,52 +215,52 @@
               "ruleTypeName": "Safe Spacing",
               "obj1": {
                 "typeName": "Track",
-                "suffix": "(+5V): e247"
+                "suffix": "(GND): e374"
               },
               "obj2": {
                 "typeName": "SMD Pad",
-                "suffix": ": e3e36"
+                "suffix": "(+5V): e3e38"
               },
               "layer": "Top Layer",
               "explanation": {
                 "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
                 "param": {
-                  "minDistance": "0mil",
+                  "minDistance": "4.8mil",
                   "shouldBe": ">= 6mil",
                   "obj1": "Object 1",
                   "obj2": "object 2",
                   "type": "ClearanceError"
                 },
                 "errData": {
-                  "globalIndex": "err36",
+                  "globalIndex": "err52",
                   "position": {
-                    "x": 30.3733,
-                    "y": -69.75412
+                    "x": 7.932450000000001,
+                    "y": -72.505
                   },
                   "name": "copperThickness1oz",
-                  "obj1": "c9efe67d6b5f9ce4",
+                  "obj1": "807392efc718ea24",
                   "obj1Type": "Track",
-                  "obj2": "e83f19b339a75b73e36",
+                  "obj2": "e83f19b339a75b73e38",
                   "obj2Type": "SMD Pad",
-                  "minDistance": 0,
+                  "minDistance": 0.47610000000000174,
                   "clearance": 0.59843,
                   "errorType": "Safe Spacing",
                   "isInSameComponent": false,
                   "layerIds": [
                     1
                   ],
-                  "obj1Suffix": "(+5V): e247",
-                  "obj2Suffix": ": e3e36"
+                  "obj1Suffix": "(GND): e374",
+                  "obj2Suffix": "(+5V): e3e38"
                 }
               },
               "objs": [
-                "c9efe67d6b5f9ce4",
-                "e83f19b339a75b73e36"
+                "807392efc718ea24",
+                "e83f19b339a75b73e38"
               ],
-              "globalIndex": "err36",
+              "globalIndex": "err52",
               "pos": {
-                "x": 30.3733,
-                "y": -69.75412
+                "x": 7.932450000000001,
+                "y": -72.505
               },
               "parentId": "DRCTab|_|Errors|_|Clearance Error|_|SMD Pad to Track"
             }
@@ -284,7 +285,121 @@
               "ruleTypeName": "Safe Spacing",
               "obj1": {
                 "typeName": "Track",
-                "suffix": "(LED_K): e268"
+                "suffix": "(TIMER_RC): e414"
+              },
+              "obj2": {
+                "typeName": "TearDrop",
+                "suffix": "(LED_K): e13"
+              },
+              "layer": "Top Layer",
+              "explanation": {
+                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                "param": {
+                  "minDistance": "0mil",
+                  "shouldBe": ">= 6mil",
+                  "obj1": "Object 1",
+                  "obj2": "object 2",
+                  "type": "ClearanceError"
+                },
+                "errData": {
+                  "globalIndex": "err53",
+                  "position": {
+                    "x": 103.16679933929198,
+                    "y": -75.66399933929196
+                  },
+                  "name": "copperThickness1oz",
+                  "obj1": "7082520906c4bad1",
+                  "obj1Type": "Track",
+                  "obj2": "7244e4945c5bd7f0",
+                  "obj2Type": "TearDrop",
+                  "minDistance": 0,
+                  "clearance": 0.59843,
+                  "errorType": "Safe Spacing",
+                  "isInSameComponent": false,
+                  "layerIds": [
+                    1
+                  ],
+                  "obj1Suffix": "(TIMER_RC): e414",
+                  "obj2Suffix": "(LED_K): e13"
+                }
+              },
+              "objs": [
+                "7082520906c4bad1",
+                "7244e4945c5bd7f0"
+              ],
+              "globalIndex": "err53",
+              "pos": {
+                "x": 103.16679933929198,
+                "y": -75.66399933929196
+              },
+              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|TearDrop to Track"
+            },
+            {
+              "visible": true,
+              "errorType": "Clearance Error",
+              "errorObjType": "TearDrop to Track",
+              "ruleName": "copperThickness1oz",
+              "ruleTypeName": "Safe Spacing",
+              "obj1": {
+                "typeName": "Track",
+                "suffix": "(LED_K): e392"
+              },
+              "obj2": {
+                "typeName": "TearDrop",
+                "suffix": "(LED_DRV): e12"
+              },
+              "layer": "Bottom Layer",
+              "explanation": {
+                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                "param": {
+                  "minDistance": "3.1mil",
+                  "shouldBe": ">= 6mil",
+                  "obj1": "Object 1",
+                  "obj2": "object 2",
+                  "type": "ClearanceError"
+                },
+                "errData": {
+                  "globalIndex": "err54",
+                  "position": {
+                    "x": 102.96882000000001,
+                    "y": -68.13672500000001
+                  },
+                  "name": "copperThickness1oz",
+                  "obj1": "d205760bd877206c",
+                  "obj1Type": "Track",
+                  "obj2": "8fa992f644758509",
+                  "obj2Type": "TearDrop",
+                  "minDistance": 0.3059464796746735,
+                  "clearance": 0.59843,
+                  "errorType": "Safe Spacing",
+                  "isInSameComponent": false,
+                  "layerIds": [
+                    2
+                  ],
+                  "obj1Suffix": "(LED_K): e392",
+                  "obj2Suffix": "(LED_DRV): e12"
+                }
+              },
+              "objs": [
+                "d205760bd877206c",
+                "8fa992f644758509"
+              ],
+              "globalIndex": "err54",
+              "pos": {
+                "x": 102.96882000000001,
+                "y": -68.13672500000001
+              },
+              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|TearDrop to Track"
+            },
+            {
+              "visible": true,
+              "errorType": "Clearance Error",
+              "errorObjType": "TearDrop to Track",
+              "ruleName": "copperThickness1oz",
+              "ruleTypeName": "Safe Spacing",
+              "obj1": {
+                "typeName": "Track",
+                "suffix": "(LED_K): e393"
               },
               "obj2": {
                 "typeName": "TearDrop",
@@ -301,13 +416,13 @@
                   "type": "ClearanceError"
                 },
                 "errData": {
-                  "globalIndex": "err37",
+                  "globalIndex": "err55",
                   "position": {
-                    "x": 103.12438500000002,
-                    "y": -69.36966
+                    "x": 101.4236775,
+                    "y": -69.6818675
                   },
                   "name": "copperThickness1oz",
-                  "obj1": "cbd1ccc03bf9a497",
+                  "obj1": "a17597893239c778",
                   "obj1Type": "Track",
                   "obj2": "8fa992f644758509",
                   "obj2Type": "TearDrop",
@@ -318,18 +433,18 @@
                   "layerIds": [
                     2
                   ],
-                  "obj1Suffix": "(LED_K): e268",
+                  "obj1Suffix": "(LED_K): e393",
                   "obj2Suffix": "(LED_DRV): e12"
                 }
               },
               "objs": [
-                "cbd1ccc03bf9a497",
+                "a17597893239c778",
                 "8fa992f644758509"
               ],
-              "globalIndex": "err37",
+              "globalIndex": "err55",
               "pos": {
-                "x": 103.12438500000002,
-                "y": -69.36966
+                "x": 101.4236775,
+                "y": -69.6818675
               },
               "parentId": "DRCTab|_|Errors|_|Clearance Error|_|TearDrop to Track"
             },
@@ -341,7 +456,7 @@
               "ruleTypeName": "Safe Spacing",
               "obj1": {
                 "typeName": "Track",
-                "suffix": "(LED_K): e269"
+                "suffix": "(LED_K): e394"
               },
               "obj2": {
                 "typeName": "TearDrop",
@@ -351,52 +466,109 @@
               "explanation": {
                 "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
                 "param": {
-                  "minDistance": "0.9mil",
+                  "minDistance": "3.1mil",
                   "shouldBe": ">= 6mil",
                   "obj1": "Object 1",
                   "obj2": "object 2",
                   "type": "ClearanceError"
                 },
                 "errData": {
-                  "globalIndex": "err38",
+                  "globalIndex": "err56",
                   "position": {
-                    "x": 102.5940525,
-                    "y": -70.2865625
+                    "x": 101.15132499999999,
+                    "y": -69.95421999999999
                   },
                   "name": "copperThickness1oz",
-                  "obj1": "112a5a939376391c",
+                  "obj1": "f1623cae671ca055",
                   "obj1Type": "Track",
                   "obj2": "8fa992f644758509",
                   "obj2Type": "TearDrop",
-                  "minDistance": 0.09338279756832213,
+                  "minDistance": 0.3059464796746735,
                   "clearance": 0.59843,
                   "errorType": "Safe Spacing",
                   "isInSameComponent": false,
                   "layerIds": [
                     2
                   ],
-                  "obj1Suffix": "(LED_K): e269",
+                  "obj1Suffix": "(LED_K): e394",
                   "obj2Suffix": "(LED_DRV): e12"
                 }
               },
               "objs": [
-                "112a5a939376391c",
+                "f1623cae671ca055",
                 "8fa992f644758509"
               ],
-              "globalIndex": "err38",
+              "globalIndex": "err56",
               "pos": {
-                "x": 102.5940525,
-                "y": -70.2865625
+                "x": 101.15132499999999,
+                "y": -69.95421999999999
+              },
+              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|TearDrop to Track"
+            },
+            {
+              "visible": true,
+              "errorType": "Clearance Error",
+              "errorObjType": "TearDrop to Track",
+              "ruleName": "copperThickness1oz",
+              "ruleTypeName": "Safe Spacing",
+              "obj1": {
+                "typeName": "Track",
+                "suffix": "(TIMER_RC): e413"
+              },
+              "obj2": {
+                "typeName": "TearDrop",
+                "suffix": "(LED_K): e15"
+              },
+              "layer": "Bottom Layer",
+              "explanation": {
+                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                "param": {
+                  "minDistance": "0mil",
+                  "shouldBe": ">= 6mil",
+                  "obj1": "Object 1",
+                  "obj2": "object 2",
+                  "type": "ClearanceError"
+                },
+                "errData": {
+                  "globalIndex": "err57",
+                  "position": {
+                    "x": 103.80310056165692,
+                    "y": -76.43436008351443
+                  },
+                  "name": "copperThickness1oz",
+                  "obj1": "1a5b662336844aac",
+                  "obj1Type": "Track",
+                  "obj2": "f3e1bca5f645a3cf",
+                  "obj2Type": "TearDrop",
+                  "minDistance": 0,
+                  "clearance": 0.59843,
+                  "errorType": "Safe Spacing",
+                  "isInSameComponent": false,
+                  "layerIds": [
+                    2
+                  ],
+                  "obj1Suffix": "(TIMER_RC): e413",
+                  "obj2Suffix": "(LED_K): e15"
+                }
+              },
+              "objs": [
+                "1a5b662336844aac",
+                "f3e1bca5f645a3cf"
+              ],
+              "globalIndex": "err57",
+              "pos": {
+                "x": 103.80310056165692,
+                "y": -76.43436008351443
               },
               "parentId": "DRCTab|_|Errors|_|Clearance Error|_|TearDrop to Track"
             }
           ],
-          "count": 2,
+          "count": 5,
           "title": [
             "TearDrop",
             "to",
             "Track",
-            "(2)"
+            "(5)"
           ],
           "visible": true
         },
@@ -415,30 +587,30 @@
               },
               "obj2": {
                 "typeName": "Via",
-                "suffix": "(LED_DRV): e22"
+                "suffix": "(LED_DRV): e33"
               },
               "layer": "Top Layer",
               "explanation": {
                 "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
                 "param": {
-                  "minDistance": "1mil",
+                  "minDistance": "0.2mil",
                   "shouldBe": ">= 6mil",
                   "obj1": "Object 1",
                   "obj2": "object 2",
                   "type": "ClearanceError"
                 },
                 "errData": {
-                  "globalIndex": "err39",
+                  "globalIndex": "err58",
                   "position": {
-                    "x": 104.48508390872328,
-                    "y": -73.99156462927289
+                    "x": 103.44936194732462,
+                    "y": -72.82278357286407
                   },
                   "name": "copperThickness1oz",
                   "obj1": "9dd3e29ff420a563",
                   "obj1Type": "TearDrop",
-                  "obj2": "3852b06da52774dd",
+                  "obj2": "030688b6a243be8a",
                   "obj2Type": "Via",
-                  "minDistance": 0.09724225651955372,
+                  "minDistance": 0.022304352278918464,
                   "clearance": 0.59843,
                   "errorType": "Safe Spacing",
                   "isInSameComponent": false,
@@ -446,36 +618,523 @@
                     1
                   ],
                   "obj1Suffix": "(LED_K): e14",
-                  "obj2Suffix": "(LED_DRV): e22"
+                  "obj2Suffix": "(LED_DRV): e33"
                 }
               },
               "objs": [
                 "9dd3e29ff420a563",
-                "3852b06da52774dd"
+                "030688b6a243be8a"
               ],
-              "globalIndex": "err39",
+              "globalIndex": "err58",
               "pos": {
-                "x": 104.48508390872328,
-                "y": -73.99156462927289
+                "x": 103.44936194732462,
+                "y": -72.82278357286407
+              },
+              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|TearDrop to Via"
+            },
+            {
+              "visible": true,
+              "errorType": "Clearance Error",
+              "errorObjType": "TearDrop to Via",
+              "ruleName": "copperThickness1oz",
+              "ruleTypeName": "Safe Spacing",
+              "obj1": {
+                "typeName": "TearDrop",
+                "suffix": "(LED_K): e13"
+              },
+              "obj2": {
+                "typeName": "Via",
+                "suffix": "(TIMER_RC): e36"
+              },
+              "layer": "Top Layer",
+              "explanation": {
+                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                "param": {
+                  "minDistance": "0mil",
+                  "shouldBe": ">= 6mil",
+                  "obj1": "Object 1",
+                  "obj2": "object 2",
+                  "type": "ClearanceError"
+                },
+                "errData": {
+                  "globalIndex": "err60",
+                  "position": {
+                    "x": 103.81865,
+                    "y": -76.44257
+                  },
+                  "name": "copperThickness1oz",
+                  "obj1": "7244e4945c5bd7f0",
+                  "obj1Type": "TearDrop",
+                  "obj2": "22fcf0b887cb7dfb",
+                  "obj2Type": "Via",
+                  "minDistance": 0,
+                  "clearance": 0.59843,
+                  "errorType": "Safe Spacing",
+                  "isInSameComponent": false,
+                  "layerIds": [
+                    1
+                  ],
+                  "obj1Suffix": "(LED_K): e13",
+                  "obj2Suffix": "(TIMER_RC): e36"
+                }
+              },
+              "objs": [
+                "7244e4945c5bd7f0",
+                "22fcf0b887cb7dfb"
+              ],
+              "globalIndex": "err60",
+              "pos": {
+                "x": 103.81865,
+                "y": -76.44257
+              },
+              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|TearDrop to Via"
+            },
+            {
+              "visible": true,
+              "errorType": "Clearance Error",
+              "errorObjType": "TearDrop to Via",
+              "ruleName": "copperThickness1oz",
+              "ruleTypeName": "Safe Spacing",
+              "obj1": {
+                "typeName": "TearDrop",
+                "suffix": "(LED_K): e14"
+              },
+              "obj2": {
+                "typeName": "Via",
+                "suffix": "(TIMER_RC): e36"
+              },
+              "layer": "Top Layer",
+              "explanation": {
+                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                "param": {
+                  "minDistance": "4.4mil",
+                  "shouldBe": ">= 6mil",
+                  "obj1": "Object 1",
+                  "obj2": "object 2",
+                  "type": "ClearanceError"
+                },
+                "errData": {
+                  "globalIndex": "err62",
+                  "position": {
+                    "x": 104.30238660567707,
+                    "y": -75.06978512743535
+                  },
+                  "name": "copperThickness1oz",
+                  "obj1": "9dd3e29ff420a563",
+                  "obj1Type": "TearDrop",
+                  "obj2": "22fcf0b887cb7dfb",
+                  "obj2Type": "Via",
+                  "minDistance": 0.43608309966210906,
+                  "clearance": 0.59843,
+                  "errorType": "Safe Spacing",
+                  "isInSameComponent": false,
+                  "layerIds": [
+                    1
+                  ],
+                  "obj1Suffix": "(LED_K): e14",
+                  "obj2Suffix": "(TIMER_RC): e36"
+                }
+              },
+              "objs": [
+                "9dd3e29ff420a563",
+                "22fcf0b887cb7dfb"
+              ],
+              "globalIndex": "err62",
+              "pos": {
+                "x": 104.30238660567707,
+                "y": -75.06978512743535
+              },
+              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|TearDrop to Via"
+            },
+            {
+              "visible": true,
+              "errorType": "Clearance Error",
+              "errorObjType": "TearDrop to Via",
+              "ruleName": "copperThickness1oz",
+              "ruleTypeName": "Safe Spacing",
+              "obj1": {
+                "typeName": "TearDrop",
+                "suffix": "(LED_K): e15"
+              },
+              "obj2": {
+                "typeName": "Via",
+                "suffix": "(TIMER_RC): e36"
+              },
+              "layer": "Bottom Layer",
+              "explanation": {
+                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                "param": {
+                  "minDistance": "0mil",
+                  "shouldBe": ">= 6mil",
+                  "obj1": "Object 1",
+                  "obj2": "object 2",
+                  "type": "ClearanceError"
+                },
+                "errData": {
+                  "globalIndex": "err63",
+                  "position": {
+                    "x": 103.65740000000001,
+                    "y": -76.50093000000001
+                  },
+                  "name": "copperThickness1oz",
+                  "obj1": "f3e1bca5f645a3cf",
+                  "obj1Type": "TearDrop",
+                  "obj2": "22fcf0b887cb7dfb",
+                  "obj2Type": "Via",
+                  "minDistance": 0,
+                  "clearance": 0.59843,
+                  "errorType": "Safe Spacing",
+                  "isInSameComponent": false,
+                  "layerIds": [
+                    2
+                  ],
+                  "obj1Suffix": "(LED_K): e15",
+                  "obj2Suffix": "(TIMER_RC): e36"
+                }
+              },
+              "objs": [
+                "f3e1bca5f645a3cf",
+                "22fcf0b887cb7dfb"
+              ],
+              "globalIndex": "err63",
+              "pos": {
+                "x": 103.65740000000001,
+                "y": -76.50093000000001
               },
               "parentId": "DRCTab|_|Errors|_|Clearance Error|_|TearDrop to Via"
             }
           ],
-          "count": 1,
+          "count": 4,
           "title": [
             "TearDrop",
             "to",
             "Via",
-            "(1)"
+            "(4)"
+          ],
+          "visible": true
+        },
+        {
+          "name": "Hole to TearDrop",
+          "list": [
+            {
+              "visible": true,
+              "errorType": "Clearance Error",
+              "errorObjType": "Hole to TearDrop",
+              "ruleName": "copperThickness1oz",
+              "ruleTypeName": "Safe Spacing",
+              "obj1": {
+                "typeName": "TearDrop",
+                "suffix": "(LED_K): e14"
+              },
+              "obj2": {
+                "typeName": "Hole",
+                "suffix": "(LED_DRV): e33"
+              },
+              "layer": "Top Layer",
+              "explanation": {
+                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                "param": {
+                  "minDistance": "6.2mil",
+                  "shouldBe": ">= 6.9mil",
+                  "obj1": "Object 1",
+                  "obj2": "object 2",
+                  "type": "ClearanceError"
+                },
+                "errData": {
+                  "globalIndex": "err59",
+                  "position": {
+                    "x": 103.57208097366231,
+                    "y": -72.54903178643204
+                  },
+                  "name": "copperThickness1oz",
+                  "obj1": "9dd3e29ff420a563",
+                  "obj1Type": "TearDrop",
+                  "obj2": "030688b6a243be8a",
+                  "obj2Type": "Hole",
+                  "minDistance": 0.6223043522789192,
+                  "clearance": 0.6929000000000001,
+                  "errorType": "Safe Spacing",
+                  "isInSameComponent": false,
+                  "layerIds": [
+                    1,
+                    12
+                  ],
+                  "obj1Suffix": "(LED_K): e14",
+                  "obj2Suffix": "(LED_DRV): e33"
+                }
+              },
+              "objs": [
+                "9dd3e29ff420a563",
+                "030688b6a243be8a"
+              ],
+              "globalIndex": "err59",
+              "pos": {
+                "x": 103.57208097366231,
+                "y": -72.54903178643204
+              },
+              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Hole to TearDrop"
+            },
+            {
+              "visible": true,
+              "errorType": "Clearance Error",
+              "errorObjType": "Hole to TearDrop",
+              "ruleName": "copperThickness1oz",
+              "ruleTypeName": "Safe Spacing",
+              "obj1": {
+                "typeName": "TearDrop",
+                "suffix": "(LED_K): e13"
+              },
+              "obj2": {
+                "typeName": "Hole",
+                "suffix": "(TIMER_RC): e36"
+              },
+              "layer": "Top Layer",
+              "explanation": {
+                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                "param": {
+                  "minDistance": "0mil",
+                  "shouldBe": ">= 6.9mil",
+                  "obj1": "Object 1",
+                  "obj2": "object 2",
+                  "type": "ClearanceError"
+                },
+                "errData": {
+                  "globalIndex": "err61",
+                  "position": {
+                    "x": 104.54480000000001,
+                    "y": -76.442
+                  },
+                  "name": "copperThickness1oz",
+                  "obj1": "7244e4945c5bd7f0",
+                  "obj1Type": "TearDrop",
+                  "obj2": "22fcf0b887cb7dfb",
+                  "obj2Type": "Hole",
+                  "minDistance": 0,
+                  "clearance": 0.6929000000000001,
+                  "errorType": "Safe Spacing",
+                  "isInSameComponent": false,
+                  "layerIds": [
+                    1,
+                    12
+                  ],
+                  "obj1Suffix": "(LED_K): e13",
+                  "obj2Suffix": "(TIMER_RC): e36"
+                }
+              },
+              "objs": [
+                "7244e4945c5bd7f0",
+                "22fcf0b887cb7dfb"
+              ],
+              "globalIndex": "err61",
+              "pos": {
+                "x": 104.54480000000001,
+                "y": -76.442
+              },
+              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Hole to TearDrop"
+            },
+            {
+              "visible": true,
+              "errorType": "Clearance Error",
+              "errorObjType": "Hole to TearDrop",
+              "ruleName": "copperThickness1oz",
+              "ruleTypeName": "Safe Spacing",
+              "obj1": {
+                "typeName": "TearDrop",
+                "suffix": "(LED_K): e15"
+              },
+              "obj2": {
+                "typeName": "Hole",
+                "suffix": "(TIMER_RC): e36"
+              },
+              "layer": "Bottom Layer",
+              "explanation": {
+                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                "param": {
+                  "minDistance": "0mil",
+                  "shouldBe": ">= 6.9mil",
+                  "obj1": "Object 1",
+                  "obj2": "object 2",
+                  "type": "ClearanceError"
+                },
+                "errData": {
+                  "globalIndex": "err64",
+                  "position": {
+                    "x": 104.54480000000001,
+                    "y": -76.442
+                  },
+                  "name": "copperThickness1oz",
+                  "obj1": "f3e1bca5f645a3cf",
+                  "obj1Type": "TearDrop",
+                  "obj2": "22fcf0b887cb7dfb",
+                  "obj2Type": "Hole",
+                  "minDistance": 0,
+                  "clearance": 0.6929000000000001,
+                  "errorType": "Safe Spacing",
+                  "isInSameComponent": false,
+                  "layerIds": [
+                    2,
+                    12
+                  ],
+                  "obj1Suffix": "(LED_K): e15",
+                  "obj2Suffix": "(TIMER_RC): e36"
+                }
+              },
+              "objs": [
+                "f3e1bca5f645a3cf",
+                "22fcf0b887cb7dfb"
+              ],
+              "globalIndex": "err64",
+              "pos": {
+                "x": 104.54480000000001,
+                "y": -76.442
+              },
+              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Hole to TearDrop"
+            }
+          ],
+          "count": 3,
+          "title": [
+            "Hole",
+            "to",
+            "TearDrop",
+            "(3)"
+          ],
+          "visible": true
+        },
+        {
+          "name": "Slot Region to Track",
+          "list": [
+            {
+              "visible": true,
+              "errorType": "Clearance Error",
+              "errorObjType": "Slot Region to Track",
+              "ruleName": "copperThickness1oz",
+              "ruleTypeName": "Safe Spacing",
+              "obj1": {
+                "typeName": "Track",
+                "suffix": "(+5V): e371"
+              },
+              "obj2": {
+                "typeName": "Slot Region",
+                "suffix": ": e3e55"
+              },
+              "layer": "Top Layer",
+              "explanation": {
+                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                "param": {
+                  "minDistance": "0.8mil",
+                  "shouldBe": ">= 11.8mil",
+                  "obj1": "Object 1",
+                  "obj2": "object 2",
+                  "type": "ClearanceError"
+                },
+                "errData": {
+                  "globalIndex": "err65",
+                  "position": {
+                    "x": 9.704150000000002,
+                    "y": -77.70624
+                  },
+                  "name": "copperThickness1oz",
+                  "obj1": "b4c0830dcbe52c0c",
+                  "obj1Type": "Track",
+                  "obj2": "e83f19b339a75b73e55",
+                  "obj2Type": "Slot Region",
+                  "minDistance": 0.07969999999999722,
+                  "clearance": 1.1811,
+                  "errorType": "Safe Spacing",
+                  "isInSameComponent": false,
+                  "layerIds": [
+                    1,
+                    12
+                  ],
+                  "obj1Suffix": "(+5V): e371",
+                  "obj2Suffix": ": e3e55"
+                }
+              },
+              "objs": [
+                "b4c0830dcbe52c0c",
+                "e83f19b339a75b73e55"
+              ],
+              "globalIndex": "err65",
+              "pos": {
+                "x": 9.704150000000002,
+                "y": -77.70624
+              },
+              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Slot Region to Track"
+            },
+            {
+              "visible": true,
+              "errorType": "Clearance Error",
+              "errorObjType": "Slot Region to Track",
+              "ruleName": "copperThickness1oz",
+              "ruleTypeName": "Safe Spacing",
+              "obj1": {
+                "typeName": "Track",
+                "suffix": "(+5V): e370"
+              },
+              "obj2": {
+                "typeName": "Slot Region",
+                "suffix": ": e3e55"
+              },
+              "layer": "Top Layer",
+              "explanation": {
+                "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                "param": {
+                  "minDistance": "0mil",
+                  "shouldBe": ">= 11.8mil",
+                  "obj1": "Object 1",
+                  "obj2": "object 2",
+                  "type": "ClearanceError"
+                },
+                "errData": {
+                  "globalIndex": "err66",
+                  "position": {
+                    "x": 9.698655860618851,
+                    "y": -77.94188754603405
+                  },
+                  "name": "copperThickness1oz",
+                  "obj1": "b8a2b588bdf4c92b",
+                  "obj1Type": "Track",
+                  "obj2": "e83f19b339a75b73e55",
+                  "obj2Type": "Slot Region",
+                  "minDistance": 0,
+                  "clearance": 1.1811,
+                  "errorType": "Safe Spacing",
+                  "isInSameComponent": false,
+                  "layerIds": [
+                    1,
+                    12
+                  ],
+                  "obj1Suffix": "(+5V): e370",
+                  "obj2Suffix": ": e3e55"
+                }
+              },
+              "objs": [
+                "b8a2b588bdf4c92b",
+                "e83f19b339a75b73e55"
+              ],
+              "globalIndex": "err66",
+              "pos": {
+                "x": 9.698655860618851,
+                "y": -77.94188754603405
+              },
+              "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Slot Region to Track"
+            }
+          ],
+          "count": 2,
+          "title": [
+            "Slot Region",
+            "to",
+            "Track",
+            "(2)"
           ],
           "visible": true
         }
       ],
       "visible": true,
-      "count": 7,
+      "count": 18,
       "title": [
         "Clearance Error",
-        "(7)"
+        "(18)"
       ]
     },
     {
@@ -491,7 +1150,7 @@
               "ruleName": "Common",
               "obj1": {
                 "typeName": "Teardrop",
-                "suffix": "(LED_DRV): e72"
+                "suffix": "(LED_DRV): e115"
               },
               "isFree": false,
               "net": "LED_DRV",
@@ -502,13 +1161,13 @@
                   "type": "ConnectError"
                 },
                 "errData": {
-                  "globalIndex": "err40",
+                  "globalIndex": "err67",
                   "position": {
-                    "x": 98.89094676689837,
-                    "y": -66.66366071261075
+                    "x": 103.2279969683855,
+                    "y": -71.00077883191926
                   },
                   "name": "Common",
-                  "obj1": "aa079e96671723de",
+                  "obj1": "687a3d82f6f2fd16",
                   "obj1Type": "Teardrop",
                   "net": "LED_DRV",
                   "isFree": false,
@@ -516,16 +1175,16 @@
                     1
                   ],
                   "errorType": "No Connection",
-                  "obj1Suffix": "(LED_DRV): e72"
+                  "obj1Suffix": "(LED_DRV): e115"
                 }
               },
               "objs": [
-                "aa079e96671723de"
+                "687a3d82f6f2fd16"
               ],
-              "globalIndex": "err40",
+              "globalIndex": "err67",
               "pos": {
-                "x": 98.89094676689837,
-                "y": -66.66366071261075
+                "x": 103.2279969683855,
+                "y": -71.00077883191926
               },
               "parentId": "DRCTab|_|Errors|_|Connection Error|_|LED_DRV"
             },
@@ -547,7 +1206,7 @@
                   "type": "ConnectError"
                 },
                 "errData": {
-                  "globalIndex": "err41",
+                  "globalIndex": "err68",
                   "position": {
                     "x": 102.29941,
                     "y": -69.28481
@@ -567,7 +1226,7 @@
               "objs": [
                 "8fa992f644758509"
               ],
-              "globalIndex": "err41",
+              "globalIndex": "err68",
               "pos": {
                 "x": 102.29941,
                 "y": -69.28481
@@ -601,7 +1260,7 @@
                   "type": "ConnectError"
                 },
                 "errData": {
-                  "globalIndex": "err42",
+                  "globalIndex": "err69",
                   "position": {
                     "x": 103.1574,
                     "y": -76.08093
@@ -621,7 +1280,7 @@
               "objs": [
                 "f3e1bca5f645a3cf"
               ],
-              "globalIndex": "err42",
+              "globalIndex": "err69",
               "pos": {
                 "x": 103.1574,
                 "y": -76.08093
@@ -646,7 +1305,7 @@
                   "type": "ConnectError"
                 },
                 "errData": {
-                  "globalIndex": "err43",
+                  "globalIndex": "err70",
                   "position": {
                     "x": 103.236965,
                     "y": -76.054765
@@ -666,7 +1325,7 @@
               "objs": [
                 "7244e4945c5bd7f0"
               ],
-              "globalIndex": "err43",
+              "globalIndex": "err70",
               "pos": {
                 "x": 103.236965,
                 "y": -76.054765
@@ -680,7 +1339,7 @@
               "ruleName": "Common",
               "obj1": {
                 "typeName": "Track",
-                "suffix": "(LED_K): e273"
+                "suffix": "(LED_K): e397"
               },
               "isFree": false,
               "net": "LED_K",
@@ -691,13 +1350,13 @@
                   "type": "ConnectError"
                 },
                 "errData": {
-                  "globalIndex": "err44",
+                  "globalIndex": "err71",
                   "position": {
                     "x": 103.55110000000002,
                     "y": -83.9223
                   },
                   "name": "Common",
-                  "obj1": "6c5d08e46bfc3c1e",
+                  "obj1": "e6e25107aaf1febe",
                   "obj1Type": "Track",
                   "net": "LED_K",
                   "isFree": false,
@@ -705,13 +1364,13 @@
                     2
                   ],
                   "errorType": "No Connection",
-                  "obj1Suffix": "(LED_K): e273"
+                  "obj1Suffix": "(LED_K): e397"
                 }
               },
               "objs": [
-                "6c5d08e46bfc3c1e"
+                "e6e25107aaf1febe"
               ],
-              "globalIndex": "err44",
+              "globalIndex": "err71",
               "pos": {
                 "x": 103.55110000000002,
                 "y": -83.9223
@@ -736,7 +1395,7 @@
                   "type": "ConnectError"
                 },
                 "errData": {
-                  "globalIndex": "err45",
+                  "globalIndex": "err72",
                   "position": {
                     "x": 104.14495000000001,
                     "y": -84.61879
@@ -756,7 +1415,7 @@
               "objs": [
                 "6a580d54b0e9a186e22"
               ],
-              "globalIndex": "err45",
+              "globalIndex": "err72",
               "pos": {
                 "x": 104.14495000000001,
                 "y": -84.61879
@@ -781,7 +1440,7 @@
                   "type": "ConnectError"
                 },
                 "errData": {
-                  "globalIndex": "err46",
+                  "globalIndex": "err73",
                   "position": {
                     "x": 103.7424,
                     "y": -73.845875
@@ -801,7 +1460,7 @@
               "objs": [
                 "9dd3e29ff420a563"
               ],
-              "globalIndex": "err46",
+              "globalIndex": "err73",
               "pos": {
                 "x": 103.7424,
                 "y": -73.845875
@@ -826,7 +1485,7 @@
                   "type": "ConnectError"
                 },
                 "errData": {
-                  "globalIndex": "err47",
+                  "globalIndex": "err74",
                   "position": {
                     "x": 103.98122000000001,
                     "y": -82.26049
@@ -846,7 +1505,7 @@
               "objs": [
                 "4d5da1f95dd1197c"
               ],
-              "globalIndex": "err47",
+              "globalIndex": "err74",
               "pos": {
                 "x": 103.98122000000001,
                 "y": -82.26049
@@ -869,7 +1528,7 @@
               "ruleName": "Common",
               "obj1": {
                 "typeName": "Track",
-                "suffix": "(TIMER_RC): e303"
+                "suffix": "(TIMER_RC): e419"
               },
               "isFree": false,
               "net": "TIMER_RC",
@@ -880,13 +1539,13 @@
                   "type": "ConnectError"
                 },
                 "errData": {
-                  "globalIndex": "err48",
+                  "globalIndex": "err75",
                   "position": {
                     "x": 85.0472,
                     "y": -34.316
                   },
                   "name": "Common",
-                  "obj1": "942d1f6759b5a6c9",
+                  "obj1": "0634b688c30b4b51",
                   "obj1Type": "Track",
                   "net": "TIMER_RC",
                   "isFree": false,
@@ -894,13 +1553,13 @@
                     2
                   ],
                   "errorType": "No Connection",
-                  "obj1Suffix": "(TIMER_RC): e303"
+                  "obj1Suffix": "(TIMER_RC): e419"
                 }
               },
               "objs": [
-                "942d1f6759b5a6c9"
+                "0634b688c30b4b51"
               ],
-              "globalIndex": "err48",
+              "globalIndex": "err75",
               "pos": {
                 "x": 85.0472,
                 "y": -34.316
@@ -925,7 +1584,7 @@
                   "type": "ConnectError"
                 },
                 "errData": {
-                  "globalIndex": "err49",
+                  "globalIndex": "err76",
                   "position": {
                     "x": 84.81455,
                     "y": -23.691940000000002
@@ -945,100 +1604,10 @@
               "objs": [
                 "4680667baeaaaeade30"
               ],
-              "globalIndex": "err49",
+              "globalIndex": "err76",
               "pos": {
                 "x": 84.81455,
                 "y": -23.691940000000002
-              },
-              "parentId": "DRCTab|_|Errors|_|Connection Error|_|TIMER_RC"
-            },
-            {
-              "visible": true,
-              "errorType": "Connection Error",
-              "errorObjType": "Via",
-              "ruleName": "Common",
-              "obj1": {
-                "typeName": "Via",
-                "suffix": "(TIMER_RC): e25"
-              },
-              "isFree": false,
-              "net": "TIMER_RC",
-              "explanation": {
-                "str": "{obj1} is disconnected from other objects of the same network",
-                "param": {
-                  "obj1": "Object 1",
-                  "type": "ConnectError"
-                },
-                "errData": {
-                  "globalIndex": "err50",
-                  "position": {
-                    "x": 99.2204,
-                    "y": -57.5443
-                  },
-                  "name": "Common",
-                  "obj1": "4d57c4ecfecf2935",
-                  "obj1Type": "Via",
-                  "net": "TIMER_RC",
-                  "isFree": false,
-                  "layerIds": [
-                    12
-                  ],
-                  "errorType": "No Connection",
-                  "obj1Suffix": "(TIMER_RC): e25"
-                }
-              },
-              "objs": [
-                "4d57c4ecfecf2935"
-              ],
-              "globalIndex": "err50",
-              "pos": {
-                "x": 99.2204,
-                "y": -57.5443
-              },
-              "parentId": "DRCTab|_|Errors|_|Connection Error|_|TIMER_RC"
-            },
-            {
-              "visible": true,
-              "errorType": "Connection Error",
-              "errorObjType": "Teardrop",
-              "ruleName": "Common",
-              "obj1": {
-                "typeName": "Teardrop",
-                "suffix": "(TIMER_RC): e18"
-              },
-              "isFree": false,
-              "net": "TIMER_RC",
-              "explanation": {
-                "str": "{obj1} is disconnected from other objects of the same network",
-                "param": {
-                  "obj1": "Object 1",
-                  "type": "ConnectError"
-                },
-                "errData": {
-                  "globalIndex": "err51",
-                  "position": {
-                    "x": 98.50359,
-                    "y": -59.977090000000004
-                  },
-                  "name": "Common",
-                  "obj1": "b32c698440cbd0bc",
-                  "obj1Type": "Teardrop",
-                  "net": "TIMER_RC",
-                  "isFree": false,
-                  "layerIds": [
-                    1
-                  ],
-                  "errorType": "No Connection",
-                  "obj1Suffix": "(TIMER_RC): e18"
-                }
-              },
-              "objs": [
-                "b32c698440cbd0bc"
-              ],
-              "globalIndex": "err51",
-              "pos": {
-                "x": 98.50359,
-                "y": -59.977090000000004
               },
               "parentId": "DRCTab|_|Errors|_|Connection Error|_|TIMER_RC"
             },
@@ -1060,7 +1629,7 @@
                   "type": "ConnectError"
                 },
                 "errData": {
-                  "globalIndex": "err52",
+                  "globalIndex": "err77",
                   "position": {
                     "x": 87.47999,
                     "y": -87.53619
@@ -1080,7 +1649,7 @@
               "objs": [
                 "cd0f2b56c8319bc2"
               ],
-              "globalIndex": "err52",
+              "globalIndex": "err77",
               "pos": {
                 "x": 87.47999,
                 "y": -87.53619
@@ -1105,7 +1674,7 @@
                   "type": "ConnectError"
                 },
                 "errData": {
-                  "globalIndex": "err53",
+                  "globalIndex": "err78",
                   "position": {
                     "x": 89.41053,
                     "y": -88.25299999999999
@@ -1125,10 +1694,55 @@
               "objs": [
                 "42753d39067f54af"
               ],
-              "globalIndex": "err53",
+              "globalIndex": "err78",
               "pos": {
                 "x": 89.41053,
                 "y": -88.25299999999999
+              },
+              "parentId": "DRCTab|_|Errors|_|Connection Error|_|TIMER_RC"
+            },
+            {
+              "visible": true,
+              "errorType": "Connection Error",
+              "errorObjType": "Teardrop",
+              "ruleName": "Common",
+              "obj1": {
+                "typeName": "Teardrop",
+                "suffix": "(TIMER_RC): e18"
+              },
+              "isFree": false,
+              "net": "TIMER_RC",
+              "explanation": {
+                "str": "{obj1} is disconnected from other objects of the same network",
+                "param": {
+                  "obj1": "Object 1",
+                  "type": "ConnectError"
+                },
+                "errData": {
+                  "globalIndex": "err79",
+                  "position": {
+                    "x": 98.50359,
+                    "y": -59.977090000000004
+                  },
+                  "name": "Common",
+                  "obj1": "b32c698440cbd0bc",
+                  "obj1Type": "Teardrop",
+                  "net": "TIMER_RC",
+                  "isFree": false,
+                  "layerIds": [
+                    1
+                  ],
+                  "errorType": "No Connection",
+                  "obj1Suffix": "(TIMER_RC): e18"
+                }
+              },
+              "objs": [
+                "b32c698440cbd0bc"
+              ],
+              "globalIndex": "err79",
+              "pos": {
+                "x": 98.50359,
+                "y": -59.977090000000004
               },
               "parentId": "DRCTab|_|Errors|_|Connection Error|_|TIMER_RC"
             },
@@ -1150,7 +1764,7 @@
                   "type": "ConnectError"
                 },
                 "errData": {
-                  "globalIndex": "err54",
+                  "globalIndex": "err80",
                   "position": {
                     "x": 99.937205,
                     "y": -61.41072
@@ -1170,10 +1784,55 @@
               "objs": [
                 "901964700e6e0f41"
               ],
-              "globalIndex": "err54",
+              "globalIndex": "err80",
               "pos": {
                 "x": 99.937205,
                 "y": -61.41072
+              },
+              "parentId": "DRCTab|_|Errors|_|Connection Error|_|TIMER_RC"
+            },
+            {
+              "visible": true,
+              "errorType": "Connection Error",
+              "errorObjType": "Via",
+              "ruleName": "Common",
+              "obj1": {
+                "typeName": "Via",
+                "suffix": "(TIMER_RC): e36"
+              },
+              "isFree": false,
+              "net": "TIMER_RC",
+              "explanation": {
+                "str": "{obj1} is disconnected from other objects of the same network",
+                "param": {
+                  "obj1": "Object 1",
+                  "type": "ConnectError"
+                },
+                "errData": {
+                  "globalIndex": "err81",
+                  "position": {
+                    "x": 103.94480000000001,
+                    "y": -76.442
+                  },
+                  "name": "Common",
+                  "obj1": "22fcf0b887cb7dfb",
+                  "obj1Type": "Via",
+                  "net": "TIMER_RC",
+                  "isFree": false,
+                  "layerIds": [
+                    12
+                  ],
+                  "errorType": "No Connection",
+                  "obj1Suffix": "(TIMER_RC): e36"
+                }
+              },
+              "objs": [
+                "22fcf0b887cb7dfb"
+              ],
+              "globalIndex": "err81",
+              "pos": {
+                "x": 103.94480000000001,
+                "y": -76.442
               },
               "parentId": "DRCTab|_|Errors|_|Connection Error|_|TIMER_RC"
             }
@@ -1181,105 +1840,6 @@
           "doNotTranslate": true,
           "count": 7,
           "title": "TIMER_RC (7)",
-          "visible": true
-        },
-        {
-          "name": "GND",
-          "list": [
-            {
-              "visible": true,
-              "errorType": "Connection Error",
-              "errorObjType": "Teardrop",
-              "ruleName": "Common",
-              "obj1": {
-                "typeName": "Teardrop",
-                "suffix": "(GND): e57"
-              },
-              "isFree": false,
-              "net": "GND",
-              "explanation": {
-                "str": "{obj1} is disconnected from other objects of the same network",
-                "param": {
-                  "obj1": "Object 1",
-                  "type": "ConnectError"
-                },
-                "errData": {
-                  "globalIndex": "err55",
-                  "position": {
-                    "x": 56.6239,
-                    "y": -81.06064
-                  },
-                  "name": "Common",
-                  "obj1": "cde1379cc8bc70db",
-                  "obj1Type": "Teardrop",
-                  "net": "GND",
-                  "isFree": false,
-                  "layerIds": [
-                    1
-                  ],
-                  "errorType": "No Connection",
-                  "obj1Suffix": "(GND): e57"
-                }
-              },
-              "objs": [
-                "cde1379cc8bc70db"
-              ],
-              "globalIndex": "err55",
-              "pos": {
-                "x": 56.6239,
-                "y": -81.06064
-              },
-              "parentId": "DRCTab|_|Errors|_|Connection Error|_|GND"
-            },
-            {
-              "visible": true,
-              "errorType": "Connection Error",
-              "errorObjType": "SMD Pad",
-              "ruleName": "Common",
-              "obj1": {
-                "typeName": "SMD Pad",
-                "suffix": "(GND): e3e35"
-              },
-              "isFree": false,
-              "net": "GND",
-              "explanation": {
-                "str": "{obj1} is disconnected from other objects of the same network",
-                "param": {
-                  "obj1": "Object 1",
-                  "type": "ConnectError"
-                },
-                "errData": {
-                  "globalIndex": "err56",
-                  "position": {
-                    "x": 6.8019500000000015,
-                    "y": -72.71224
-                  },
-                  "name": "Common",
-                  "obj1": "e83f19b339a75b73e35",
-                  "obj1Type": "SMD Pad",
-                  "net": "GND",
-                  "isFree": false,
-                  "layerIds": [
-                    1
-                  ],
-                  "errorType": "No Connection",
-                  "obj1Suffix": "(GND): e3e35"
-                }
-              },
-              "objs": [
-                "e83f19b339a75b73e35"
-              ],
-              "globalIndex": "err56",
-              "pos": {
-                "x": 6.8019500000000015,
-                "y": -72.71224
-              },
-              "parentId": "DRCTab|_|Errors|_|Connection Error|_|GND"
-            }
-          ],
-          "doNotTranslate": true,
-          "count": 2,
-          "title": "GND (2)",
           "visible": true
         },
         {
@@ -1292,7 +1852,7 @@
               "ruleName": "Common",
               "obj1": {
                 "typeName": "Track",
-                "suffix": "(+5V): e233"
+                "suffix": "(+5V): e358"
               },
               "isFree": false,
               "net": "+5V",
@@ -1303,13 +1863,13 @@
                   "type": "ConnectError"
                 },
                 "errData": {
-                  "globalIndex": "err57",
+                  "globalIndex": "err82",
                   "position": {
                     "x": 94.8897,
                     "y": -46.126999999999995
                   },
                   "name": "Common",
-                  "obj1": "c3f2d207529cda24",
+                  "obj1": "480712a9d967c61c",
                   "obj1Type": "Track",
                   "net": "+5V",
                   "isFree": false,
@@ -1317,13 +1877,13 @@
                     2
                   ],
                   "errorType": "No Connection",
-                  "obj1Suffix": "(+5V): e233"
+                  "obj1Suffix": "(+5V): e358"
                 }
               },
               "objs": [
-                "c3f2d207529cda24"
+                "480712a9d967c61c"
               ],
-              "globalIndex": "err57",
+              "globalIndex": "err82",
               "pos": {
                 "x": 94.8897,
                 "y": -46.126999999999995
@@ -1348,7 +1908,7 @@
                   "type": "ConnectError"
                 },
                 "errData": {
-                  "globalIndex": "err58",
+                  "globalIndex": "err83",
                   "position": {
                     "x": 94.81455,
                     "y": -45.48594
@@ -1368,7 +1928,7 @@
               "objs": [
                 "4680667baeaaaeade28"
               ],
-              "globalIndex": "err58",
+              "globalIndex": "err83",
               "pos": {
                 "x": 94.81455,
                 "y": -45.48594
@@ -1383,10 +1943,10 @@
         }
       ],
       "visible": true,
-      "count": 19,
+      "count": 17,
       "title": [
         "Connection Error",
-        "(19)"
+        "(17)"
       ]
     }
   ]

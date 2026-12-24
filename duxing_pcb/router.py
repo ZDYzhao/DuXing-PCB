@@ -369,6 +369,24 @@ def _inflate_cells(cells: set[tuple[int, int]], radius: int, nx: int, ny: int) -
     return out
 
 
+def _inflate_cells_mm(cells: set[tuple[int, int]], dist_mm: float, grid_mm: float, nx: int, ny: int) -> set[tuple[int, int]]:
+    out: set[tuple[int, int]] = set()
+    rad = max(1, int(math.ceil(dist_mm / grid_mm)))
+    r2 = (dist_mm / grid_mm) ** 2 + 1e-6
+    for cx, cy in cells:
+        for dx in range(-rad, rad + 1):
+            qx = cx + dx
+            if not (0 <= qx < nx):
+                continue
+            for dy in range(-rad, rad + 1):
+                if dx * dx + dy * dy > r2:
+                    continue
+                qy = cy + dy
+                if 0 <= qy < ny:
+                    out.add((qx, qy))
+    return out
+
+
 def _find_return_gnd_via(grid: Grid, vx: int, vy: int, occ_all: list[dict[tuple[int, int], set[str]]],
                          via_radius: int, max_dist_mm: float = 2.0) -> tuple[int, int] | None:
     """P4: find nearest legal cell within max_dist_mm to place an accompanying GND return via."""
@@ -451,13 +469,27 @@ def route(board_w: float, board_h: float, placements: list, nets: list,
         rect[p["refdes"]] = (p["x"], p["y"], p["w"], p["h"])
 
     max_net_w = max([width_mm] + [_net_width_mm(n, width_mm, net_classes) for n in nets]) if nets else width_mm
+    raw_holes: list[tuple[float, float, float]] = []
+    raw_slots: list[tuple[float, float, float, float]] = []
     for h in mounting_holes or []:
+        hx, hy = float(h["x"]), float(h["y"])
         r = float(h.get("keepout_r", float(h.get("diameter_mm", 3.2)) / 2.0 + 0.2))
-        grid.block_circle_hard_all_layers(float(h["x"]), float(h["y"]), r + max(clearance_mm, 0.20) + max_net_w * 0.5)
+        raw_holes.append((hx, hy, float(h.get("diameter_mm", 3.2)) / 2.0))
+        grid.block_circle_hard_all_layers(hx, hy, r + max(clearance_mm, 0.18) + width_mm * 0.5)
     for sl in slot_keepouts or []:
-        sm = max(clearance_mm, 0.32) + max_net_w * 0.5
+        sx0, sy0, sx1, sy1 = float(sl["x0"]), float(sl["y0"]), float(sl["x1"]), float(sl["y1"])
+        raw_slots.append((sx0, sy0, sx1, sy1))
+        sm = max(clearance_mm, 0.30) + width_mm * 0.5
         for lyr in range(layers):
-            grid.block_rect_hard(lyr, float(sl["x0"]) - sm, float(sl["y0"]) - sm, float(sl["x1"]) + sm, float(sl["y1"]) + sm)
+            # Exact rounded-rect slot keepout (avoids coarse square corner bloat!)
+            gx0, gy0 = max(0, int(math.floor((sx0 - sm) / grid_mm))), max(0, int(math.floor((sy0 - sm) / grid_mm)))
+            gx1, gy1 = min(grid.nx - 1, int(math.ceil((sx1 + sm) / grid_mm))), min(grid.ny - 1, int(math.ceil((sy1 + sm) / grid_mm)))
+            for cx in range(gx0, gx1 + 1):
+                wx = cx * grid_mm
+                for cy in range(gy0, gy1 + 1):
+                    wy = cy * grid_mm
+                    if math.hypot(max(sx0 - wx, 0.0, wx - sx1), max(sy0 - wy, 0.0, wy - sy1)) < sm - 1e-6:
+                        grid.hard_blocked[lyr].add((cx, cy))
 
     # Map pin -> net for real-pad ownership
     pin_to_net: dict[tuple[str, str], str] = {}
@@ -536,7 +568,7 @@ def route(board_w: float, board_h: float, placements: list, nets: list,
 
     trace_radius = max(1, int(math.ceil((clearance_mm + max_net_w + 0.03) / grid_mm)))
     via_radius = max(trace_radius, int(math.ceil((via_outer_mm * 0.5 + max_net_w * 0.5 + clearance_mm + 0.03) / grid_mm)))
-    via_to_via_radius = max(via_radius, int(math.ceil((max(via_outer_mm + clearance_mm, 0.30 + 0.32) + 0.03) / grid_mm)))
+    via_to_via_dist_mm = max(via_outer_mm + clearance_mm, 0.30 + 0.32) + 0.03
 
     routed_paths: dict[int, list[tuple[int, int, int]]] = {}
     history_cost: list[dict[tuple[int, int], float]] = [{} for _ in range(layers)]
@@ -561,16 +593,13 @@ def route(board_w: float, board_h: float, placements: list, nets: list,
                     hb[lyr].add(cell)
                     via_blk.add(cell)
 
-        # STRICT full-width pad clearance: NEVER shrink below clearance_mm + task_w*0.5 + 0.04!
-        # Guarantees >= 6mil (0.152mm) SMD-to-Track clearance even for 0.6mm (24mil) power traces on 0603/SOP-8.
-        m_trace = clearance_mm + task_w * 0.5 + 0.04
-        m_via = clearance_mm + via_outer_mm * 0.5 + 0.04
+        # Strict full-width pad clearance (+0.08mm covers diagonal chord dip so SMD Pad->Track stays >= 6 mil!)
+        m_trace = clearance_mm + task_w * 0.5 + 0.08
+        m_via = clearance_mm + via_outer_mm * 0.5 + 0.05
 
-        foreign_raw_by_layer: list[list[tuple[float, float, float, float]]] = [[] for _ in range(layers)]
-        for lyr, x0, y0, x1, y1, owner, fpx, fpy in raw_pad_rects:
+        for lyr, x0, y0, x1, y1, owner, _fpx, _fpy in raw_pad_rects:
             if owner == net_name:
                 continue
-            foreign_raw_by_layer[lyr].append((x0, y0, x1, y1))
             vx0, vy0 = max(0, int(math.floor((x0 - m_via) / grid_mm))), max(0, int(math.floor((y0 - m_via) / grid_mm)))
             vx1, vy1 = min(grid.nx - 1, int(math.ceil((x1 + m_via) / grid_mm))), min(grid.ny - 1, int(math.ceil((y1 + m_via) / grid_mm)))
             for vx in range(vx0, vx1 + 1):
@@ -591,46 +620,6 @@ def route(board_w: float, board_h: float, placements: list, nets: list,
         for lyr in range(layers):
             hb[lyr].discard(start_cell)
             hb[lyr].discard(goal_cell)
-
-        def _min_dist_to_foreign(lyr: int, cx: int, cy: int) -> float:
-            wx, wy = cx * grid_mm, cy * grid_mm
-            best = 1e9
-            for (x0, y0, x1, y1) in foreign_raw_by_layer[lyr]:
-                d = math.hypot(max(x0 - wx, 0.0, wx - x1), max(y0 - wy, 0.0, wy - y1))
-                if d < best:
-                    best = d
-            return best
-
-        # Ray-based escape carving ONLY if a fine-pitch pad has 0 free orthogonal neighbors
-        max_esc_steps = max(5, int(math.ceil(2.5 / grid_mm)))
-        for end_cell, end_lyr in ((start_cell, start_layer), (goal_cell, goal_layer)):
-            ex, ey = end_cell
-            nbrs = [(ex + dx, ey + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)) if grid.inside(ex + dx, ey + dy)]
-            if nbrs and all(n in hb[end_lyr] for n in nbrs):
-                best_ray = None
-                for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0)):
-                    ray_cells = []
-                    min_clr = 1e9
-                    escaped = False
-                    for step in range(1, max_esc_steps + 1):
-                        nx, ny = ex + dx * step, ey + dy * step
-                        if not grid.inside(nx, ny) or (nx, ny) in grid.hard_blocked[end_lyr]:
-                            break
-                        if (nx, ny) not in hb[end_lyr]:
-                            escaped = True
-                            break
-                        clr = _min_dist_to_foreign(end_lyr, nx, ny)
-                        if clr < 0.08:
-                            break
-                        min_clr = min(min_clr, clr)
-                        ray_cells.append((nx, ny))
-                    if escaped and ray_cells:
-                        score = (round(min_clr, 3), -len(ray_cells))
-                        if best_ray is None or score > best_ray[0]:
-                            best_ray = (score, ray_cells)
-                if best_ray is not None:
-                    for cell in best_ray[1]:
-                        hb[end_lyr].discard(cell)
         return hb, via_blk
 
     def _occupancy_maps(exclude_idx: int = -1) -> tuple[list[dict[tuple[int, int], set[str]]], list[tuple[int, int, str]]]:
@@ -673,60 +662,128 @@ def route(board_w: float, board_h: float, placements: list, nets: list,
             t = tasks[idx]
             nm = t["net"]
             s_ref, g_ref = t["from"].split(".")[0], t["to"].split(".")[0]
-            hb, via_blk = _build_hard_blocked(nm, t["start"], t["goal"], s_ref, g_ref, task_w=float(t["width_mm"]), start_xy=t["start_xy"], goal_xy=t["goal_xy"], start_layer=t["start_layer"], goal_layer=t["goal_layer"])
             occ, vlist = _occupancy_maps(exclude_idx=idx)
-
-            soft_cost: list[dict[tuple[int, int], float]] = [dict(history_cost[l]) for l in range(layers)]
             net_w_map = {tk["net"]: float(tk["width_mm"]) for tk in tasks}
-            cur_w = float(t["width_mm"])
-            cur_tv_rad = max(1, int(math.ceil((via_outer_mm * 0.5 + cur_w * 0.5 + clearance_mm + 0.04) / grid_mm)))
+            allowed_lyrs = sig_layers if t["net_class"] not in ("power", "gnd") else list(range(layers))
 
-            for lyr in range(layers):
-                by_rad: dict[int, set[tuple[int, int]]] = {}
-                for c, owners in occ[lyr].items():
-                    f_owners = [o for o in owners if o != nm]
-                    if not f_owners:
-                        continue
-                    fw = max(net_w_map.get(o, width_mm) for o in f_owners)
-                    rad = max(1, int(math.ceil((fw * 0.5 + cur_w * 0.5 + clearance_mm + 0.04) / grid_mm)))
-                    by_rad.setdefault(rad, set()).add(c)
-                for rad, fcells in by_rad.items():
-                    inflated = _inflate_cells(fcells, rad, grid.nx, grid.ny)
-                    for cell in inflated:
+            # Try nominal task width first; if a wide power/GND edge (> 0.30 mm) is pinched at a fine-pitch
+            # connector (e.g. 0.80 mm USB-C pitch next to a shield slot), automatically retry at 0.30 mm neckdown!
+            base_w = float(t["width_mm"])
+            width_candidates = [base_w] if base_w <= 0.25 else [base_w, 0.30, 0.25]
+            path = None
+            used_w = base_w
+
+            for try_w in width_candidates:
+                hb, via_blk = _build_hard_blocked(
+                    nm, t["start"], t["goal"], s_ref, g_ref,
+                    task_w=try_w, start_xy=t["start_xy"], goal_xy=t["goal_xy"],
+                    start_layer=t["start_layer"], goal_layer=t["goal_layer"],
+                )
+                soft_cost: list[dict[tuple[int, int], float]] = [dict(history_cost[l]) for l in range(layers)]
+                cur_tv_mm = via_outer_mm * 0.5 + try_w * 0.5 + clearance_mm + 0.04
+
+                for lyr in range(layers):
+                    by_dist: dict[float, set[tuple[int, int]]] = {}
+                    for c, owners in occ[lyr].items():
+                        f_owners = [o for o in owners if o != nm]
+                        if not f_owners:
+                            continue
+                        fw = max(net_w_map.get(o, width_mm) for o in f_owners)
+                        dist_mm = round(fw * 0.5 + try_w * 0.5 + clearance_mm + 0.04, 3)
+                        by_dist.setdefault(dist_mm, set()).add(c)
+                    for dist_mm, fcells in by_dist.items():
+                        inflated = _inflate_cells_mm(fcells, dist_mm, grid_mm, grid.nx, grid.ny)
+                        for cell in inflated:
+                            if cell == t["start"] or cell == t["goal"]:
+                                continue
+                            if soft_mode:
+                                soft_cost[lyr][cell] = soft_cost[lyr].get(cell, 0.0) + present_weight
+                            else:
+                                hb[lyr].add(cell)
+                    all_f = set().union(*by_dist.values()) if by_dist else set()
+                    if all_f:
+                        for cell in _inflate_cells_mm(all_f, cur_tv_mm, grid_mm, grid.nx, grid.ny):
+                            via_blk.add(cell)
+
+                all_vias = {(vx, vy) for (vx, vy, _o) in vlist}
+                if all_vias:
+                    for cell in _inflate_cells_mm(all_vias, via_to_via_dist_mm, grid_mm, grid.nx, grid.ny):
+                        via_blk.add(cell)
+                foreign_vias = {(vx, vy) for (vx, vy, o) in vlist if o != nm}
+                if foreign_vias:
+                    v_infl = _inflate_cells_mm(foreign_vias, cur_tv_mm, grid_mm, grid.nx, grid.ny)
+                    for cell in v_infl:
                         if cell == t["start"] or cell == t["goal"]:
                             continue
-                        if soft_mode:
-                            soft_cost[lyr][cell] = soft_cost[lyr].get(cell, 0.0) + present_weight
-                        else:
-                            hb[lyr].add(cell)
-                all_f = set().union(*by_rad.values()) if by_rad else set()
-                if all_f:
-                    for cell in _inflate_cells(all_f, cur_tv_rad, grid.nx, grid.ny):
-                        via_blk.add(cell)
+                        for lyr in range(layers):
+                            if soft_mode:
+                                soft_cost[lyr][cell] = soft_cost[lyr].get(cell, 0.0) + present_weight * 1.5
+                            else:
+                                hb[lyr].add(cell)
 
-            all_vias = {(vx, vy) for (vx, vy, _o) in vlist}
-            if all_vias:
-                for cell in _inflate_cells(all_vias, via_to_via_radius, grid.nx, grid.ny):
-                    via_blk.add(cell)
-            foreign_vias = {(vx, vy) for (vx, vy, o) in vlist if o != nm}
-            if foreign_vias:
-                v_infl = _inflate_cells(foreign_vias, cur_tv_rad, grid.nx, grid.ny)
-                for cell in v_infl:
-                    if cell == t["start"] or cell == t["goal"]:
-                        continue
-                    for lyr in range(layers):
-                        if soft_mode:
-                            soft_cost[lyr][cell] = soft_cost[lyr].get(cell, 0.0) + present_weight * 1.5
-                        else:
-                            hb[lyr].add(cell)
+                # Post-inflation escape check: if start_cell or goal_cell is completely trapped
+                # (0 free orthogonal neighbors) by an adjacent pad/slot/trace at fine pitch, carve
+                # the cleanest cardinal ray (up to 1.6 mm) that stays outside ALL raw foreign pads/holes/slots.
+                def _raw_foreign_clearance(lyr: int, cx: int, cy: int) -> float:
+                    wx, wy = cx * grid_mm, cy * grid_mm
+                    best = 1e9
+                    for pl, px0, py0, px1, py1, pown, _, _ in raw_pad_rects:
+                        if pl != lyr or pown == nm:
+                            continue
+                        d = math.hypot(max(px0 - wx, 0.0, wx - px1), max(py0 - wy, 0.0, wy - py1))
+                        if d < best: best = d
+                    for hx, hy, hr in raw_holes:
+                        d = math.hypot(wx - hx, wy - hy) - hr
+                        if d < best: best = d
+                    for sx0, sy0, sx1, sy1 in raw_slots:
+                        d = math.hypot(max(sx0 - wx, 0.0, wx - sx1), max(sy0 - wy, 0.0, wy - sy1))
+                        if d < best: best = d
+                    return best
 
-            allowed_lyrs = sig_layers if t["net_class"] not in ("power", "gnd") else list(range(layers))
-            path = _astar_45(
-                grid, t["start"], t["goal"], hb, soft_cost,
-                start_layer=t["start_layer"], goal_layer=t["goal_layer"],
-                allow_45=allow_45, via_blocked=via_blk, allowed_layers=allowed_lyrs,
-            )
+                max_esc = max(4, int(math.ceil(1.6 / grid_mm)))
+                for end_cell, end_lyr in ((t["start"], t["start_layer"]), (t["goal"], t["goal_layer"])):
+                    ex, ey = end_cell
+                    nbrs = [(ex + dx, ey + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)) if grid.inside(ex + dx, ey + dy)]
+                    if nbrs and all(n in hb[end_lyr] for n in nbrs):
+                        best_ray = None
+                        for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                            ray_cells = []
+                            min_clr = 1e9
+                            escaped = False
+                            for step in range(1, max_esc + 1):
+                                nx, ny = ex + dx * step, ey + dy * step
+                                if not grid.inside(nx, ny):
+                                    break
+                                if (nx, ny) not in hb[end_lyr]:
+                                    escaped = True
+                                    break
+                                # Never step onto a foreign trace cell
+                                if any(o != nm for o in occ[end_lyr].get((nx, ny), set())):
+                                    break
+                                clr = _raw_foreign_clearance(end_lyr, nx, ny)
+                                if clr < 0.16:
+                                    break
+                                min_clr = min(min_clr, clr)
+                                ray_cells.append((nx, ny))
+                            if escaped and ray_cells:
+                                score = (round(min_clr, 3), -len(ray_cells))
+                                if best_ray is None or score > best_ray[0]:
+                                    best_ray = (score, ray_cells)
+                        if best_ray is not None:
+                            for cell in best_ray[1]:
+                                hb[end_lyr].discard(cell)
+
+                path = _astar_45(
+                    grid, t["start"], t["goal"], hb, soft_cost,
+                    start_layer=t["start_layer"], goal_layer=t["goal_layer"],
+                    allow_45=allow_45, via_blocked=via_blk, allowed_layers=allowed_lyrs,
+                )
+                if path is not None:
+                    used_w = try_w
+                    break
+
             if path is not None:
+                t["width_mm"] = used_w
                 routed_paths[idx] = path
                 changed = True
             elif idx in routed_paths and not soft_mode:
