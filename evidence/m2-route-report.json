@@ -10,6 +10,8 @@
   ],
   "clearedRouting": true,
   "slotsDetected": 0,
+  "drcFeedbackRetries": 1,
+  "drcFeedbackKeepouts": 1,
   "fillsDetected": 0,
   "commandGroupCommitted": true,
   "cleanedPrior": {
@@ -43,8 +45,8 @@
     ],
     "fallback_to_autorouting": [],
     "unrouted_edges": [],
-    "tracks_written": 66,
-    "vias_written": 6
+    "tracks_written": 71,
+    "vias_written": 8
   },
   "autoRouteNets": [
     "LED_DRV",
@@ -62,7 +64,7 @@
       "TIMER_OUT",
       "TIMER_RC"
     ],
-    "duration": 173
+    "duration": 199
   },
   "fallbackWritten": {
     "tracks": 50,
@@ -71,9 +73,9 @@
   "diskPersist": {
     "files": 1,
     "path": "E:\\Documents\\LCEDA-Pro\\projects\\DUXING-M2-CLEAN-1225023708\\pcb\\pcb1.epcb2",
-    "size": 377453,
-    "lines": 364,
-    "vias": 39
+    "size": 401400,
+    "lines": 617,
+    "vias": 69
   },
   "drcGuard": {
     "passed": true,
@@ -81,18 +83,14 @@
     "actual_sha256": "67e6e20eaf033633cc442b2c295ed94ef4153293e78dd80b7472438dbae72c99",
     "violations": []
   },
-  "drcPassed": false,
+  "drcPassed": true,
   "drcSummary": {
-    "total_violations": 2,
-    "design_violations": 2,
+    "total_violations": 0,
+    "design_violations": 0,
     "connection_errors": 0,
     "same_footprint_library_defects": 0,
-    "by_category": {
-      "Clearance Error": 2
-    },
-    "by_subcategory": {
-      "Clearance Error / Slot Region to Track": 2
-    }
+    "by_category": {},
+    "by_subcategory": {}
   },
   "drcOut": "evidence/m2-drc-report.json",
   "errors": []

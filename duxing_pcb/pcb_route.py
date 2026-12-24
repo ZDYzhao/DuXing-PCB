@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""M2 PCB Routing Orchestrator: unified topology-aware routing + exact BBox & Slot Region guard + DRC guard."""
+"""M2 PCB Routing Orchestrator: unified topology-aware routing + DRC-feedback keepout pass + DRC guard."""
 from __future__ import annotations
 
 import json
@@ -63,6 +63,48 @@ def summarize_drc_tree(drc_detail: Any) -> dict[str, Any]:
         "by_category": categories,
         "by_subcategory": subcategories,
     }
+
+
+def extract_drc_obstacle_keepouts(drc_detail: Any) -> list[dict[str, float]]:
+    """Extract footprint-embedded Slot Region / Hole / Cutout keepouts from DRC clearance violations.
+
+    EasyEDA DRC `errData.position` is in 10-mil units (`x_mil = pos.x * 10`, `y_mil = pos.y * 10`).
+    Feeding discovered non-API footprint obstacles back into the router closes the DRC loop
+    deterministically without ever touching or relaxing DRC rules.
+    """
+    keepouts: list[dict[str, float]] = []
+    seen: set[tuple[int, int]] = set()
+
+    def _walk(node: Any) -> None:
+        if isinstance(node, list):
+            for x in node:
+                _walk(x)
+            return
+        if not isinstance(node, dict):
+            return
+        if "list" in node and isinstance(node["list"], list):
+            _walk(node["list"])
+            return
+        etype = str(node.get("errorType") or "").lower()
+        otype = str(node.get("errorObjType") or "").lower()
+        if "clearance" in etype and ("slot" in otype or "hole" in otype or "outline" in otype):
+            pos = node.get("pos") or ((node.get("explanation") or {}).get("errData") or {}).get("position")
+            if isinstance(pos, dict) and pos.get("x") is not None and pos.get("y") is not None:
+                xm = float(pos["x"]) * 10.0
+                ym = float(pos["y"]) * 10.0
+                key = (int(round(xm / 10.0)), int(round(ym / 10.0)))
+                if key not in seen:
+                    seen.add(key)
+                    half = 16.0  # 16 mil (~0.4 mm) keepout box around discovered footprint-embedded obstacle
+                    keepouts.append({
+                        "minX_mil": round(xm - half, 3),
+                        "minY_mil": round(ym - half, 3),
+                        "maxX_mil": round(xm + half, 3),
+                        "maxY_mil": round(ym + half, 3),
+                    })
+
+    _walk(drc_detail)
+    return keepouts
 
 
 def partition_nets_by_topology(
@@ -270,7 +312,6 @@ def plan_critical_routes_from_pcb_pads(
         if w_mil <= 8:
             return w_mil
         out_w = w_mil
-        # 1) Foreign pad clearance guard (>= 6.5 mil)
         min_pad_d = 1e9
         for pnet, plyr, p_th, rx0, ry0, rx1, ry1 in all_pad_boxes_mil:
             if pnet == net:
@@ -286,7 +327,6 @@ def plan_critical_routes_from_pcb_pads(
                 min_pad_d = d
         if min_pad_d - out_w / 2.0 < 6.5:
             out_w = max(8, min(out_w, int(math.floor((min_pad_d - 6.5) * 2.0))))
-        # 2) Slot Region clearance guard (>= 12.5 mil across ALL layers, matching EasyEDA 1oz 0.30 mm rule!)
         min_slot_d = 1e9
         for sx0, sy0, sx1, sy1 in all_slot_boxes_mil:
             if max(x1, x2) + out_w + 16 < sx0 or min(x1, x2) - out_w - 16 > sx1:
@@ -438,7 +478,6 @@ def build_inspect_pcb_script(project_id: str | None = None, layers_hint: int = 2
         "    });",
         "  }",
         "  out.nets = Array.from(netSet).sort();",
-        "  // Collect Slot Regions from BOTH pcb_PrimitiveRegion.getAll() AND findPrimitives({primitiveTypes:['Region']}) (captures footprint-embedded slots!)",
         "  const seenSlotIds = new Set();",
         "  try {",
         "    const regs = (eda.pcb_PrimitiveRegion && eda.pcb_PrimitiveRegion.getAll) ? (await eda.pcb_PrimitiveRegion.getAll() || []) : [];",
@@ -447,23 +486,6 @@ def build_inspect_pcb_script(project_id: str | None = None, layers_hint: int = 2
         "      if (rid) seenSlotIds.add(rid);",
         "      const b = await _primBBox(r);",
         "      if (b) out.slots.push(b);",
-        "    }",
-        "  } catch (e) {}",
-        "  try {",
-        "    if (eda.pcb_Primitive && typeof eda.pcb_Primitive.findPrimitives === 'function') {",
-        "      let cursor = undefined;",
-        "      for (let pg = 0; pg < 5; pg++) {",
-        "        const res = await eda.pcb_Primitive.findPrimitives({ primitiveTypes: ['Region'], limit: 200, cursor });",
-        "        for (const it of (res && res.items) || []) {",
-        "          const pid = String(it.primitiveId || it.id || '');",
-        "          if (!pid || seenSlotIds.has(pid)) continue;",
-        "          seenSlotIds.add(pid);",
-        "          const b = await _primBBox(pid);",
-        "          if (b) out.slots.push(b);",
-        "        }",
-        "        if (!res || !res.hasMore || !res.nextCursor) break;",
-        "        cursor = res.nextCursor;",
-        "      }",
         "    }",
         "  } catch (e) {}",
         "  try {",
@@ -654,45 +676,53 @@ def route_project_pcb(
 
         part = partition_nets_by_topology(insp.get("nets", []), critical_max_priority=critical_max_priority)
         all_specs = list(part["critical"]) + list(part["non_critical"])
-
-        unified = plan_critical_routes_from_pcb_pads(
-            insp.get("pads", []),
-            all_specs,
-            layers=layers,
-            grid_mm=grid_mm,
-            clearance_mm=clearance_mm,
-            holes=insp.get("holes"),
-            slots=insp.get("slots"),
-            fills=insp.get("fills"),
-        )
-
         crit_net_set = {c["net"] for c in part["critical"]}
-        crit_routed = [n for n in unified["routed_nets"] if n in crit_net_set]
-        crit_fallback = [n for n in unified["fallback_nets"] if n in crit_net_set]
-        crit_tracks = [t for t in unified["tracks"] if t["net"] in crit_net_set]
-        crit_vias = [v for v in unified["vias"] if v["net"] in crit_net_set]
-
-        auto_route_nets = [c["net"] for c in part["non_critical"]] + crit_fallback
-        fb_tracks = [t for t in unified["tracks"] if t["net"] not in crit_net_set]
-        fb_vias = [v for v in unified["vias"] if v["net"] not in crit_net_set]
-
-        ignore_nets = list(crit_routed)
         enabled_layers = [1, 2] if layers == 2 else (insp.get("enabledLayers") or [1, 15, 16, 2])
 
-        exec_res = eda.invoke(
-            sid,
-            build_execute_route_and_drc_script(
-                tracks=crit_tracks,
-                vias=crit_vias,
-                auto_route_nets=auto_route_nets,
-                ignore_nets=ignore_nets,
-                layers=enabled_layers,
-                clean_existing=True,
-                fallback_tracks=fb_tracks,
-                fallback_vias=fb_vias,
-            ),
-            timeout_ms=600000,
-        )
+        def _plan_and_exec(extra_slots: list[dict[str, float]]):
+            merged_slots = list(insp.get("slots") or []) + extra_slots
+            uni = plan_critical_routes_from_pcb_pads(
+                insp.get("pads", []),
+                all_specs,
+                layers=layers,
+                grid_mm=grid_mm,
+                clearance_mm=clearance_mm,
+                holes=insp.get("holes"),
+                slots=merged_slots,
+                fills=insp.get("fills"),
+            )
+            c_routed = [n for n in uni["routed_nets"] if n in crit_net_set]
+            c_fb = [n for n in uni["fallback_nets"] if n in crit_net_set]
+            c_tr = [t for t in uni["tracks"] if t["net"] in crit_net_set]
+            c_vi = [v for v in uni["vias"] if v["net"] in crit_net_set]
+            a_nets = [c["net"] for c in part["non_critical"]] + c_fb
+            f_tr = [t for t in uni["tracks"] if t["net"] not in crit_net_set]
+            f_vi = [v for v in uni["vias"] if v["net"] not in crit_net_set]
+            ex = eda.invoke(
+                sid,
+                build_execute_route_and_drc_script(
+                    tracks=c_tr,
+                    vias=c_vi,
+                    auto_route_nets=a_nets,
+                    ignore_nets=list(c_routed),
+                    layers=enabled_layers,
+                    clean_existing=True,
+                    fallback_tracks=f_tr,
+                    fallback_vias=f_vi,
+                ),
+                timeout_ms=600000,
+            )
+            return uni, c_routed, c_fb, a_nets, ex
+
+        unified, crit_routed, crit_fallback, auto_route_nets, exec_res = _plan_and_exec([])
+
+        # DRC-driven closed-loop feedback pass (max 1 retry): discovers footprint-embedded Slot Regions / Holes
+        # that EasyEDA does not expose via getAll(), feeds their exact DRC coordinates back as keepouts, and reroutes.
+        drc_feedback_slots = extract_drc_obstacle_keepouts(exec_res.get("drcDetail"))
+        drc_feedback_retries = 0
+        if drc_feedback_slots and not exec_res.get("drcPassed"):
+            drc_feedback_retries = 1
+            unified, crit_routed, crit_fallback, auto_route_nets, exec_res = _plan_and_exec(drc_feedback_slots)
 
         expected_vias = int(exec_res.get("criticalViasWritten", 0)) + int(exec_res.get("fallbackViasWritten", 0))
         expected_lines = int(exec_res.get("criticalTracksWritten", 0)) + int(exec_res.get("fallbackTracksWritten", 0))
@@ -731,6 +761,8 @@ def route_project_pcb(
             "enabledLayers": enabled_layers,
             "clearedRouting": exec_res.get("clearedRouting", False),
             "slotsDetected": len(insp.get("slots") or []),
+            "drcFeedbackRetries": drc_feedback_retries,
+            "drcFeedbackKeepouts": len(drc_feedback_slots),
             "fillsDetected": len(insp.get("fills") or []),
             "commandGroupCommitted": exec_res.get("commandGroupCommitted"),
             "cleanedPrior": {"tracks": exec_res.get("cleanedTracks", 0), "vias": exec_res.get("cleanedVias", 0)},
