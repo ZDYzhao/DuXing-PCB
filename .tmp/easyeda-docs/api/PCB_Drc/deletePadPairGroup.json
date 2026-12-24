@@ -1,1 +1,0 @@
-{"ok": true, "value": {"title": "删除焊盘对组", "visibility": "beta", "params": [{"name": "padPairGroupName", "type": "string", "description": "焊盘对组名称", "required": true}], "returns": {"type": "boolean", "description": "操作是否成功"}, "isAsync": true}, "logs": [], "durationMs": 168}

@@ -1,1 +1,0 @@
-{"ok": true, "value": {"title": "单多边形", "visibility": "public", "methods": [{"name": "getSource", "comment": "获取单多边形数据", "visibility": "public", "hasRemarks": false}, {"name": "getCenter", "comment": "获取单多边形中心点", "visibility": "beta", "hasRemarks": false}, {"name": "discretize", "comment": "将单多边形离散化为点数据", "visibility": "beta", "hasRemarks": true}]}, "logs": [], "durationMs": 175}

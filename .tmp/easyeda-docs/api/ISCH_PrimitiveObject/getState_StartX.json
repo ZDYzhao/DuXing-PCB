@@ -1,1 +1,0 @@
-{"ok": true, "value": {"title": "获取属性状态：坐标 X", "visibility": "public", "params": [], "returns": {"type": "number", "description": "坐标 X"}, "isAsync": false}, "logs": [], "durationMs": 151}

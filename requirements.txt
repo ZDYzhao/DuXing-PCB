@@ -1,3 +1,8 @@
-# 当前实现只依赖标准库；模型适配层接入后再补
-# openai>=1.0
-# anthropic>=0.30
+# Core CLI, rules, PathFinder-45 router, LLM sim pack, validator & exporters: Python 3.8+ stdlib only.
+# Recommended for real PDF datasheet parsing, table extraction, PNG rendering & 2-stage curve digitization:
+pypdfium2>=4.0
+pdfplumber>=0.10
+pypdf>=4.0
+Pillow>=10.0
+# Optional OCR fallback for scanned datasheets:
+# pytesseract>=0.3

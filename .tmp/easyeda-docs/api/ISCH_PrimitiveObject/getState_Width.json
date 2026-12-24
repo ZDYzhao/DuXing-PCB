@@ -1,1 +1,0 @@
-{"ok": true, "value": {"title": "获取属性状态：宽度", "visibility": "public", "params": [], "returns": {"type": "number", "description": "宽度"}, "isAsync": false}, "logs": [], "durationMs": 156}

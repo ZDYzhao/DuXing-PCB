@@ -1,1 +1,0 @@
-{"ok": true, "value": {"title": "获取属性状态：是否镜像", "visibility": "public", "params": [], "returns": {"type": "boolean", "description": "是否镜像"}, "isAsync": false}, "logs": [], "durationMs": 153}

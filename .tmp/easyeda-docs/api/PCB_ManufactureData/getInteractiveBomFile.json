@@ -1,1 +1,0 @@
-{"ok": true, "value": {"title": "获取交互式 BOM 文件", "remarks": "可以使用 {@link SYS_FileSystem.saveFile} 接口将文件导出到本地文件系统", "params": [{"name": "fileName", "type": "string", "description": "文件名", "required": false}], "returns": {"type": "File | undefined", "description": "交互式 BOM 文件数据"}, "isAsync": true}, "logs": [], "durationMs": 167}

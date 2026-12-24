@@ -1,103 +1,24 @@
 ---
 name: duxing-pcb
-description: PCB 专用的笃行。做新板、改板、判断能否打样时使用：物理契约 → 目标卡 → 画图 → 分层验约。
-version: 0.2.0
+description: PCB 专用的笃行编排 Skill（方案 B 嵌套结构，固定文件名 + 变量动态版本路由）。统筹物理契约 -> 数据手册精读与曲线数字化 -> 原理图 S-1..S-6/ERC 与 Source 建图 -> 分层真实焊盘 45° PathFinder 布线 -> 大模型零幻觉仿真包 -> 嘉立创 CLI 闭环 -> 三分审查闸门与增量改版。
 ---
 
-# 笃行 · PCB
+# 笃行 · PCB（DuXing-PCB · 固定命名与变量动态路由）
 
-只干一件事：**让一块板在打样前就能被证明是对的**。
-与通用笃行的区别：目标卡是机器可读的 JSON；每一步产出可被程序判；固定能力做成代码块。
+> **单一版本真相源约定**：核心脚本与文档**文件名永远不带版本号**。主包版本唯一定义在 `duxing_pcb/__init__.py`（`__version__`），数据手册解析流水线版本唯一定义在 `duxing_datasheet_pipeline.py`（`__version__`）。后续升级只需直接替换同名文件，CLI / Gate / 仿真包 / 路由均通过运行时变量自动识别最新版本，无需批量修改引用文件名。
 
-## 0 触发
+全目录逐文件映射表见 **[ASSET_MAP.md](ASSET_MAP.md)**，集成架构见 **[docs/SKILL_INTEGRATION.md](../../docs/SKILL_INTEGRATION.md)**。
 
-- 做一块新板 / 改一块已有板 / 判断一块板能不能打样。
-- 不触发：纯选型咨询、纯读图、与板无关的闲聊。
-
-## P · 计划
-
-**P0 需求三问**：解决什么问题、什么供电、什么尺寸/结构约束。答不出不往下走。
-
-**P1 物理契约**：板框、层数、机械孔、板形、板厚、接口朝向 → `duxing-pcb brief` → `brief.json`。
-
-**P2 目标卡**：`duxing-pcb plan` → `plan.json`。
-- `locked_constraints` C1..Cn：每条带 source（brief / requirement / fab-rule / datasheet）
-- `acceptance` A1..An：每条能判真假（如 `drc.unconnected == 0`）
-- `open_questions`：没定的**显式列出**，不许藏在脑子里
-
-**P3 选型与 BOM**：优先嘉立创可购器件；每行必须有 `source_url`，没链接的料不进 BOM；价格用当日快照并注明来源，查不到写 `unknown`、不许估；超预算或超封装立刻报。
-
-**P4 画板前复核**：再跑一次 brief diff。有差异 → 停下确认；无差异 → 进 D。
-
-> 尺寸定不下来就选型，等于赌封装不超框；这是唯一能防"画完才发现装不下"的关口。
-
-## D · 执行（三档，由用户选）
-
-| 模式 | 谁画 | 人的角色 |
-|---|---|---|
-| 自主 | AI 画原理图 + PCB | 只审、只改结论 |
-| 协作 | AI 画一版，人改，AI 接着画 | 改图 + 定稿 |
-| 托管 | 人画 | AI 只做检查与提醒 |
-
-交接协议：改动前快照 → 改动 → 出 diff → 冲突听人的，不自动覆盖。
-
-顺序固定：**原理图 → 人确认定稿 → PCB**。没确认原理图不许开 PCB。
-
-## C · 检查（分层，敢说自己不覆盖哪层）
-
-| 层 | 判什么 | 谁判 | 承诺 |
-|---|---|---|---|
-| L0 几何/工艺 | 间距、线宽、孔、环宽、短路、开窗 | EDA 原生 DRC + 嘉立创工艺上限 | 是 |
-| L1 网表/电源树 | 原理图↔PCB 一致、未连接网络、电源脚去耦、网络有源 | `check.py` | 是 |
-| L2 器件/手册 | 封装引脚匹配、极性、绝对最大额定值、工作温区 | 手册抽字段 + 规则比对 | 报出来，判对不承诺 |
-| L3a 可解析 | 载流、温升、IR drop、稳态结温、去耦覆盖、阻抗近似 | `physics.py`（IPC-2221 + Rθja） | **是** |
-| L3b 需场求解 | SI/串扰/反射、瞬态热、EMC | 外部求解器或人工 | 不承诺 |
-
-每条结论带出处：规则条款 / 手册页码 / 契约条目。给不出写"待核实"。
-
-> **DRC 干净不等于板子能用**：电源够不够、结温超没超，要另算。
-> 但"另算"不等于"算不了"——L3a 必须算，不能拿"不承诺"当挡箭牌。
-
-## A · 处置
-
-- 不通过 → 定位到 primitive id（不是坐标）→ 给修法 → 重跑；
-- 一遍过优先：操作前快照，单步重试 ≤3，超限转人工；
-- 失败模式进错题本，**不进演示主线**；
-- 通过 → 出报告：闸门逐条 PASS/FAIL + 证据 + 未验项。
-
-## 固化点（代码 vs 模型）
-
-| 步骤 | 谁 | 现有模块 |
-|---|---|---|
-| 物理契约、目标卡 | 代码 | `spec.py` / `plan.py` |
-| 载流/温升/IR/结温 | 代码 | `physics.py` |
-| 桥连接、闸门 | 代码 | `check.py` / `eda.py` |
-| BOM 链接与价格 | 代码（待建） | `bom.py` |
-| 工程读写 | 代码（待建） | `builder.py` |
-| 选型、拓扑、布局策略、修法 | 模型 | — |
-| 审核与定稿 | 人 | — |
-
-## 反模式
-
-- 拿 DRC 0 当"能用"；不立契约直接画；
-- 让用户替 AI 做选型（AI 就成了签字机）；
-- 自造间距规则（用官方规则，0.10 mm 是从真实板反推的）；
-- 覆盖用户正在编辑的工程；把"未实测"写成"支持"。
-
-## 从通用笃行删掉的（PCB 用不上）
-
-- 多代理防失控条款（单会话单板，不涉及代理互刷）；
-- 版本自报八技能；写作/文档类交付判据；
-- 上下文节俭三纪律（本技能单轮信息量不足以触发）。
-
-## 与 EDA 的接口
-
-```bash
-lceda-pro doctor                                  # 连接自检
-lceda-pro session list                            # 只读；origin:user 一律不碰
-lceda-pro open --headless true                    # 自己的会话，无窗口
-lceda-pro invoke --session <id> --code-file x.js  # 编辑器命令空间跑 JS，eda 可用
-lceda-pro session close --session <id> --destroy  # 用完必关
-```
-
-已验证：`doctor` 返回 `connected:true`；`invoke` 可取到 `eda` 的 119 个 API 组（含 `pcb_Drc`、`lib_Device`、`dmt_Schematic`）。
+## 关键文件与命令索引
+- `duxing_pcb/__init__.py`、`duxing_pcb/__main__.py`、`duxing_pcb/_io.py`、`duxing_pcb/cli.py`
+- `duxing_pcb/spec.py`、`duxing_pcb/plan.py`、`duxing_pcb/sdd.py`、`duxing_pcb/package.py`、`duxing_pcb/bom.py`
+- `duxing_pcb/duxing_datasheet_pipeline.py`、`duxing_pcb/datasheet.py`、`duxing_datasheet_pipeline.py`、`batch*_verified/*`、`*_real_run_log.md`
+- `duxing_pcb/rules.py`、`duxing_pcb/schematic.py`、`duxing_pcb/sch_build.py`、`duxing_pcb/footprint.py`、`duxing_pcb/footprint_export.py`
+- `duxing_pcb/placement.py`、`duxing_pcb/router.py`、`duxing_pcb/freerouting.py`、`.tmp/freerouting.jar`
+- `duxing_pcb/physics.py`、`duxing_pcb/sim_pack.py`、`duxing_pcb/builder.py`、`duxing_pcb/eda.py`、`duxing_pcb/check.py`
+- `duxing_pcb/report.py`、`duxing_pcb/gate.py`、`duxing_pcb/revision.py`、`duxing_pcb/skill_index.py`、`duxing_pcb/js/probe.js`
+- `rules/catalog.json`、`README.md`、`pyproject.toml`、`requirements.txt`、`LICENSE`、`.gitignore`、`.gitattributes`
+- `0-README-四份怎么配合用.md`、`1-内置脚本指令SKILL-20261019.md`、`2-pcbSKILL-20261027.md`、`3-pcbSKILL-20261101.md`、`4-pcb-eda-review-SKILL-20261114.md`
+- `docs/SKILL_INTEGRATION.md`、`docs/AUDIT-FIXES-v1.1.0.md`、`docs/AUDIT-FIXES-v1.0.0.md`、`docs/rules-ai.md`、`docs/rules-layout.md`、`docs/rules-schematic.md`、`docs/project-layout.md`、`docs/technical-path.md`、`docs/HANDOVER.md`、`docs/decisions-pcb-agent.md`、`docs/requirements.md`、`docs/placement.md`、`docs/status.md`、`docs/submission.md`
+- `tests/test_*.py`、`cases/case1-end2end/*`、`cases/case2-revision/*`、`cases/case3-conflict/*`、`cases/case4-4layer-hs/*`、`cases/DUXING-TEST/*`、`cases/555呼吸灯板/*`、`cases/demo/*`
+- 历史归档：`archive/*`、`duxing_datasheet_pipeline_v*.py`、`DuXing-PCB-v1.1.0-full.zip`、`DuXing-PCB-v1.1.0-light.zip`

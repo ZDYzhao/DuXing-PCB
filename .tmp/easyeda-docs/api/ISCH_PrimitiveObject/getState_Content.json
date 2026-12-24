@@ -1,1 +1,0 @@
-{"ok": true, "value": {"title": "获取属性状态：对象内容", "visibility": "public", "params": [], "returns": {"type": "File | string", "description": "对象内容"}, "isAsync": false}, "logs": [], "durationMs": 154}

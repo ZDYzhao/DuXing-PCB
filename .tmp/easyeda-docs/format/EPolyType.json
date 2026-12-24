@@ -1,1 +1,0 @@
-{"ok": true, "value": {"name": "EPolyType", "comment": "折线类型", "values": [{"name": "NORMAL", "value": "NORMAL", "writeAs": "EPolyType.NORMAL", "description": "普通"}, {"name": "BOARD_OUTLINE", "value": "BOARD_OUTLINE", "writeAs": "EPolyType.BOARD_OUTLINE", "description": "板框"}]}, "logs": [], "durationMs": 162}

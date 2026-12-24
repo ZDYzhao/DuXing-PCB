@@ -1,1 +1,0 @@
-{"ok": true, "value": {"title": "获取封装的所有属性", "visibility": "beta", "params": [{"name": "footprintUuid", "type": "string", "description": "封装 UUID", "required": true}, {"name": "libraryUuid", "type": "string", "required": false}], "returns": {"type": "ILIB_FootprintItem", "description": "封装属性"}, "isAsync": true}, "logs": [], "durationMs": 161}

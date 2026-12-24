@@ -1,1 +1,0 @@
-{"ok": true, "value": {"title": "查询图元是否为异步图元", "remarks": "覆铜填充图元不可编辑，本接口为格式接口，无作用", "params": [], "returns": {"type": "boolean", "description": "是否为异步图元"}, "isAsync": false}, "logs": [], "durationMs": 162}

@@ -1,1 +1,0 @@
-{"ok": true, "value": {"title": "获取符号的所有属性", "visibility": "beta", "params": [{"name": "symbolUuid", "type": "string", "description": "符号 UUID", "required": true}, {"name": "libraryUuid", "type": "string", "required": false}], "returns": {"type": "ILIB_SymbolItem", "description": "符号属性"}, "isAsync": true}, "logs": [], "durationMs": 168}

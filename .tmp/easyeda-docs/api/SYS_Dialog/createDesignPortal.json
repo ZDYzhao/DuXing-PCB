@@ -1,1 +1,0 @@
-{"ok": true, "value": {"title": "创建组件化弹出窗口的通信入口", "remarks": "返回一个 IDesignPortal 对象，扩展结合 lc-editor-design-react 的 VirtualRender / 虚拟机组件使用。\n所有通信（发消息 + 收事件）均封装在对象内部。", "visibility": "public", "params": [], "returns": {"type": "IDesignPortal", "description": "实现 IDesignPortal 的通信对象"}, "isAsync": false}, "logs": [], "durationMs": 188}

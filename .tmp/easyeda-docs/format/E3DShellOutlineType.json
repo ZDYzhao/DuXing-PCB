@@ -1,1 +1,0 @@
-{"ok": true, "value": {"name": "E3DShellOutlineType", "comment": "3D 外壳类型", "values": [{"name": "PUSH_COVER", "value": "DRAWER", "writeAs": "E3DShellOutlineType.PUSH_COVER", "description": "推盖"}, {"name": "UPPER_LOWER_SHELLS", "value": "T&B", "writeAs": "E3DShellOutlineType.UPPER_LOWER_SHELLS", "description": "上下壳"}]}, "logs": [], "durationMs": 177}

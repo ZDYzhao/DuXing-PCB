@@ -1,1 +1,0 @@
-{"ok": true, "value": {"name": "TCurrentSetting", "comment": "当前分析类型", "values": [{"value": "AC", "writeAs": "AC"}, {"value": "DC", "writeAs": "DC"}, {"value": "TR", "writeAs": "TR"}, {"value": "MONTE CARLO", "writeAs": "MONTE CARLO"}, {"value": "WORST CASE", "writeAs": "WORST CASE"}]}, "logs": [], "durationMs": 188}

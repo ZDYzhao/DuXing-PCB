@@ -1,1 +1,0 @@
-{"ok": true, "value": {"name": "ERegionType", "comment": "区域类型", "values": [{"name": "PROHIBIT", "value": "PROHIBIT", "writeAs": "ERegionType.PROHIBIT", "description": "禁止区域"}, {"name": "CONSTRAINT", "value": "CONSTRAINT", "writeAs": "ERegionType.CONSTRAINT", "description": "约束区域"}]}, "logs": [], "durationMs": 179}

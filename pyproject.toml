@@ -4,16 +4,25 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "duxing-pcb"
-version = "0.1.0"
-description = "Contract-first PCB agent: brief, plan, draft, verify"
+dynamic = ["version"]
+description = "Contract-first PCB agent: brief, plan, datasheet pipeline, schematic, PathFinder-45 routing, LLM sim pack, gate"
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "MIT" }
 authors = [{ name = "虚极笃行" }]
 dependencies = []
 
+[project.optional-dependencies]
+pdf = ["pypdfium2>=4.0", "pdfplumber>=0.10", "pypdf>=4.0", "Pillow>=10.0"]
+ocr = ["pytesseract>=0.3", "Pillow>=10.0"]
+dev = ["pytest>=7.0"]
+
 [project.scripts]
 duxing-pcb = "duxing_pcb.cli:main"
+duxing-datasheet = "duxing_pcb.duxing_datasheet_pipeline:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "duxing_pcb.__version__" }
 
 [tool.setuptools.packages.find]
 include = ["duxing_pcb*"]

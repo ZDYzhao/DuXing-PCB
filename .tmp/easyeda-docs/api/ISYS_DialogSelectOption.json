@@ -1,1 +1,0 @@
-{"ok": true, "value": {"name": "ISYS_DialogSelectOption", "comment": "选择窗口选项", "visibility": "public", "fields": [{"name": "value", "type": "string", "comment": "选项的值", "required": true}, {"name": "displayContent", "type": "string", "comment": "选项的展示内容", "required": true}]}, "logs": [], "durationMs": 152}

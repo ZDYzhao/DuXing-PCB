@@ -1,1 +1,0 @@
-{"ok": true, "value": {"title": "获取收藏库的 UUID", "remarks": "将会获取当前编辑器工作区下的收藏库的 UUID", "visibility": "public", "params": [], "returns": {"type": "string | undefined", "description": "收藏库的 UUID"}, "isAsync": true}, "logs": [], "durationMs": 152}

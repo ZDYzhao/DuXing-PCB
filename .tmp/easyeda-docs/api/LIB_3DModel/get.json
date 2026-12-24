@@ -1,1 +1,0 @@
-{"ok": true, "value": {"title": "获取 3D 模型的所有属性", "visibility": "beta", "params": [{"name": "modelUuid", "type": "string", "description": "3D 模型 UUID", "required": true}, {"name": "libraryUuid", "type": "string", "required": false}], "returns": {"type": "ILIB_3DModelItem", "description": "3D 模型属性"}, "isAsync": true}, "logs": [], "durationMs": 152}

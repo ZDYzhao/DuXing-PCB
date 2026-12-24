@@ -1,1 +1,0 @@
-{"ok": true, "value": {"title": "设置 3D 预览相机姿态", "remarks": "按字段部分更新，只传需要修改的字段\n\nADD since EDA v4.1.118", "visibility": "beta", "params": [{"name": "config", "type": "IPCB_3DPreviewCameraPose", "description": "相机姿态", "required": true}], "isAsync": true}, "logs": [], "durationMs": 167}

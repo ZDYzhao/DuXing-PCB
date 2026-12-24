@@ -1,1 +1,0 @@
-{"ok": true, "value": {"title": "回滚未提交的命令组", "remarks": "按逆序撤销组内已执行的写操作\n\nADD since EDA v4.1.93", "visibility": "beta", "params": [{"name": "groupId", "type": "string", "description": "命令组 ID", "required": true}], "returns": {"type": "boolean", "description": "是否回滚成功"}, "isAsync": true}, "logs": [], "durationMs": 146}

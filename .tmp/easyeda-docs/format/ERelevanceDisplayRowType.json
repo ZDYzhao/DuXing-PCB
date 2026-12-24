@@ -1,1 +1,0 @@
-{"ok": true, "value": {"name": "ERelevanceDisplayRowType", "comment": "关联显示方式", "values": [{"name": "SINGLE", "value": "SINGLE", "writeAs": "ERelevanceDisplayRowType.SINGLE", "description": "单行显示"}, {"name": "MULTIPLE", "value": "MULTIPLE", "writeAs": "ERelevanceDisplayRowType.MULTIPLE", "description": "多行显示"}]}, "logs": [], "durationMs": 203}

@@ -1,1 +1,0 @@
-{"ok": true, "value": {"title": "设置在扩展 API 中 Power 网络标识关联的器件 UUID", "visibility": "beta", "params": [{"name": "component", "type": "ISCH_PrimitiveComponentRef | ILIB_DeviceItem | ILIB_DeviceSearchItem", "required": true}], "returns": {"type": "boolean", "description": "操作是否成功"}, "isAsync": true}, "logs": [], "durationMs": 155}

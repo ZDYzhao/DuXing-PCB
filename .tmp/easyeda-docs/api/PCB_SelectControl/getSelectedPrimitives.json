@@ -1,1 +1,0 @@
-{"ok": true, "value": {"title": "查询选中图元的所有参数", "visibility": "beta", "params": [], "returns": {"type": "Array<Object>", "description": "选中图元的所有参数"}, "deprecated": "请使用 {@link PCB_SelectControl.getAllSelectedPrimitives | getAllSelectedPrimitives} 替代", "isAsync": true}, "logs": [], "durationMs": 197}

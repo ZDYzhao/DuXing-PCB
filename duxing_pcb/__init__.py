@@ -1,2 +1,2 @@
-"""DuXing-PCB: contract-first PCB agent."""
-__version__ = "0.0.1"
+"""DuXing-PCB: contract-first PCB agent with dynamic datasheet pipeline routing."""
+__version__ = "1.3.0"

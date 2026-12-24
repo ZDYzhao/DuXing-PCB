@@ -1,1 +1,0 @@
-{"ok": true, "value": {"title": "打开读取目录路径窗口", "remarks": "注意：本接口仅客户端有效，在浏览器环境内调用将始终 `throw Error`\n\nADD since EDA v3.2.201 / EDA v4.1.54", "visibility": "beta", "notRecommendedFor": [{"role": "cli", "note": "会弹文件/目录对话框，CLI 无法交互"}], "params": [], "returns": {"type": "string | undefined", "description": "目录路径"}, "isAsync": true}, "logs": [], "durationMs": 155}

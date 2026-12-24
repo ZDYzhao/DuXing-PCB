@@ -1,1 +1,0 @@
-{"ok": true, "value": {"title": "修改工程友好名称", "params": [{"name": "projectUuid", "type": "string", "description": "工程 UUID", "required": true}, {"name": "projectFriendlyName", "type": "string", "description": "工程友好名称", "required": true}], "returns": {"type": "boolean", "description": "是否修改成功"}, "isAsync": false}, "logs": [], "durationMs": 183}

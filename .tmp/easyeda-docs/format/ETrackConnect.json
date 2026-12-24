@@ -1,1 +1,0 @@
-{"ok": true, "value": {"name": "ETrackConnect", "comment": "规则 - 导线-连接方式", "values": [{"name": "DIRECT", "value": "DIRECT", "writeAs": "ETrackConnect.DIRECT", "description": "直连"}, {"name": "NON_CONNECT", "value": "NON_CONNECT", "writeAs": "ETrackConnect.NON_CONNECT", "description": "无连接"}]}, "logs": [], "durationMs": 160}

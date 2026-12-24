@@ -1,1 +1,0 @@
-{"ok": true, "value": {"name": "EDMT_ProjectCollaborationMode", "comment": "工程协作模式", "visibility": "public", "values": [{"name": "STRICT", "value": 3, "writeAs": "EDMT_ProjectCollaborationMode.STRICT", "description": "严格"}, {"name": "FREE", "value": 1, "writeAs": "EDMT_ProjectCollaborationMode.FREE", "description": "自由"}]}, "logs": [], "durationMs": 155}

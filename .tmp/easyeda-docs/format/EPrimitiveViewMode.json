@@ -1,1 +1,0 @@
-{"ok": true, "value": {"name": "EPrimitiveViewMode", "comment": "图元-视图模式", "values": [{"name": "Normal", "value": "NORMAL", "writeAs": "EPrimitiveViewMode.Normal", "description": "正常视图"}, {"name": "Outline", "value": "OUTLINE", "writeAs": "EPrimitiveViewMode.Outline", "description": "轮廓视图"}]}, "logs": [], "durationMs": 175}

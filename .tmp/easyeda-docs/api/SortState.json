@@ -1,1 +1,0 @@
-{"ok": true, "value": {"name": "SortState", "comment": "排序状态", "fields": [{"name": "columnKey", "type": "string", "comment": "参与排序的列 key", "required": true}, {"name": "order", "type": "SortOrder", "comment": "排序方向", "required": true}]}, "logs": [], "durationMs": 166}

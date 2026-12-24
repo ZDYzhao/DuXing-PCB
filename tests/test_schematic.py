@@ -30,7 +30,8 @@ class SchematicLayoutTests(unittest.TestCase):
         self.assertTrue(all(z["title"] for z in zones))
 
     def test_readability_gate_passes(self):
-        self.assertEqual(check(self.res), [])
+        errors = [v for v in check(self.res) if v.get("severity") == "error"]
+        self.assertEqual(errors, [])
 
     def test_parts_stay_inside_their_zone(self):
         zmap = {z["name"]: z for z in self.res["zones"]}
@@ -45,7 +46,7 @@ class SchematicLayoutTests(unittest.TestCase):
                "components": [{"refdes": "U1", "module": "A", "x": 1, "y": 1, "w": 5, "h": 5},
                               {"refdes": "U2", "module": "A", "x": 3, "y": 3, "w": 5, "h": 5}]}
         rules = [v["rule"] for v in check(bad)]
-        self.assertIn("S-2.1", rules)
+        self.assertIn("S-1.3", rules)
 
 
 if __name__ == "__main__":

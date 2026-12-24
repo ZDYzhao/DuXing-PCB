@@ -1,1 +1,0 @@
-{"ok": true, "value": {"title": "获取系统库的 UUID", "visibility": "public", "recommendedFor": [{"role": "cli", "note": "获取系统库 UUID"}], "params": [], "returns": {"type": "string | undefined", "description": "系统库的 UUID"}, "isAsync": true}, "logs": [], "durationMs": 172}

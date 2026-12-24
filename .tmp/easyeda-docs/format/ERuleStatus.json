@@ -1,1 +1,0 @@
-{"ok": true, "value": {"name": "ERuleStatus", "comment": "规则状态", "values": [{"name": "NORMAL", "value": "NORMAL", "writeAs": "ERuleStatus.NORMAL", "description": "普通规则"}, {"name": "DEFAULT", "value": "DEFAULT", "writeAs": "ERuleStatus.DEFAULT", "description": "默认规则"}]}, "logs": [], "durationMs": 161}

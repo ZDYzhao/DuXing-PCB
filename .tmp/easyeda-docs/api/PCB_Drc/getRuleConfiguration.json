@@ -1,1 +1,0 @@
-{"ok": true, "value": {"title": "获取指定设计规则配置", "visibility": "public", "params": [{"name": "configurationName", "type": "string", "description": "配置名称", "required": true}], "returns": {"type": "{ [key: string]: any } | undefined", "description": "设计规则配置，`undefined` 为不存在该设计规则"}, "isAsync": true}, "logs": [], "durationMs": 156}

@@ -4,10 +4,10 @@
   "area": "layout",
   "title": "先判高速（L_crit = tr*v/6），再适用后续规则",
   "check": "code",
-  "status": "todo",
+  "status": "done",
   "source": "handbook §4.3",
   "impl": "own-code",
-  "note": "原 P1；前置判据",
+  "note": "physics.critical_length_mm",
   "tier": "decision"
  },
  {
@@ -35,20 +35,22 @@
   "area": "layout",
   "title": "换层必须伴回流地孔（3mm 内）",
   "check": "code",
-  "status": "todo",
+  "status": "done",
   "source": "handbook §6.7/§8.7",
   "impl": "own-geometry",
-  "tier": "hard"
+  "tier": "hard",
+  "note": "router.py auto return GND via + sim_pack.py P4 check"
  },
  {
   "id": "P5",
   "area": "layout",
   "title": "去耦电容就近（<=2mm，地端直下平面）",
   "check": "code",
-  "status": "todo",
+  "status": "done",
   "source": "handbook §5.7",
   "impl": "own-geometry",
-  "tier": "default"
+  "tier": "default",
+  "note": "router.py decoupling-first MST + sim_pack.py P5 check"
  },
  {
   "id": "P6",
@@ -65,10 +67,11 @@
   "area": "layout",
   "title": "缝合孔间距 <= lambda/20（无频率时默认 5mm，标估算）",
   "check": "code",
-  "status": "todo",
+  "status": "done",
   "source": "handbook §6.7",
   "impl": "own-geometry",
-  "tier": "default"
+  "tier": "default",
+  "note": "physics.stitching_via_pitch_mm"
  },
  {
   "id": "P8",
@@ -106,40 +109,44 @@
   "area": "layout",
   "title": "模拟地回流纹波 <= LSB/10",
   "check": "code",
-  "status": "todo",
+  "status": "done",
   "source": "field-practice",
   "impl": "own-physics",
-  "tier": "decision"
+  "tier": "decision",
+  "note": "physics.analog_ripple_limit_v"
  },
  {
   "id": "P12",
   "area": "layout",
   "title": "stub 长度 <= tr*v/20（或删除）",
   "check": "code",
-  "status": "todo",
+  "status": "done",
   "source": "handbook §7.4.3",
   "impl": "own-geometry",
-  "tier": "decision"
+  "tier": "decision",
+  "note": "physics.max_stub_length_mm"
  },
  {
   "id": "P13",
   "area": "layout",
   "title": "差分对：对内等长、间距恒定、同侧换层",
   "check": "code",
-  "status": "todo",
+  "status": "done",
   "source": "handbook §9.2",
   "impl": "own-geometry",
-  "tier": "hard"
+  "tier": "hard",
+  "note": "sim_pack.py differential pair length skew check"
  },
  {
   "id": "P14",
   "area": "layout",
   "title": "过孔厚径比 <= 板厂上限（默认 10:1）",
   "check": "code",
-  "status": "todo",
+  "status": "done",
   "source": "handbook §8.4",
   "impl": "own-geometry",
-  "tier": "hard"
+  "tier": "hard",
+  "note": "physics.via_aspect_ratio"
  },
  {
   "id": "T1",
@@ -149,7 +156,7 @@
   "status": "done",
   "source": "datasheet Rth",
   "impl": "own-physics",
-  "note": "physics.junction_temp",
+  "note": "physics.junction_temp + datasheet L2 verifier",
   "tier": "hard"
  },
  {
@@ -208,90 +215,98 @@
   "area": "schematic",
   "title": "功能块分区",
   "check": "code",
-  "status": "todo",
+  "status": "done",
   "source": "schematic-readability",
   "impl": "own-geometry",
-  "tier": "decision"
+  "tier": "decision",
+  "note": "schematic.check S-1.1"
  },
  {
   "id": "S-1.2",
   "area": "schematic",
   "title": "每块有框",
   "check": "code",
-  "status": "todo",
+  "status": "done",
   "source": "schematic-readability",
   "impl": "own-geometry",
-  "tier": "decision"
+  "tier": "decision",
+  "note": "schematic.check S-1.2"
  },
  {
   "id": "S-1.3",
   "area": "schematic",
   "title": "框不重叠、留边距",
   "check": "code",
-  "status": "todo",
+  "status": "done",
   "source": "schematic-readability",
   "impl": "own-geometry",
-  "tier": "decision"
+  "tier": "decision",
+  "note": "schematic.check S-1.3"
  },
  {
   "id": "S-1.4",
   "area": "schematic",
   "title": "框线细实线不填充",
   "check": "code",
-  "status": "todo",
+  "status": "done",
   "source": "schematic-readability",
   "impl": "own-geometry",
-  "tier": "decision"
+  "tier": "decision",
+  "note": "schematic.check S-1.4"
  },
  {
   "id": "S-2.1",
   "area": "schematic",
   "title": "框上方有模块名+功能",
   "check": "code",
-  "status": "todo",
+  "status": "done",
   "source": "schematic-readability",
   "impl": "own-geometry",
-  "tier": "decision"
+  "tier": "decision",
+  "note": "schematic.check S-2.1"
  },
  {
   "id": "S-2.2",
   "area": "schematic",
   "title": "标签字号大于网络名",
   "check": "code",
-  "status": "todo",
+  "status": "done",
   "source": "schematic-readability",
   "impl": "own-geometry",
-  "tier": "decision"
+  "tier": "decision",
+  "note": "schematic.check S-2.2"
  },
  {
   "id": "S-2.3",
   "area": "schematic",
   "title": "关键器件标参数",
   "check": "code",
-  "status": "todo",
+  "status": "done",
   "source": "schematic-readability",
   "impl": "own-geometry",
-  "tier": "decision"
+  "tier": "decision",
+  "note": "schematic.check S-2.3"
  },
  {
   "id": "S-2.4",
   "area": "schematic",
   "title": "极性器件标方向",
   "check": "code",
-  "status": "todo",
+  "status": "done",
   "source": "convention",
   "impl": "own-geometry",
-  "tier": "decision"
+  "tier": "decision",
+  "note": "schematic.check S-2.4"
  },
  {
   "id": "S-2.5",
   "area": "schematic",
   "title": "框线取完整视觉边界（含引脚名/参数/电源脚）",
   "check": "code",
-  "status": "todo",
+  "status": "done",
   "source": "schematic-readability",
   "impl": "own-geometry",
-  "note": "只框符号本体算不合格",
+  "note": "schematic.check S-2.5 (full visual bbox)",
   "tier": "decision"
  },
  {
@@ -299,30 +314,33 @@
   "area": "schematic",
   "title": "信号左进右出",
   "check": "code",
-  "status": "todo",
+  "status": "done",
   "source": "schematic-readability",
   "impl": "own-geometry",
-  "tier": "decision"
+  "tier": "decision",
+  "note": "schematic.check S-3.1 (left-to-right flow)"
  },
  {
   "id": "S-3.2",
   "area": "schematic",
   "title": "电源朝上地朝下",
   "check": "code",
-  "status": "todo",
+  "status": "done",
   "source": "schematic-readability",
   "impl": "own-geometry",
-  "tier": "decision"
+  "tier": "decision",
+  "note": "schematic.check S-3.2 (power up / gnd down)"
  },
  {
   "id": "S-3.3",
   "area": "schematic",
   "title": "跨区用标签",
   "check": "code",
-  "status": "todo",
+  "status": "done",
   "source": "convention",
   "impl": "own-geometry",
-  "tier": "decision"
+  "tier": "decision",
+  "note": "schematic.check S-3.3 (cross-zone <= 50mm)"
  },
  {
   "id": "S-4.1",
@@ -332,7 +350,7 @@
   "status": "done",
   "source": "convention",
   "impl": "own-code",
-  "note": "rules.check_net_name",
+  "note": "rules.check_net_name + schematic.check",
   "tier": "decision"
  },
  {
@@ -351,30 +369,33 @@
   "area": "schematic",
   "title": "网络无别名",
   "check": "code",
-  "status": "todo",
+  "status": "done",
   "source": "convention",
   "impl": "own-code",
-  "tier": "decision"
+  "tier": "decision",
+  "note": "schematic.check S-4.3 (no net aliases)"
  },
  {
   "id": "S-5.1",
   "area": "schematic",
   "title": "一页一块，≤6块",
   "check": "code",
-  "status": "todo",
+  "status": "done",
   "source": "convention",
   "impl": "own-geometry",
-  "tier": "decision"
+  "tier": "decision",
+  "note": "schematic.check S-5.1 (<= 6 zones/page)"
  },
  {
   "id": "S-5.2",
   "area": "schematic",
   "title": "页脚页名与版本",
   "check": "code",
-  "status": "todo",
+  "status": "done",
   "source": "convention",
   "impl": "own-geometry",
-  "tier": "decision"
+  "tier": "decision",
+  "note": "schematic.check S-5.2 (page title/version)"
  },
  {
   "id": "S-5.3",
@@ -391,40 +412,44 @@
   "area": "schematic",
   "title": "连线正交",
   "check": "code",
-  "status": "todo",
+  "status": "done",
   "source": "schematic-readability",
   "impl": "own-geometry",
-  "tier": "decision"
+  "tier": "decision",
+  "note": "schematic.check S-6.1 (orthogonal wires)"
  },
  {
   "id": "S-6.2",
   "area": "schematic",
   "title": "三线交汇标节点",
   "check": "code",
-  "status": "todo",
+  "status": "done",
   "source": "schematic-readability",
   "impl": "own-geometry",
-  "tier": "decision"
+  "tier": "decision",
+  "note": "schematic.check S-6.2 (T-junction dot / 4-way ban)"
  },
  {
   "id": "S-6.3",
   "area": "schematic",
   "title": "文字不压线不压器件",
   "check": "code",
-  "status": "todo",
+  "status": "done",
   "source": "schematic-readability",
   "impl": "own-geometry",
-  "tier": "decision"
+  "tier": "decision",
+  "note": "schematic.check S-6.3 (text no overlap)"
  },
  {
   "id": "S-6.4",
   "area": "schematic",
   "title": "导线不得穿过符号本体",
   "check": "code",
-  "status": "todo",
+  "status": "done",
   "source": "schematic-readability",
   "impl": "own-geometry",
-  "tier": "decision"
+  "tier": "decision",
+  "note": "schematic.check S-6.4 (wire no body cross)"
  },
  {
   "id": "P15",
@@ -434,7 +459,7 @@
   "status": "done",
   "source": "IPC-2221 + Ohm",
   "impl": "own-physics",
-  "note": "physics.trace_current / width_for_current；压降版待补",
+  "note": "physics.width_for_current_and_drop (IPC-2221 + IR drop)",
   "tier": "hard"
  },
  {
@@ -442,10 +467,11 @@
   "area": "layout",
   "title": "3W 间距：平行段 >10mm 且敏感网络，间距 >=3W",
   "check": "code",
-  "status": "todo",
+  "status": "done",
   "source": "handbook §4.4",
   "impl": "own-geometry",
-  "tier": "default"
+  "tier": "default",
+  "note": "sim_pack.py 3W parallel segment crosstalk check"
  },
  {
   "id": "D2",
@@ -492,29 +518,98 @@
   "area": "layout",
   "title": "铺铜走大电流：按 P15 反算所需铜宽与过孔数",
   "check": "code",
-  "status": "todo",
+  "status": "done",
   "source": "handbook §15.3",
   "impl": "own-physics",
-  "tier": "decision"
+  "tier": "decision",
+  "note": "physics.width_for_current_and_drop + physics.vias_for_current"
  },
  {
   "id": "D7",
   "area": "layout",
   "title": "高速阻抗控制：目标 vs 叠层计算偏差 <=+-10%",
   "check": "code",
-  "status": "todo",
+  "status": "done",
   "source": "handbook §3.5",
   "impl": "own-physics",
-  "tier": "decision"
+  "tier": "decision",
+  "note": "physics.microstrip_impedance_ohm + physics.check_impedance"
  },
  {
   "id": "D8",
   "area": "layout",
   "title": "拐角形式：高速/RF/时钟用 45 度或圆弧，miter 1/3-1/2 线宽",
   "check": "code",
-  "status": "todo",
+  "status": "done",
   "source": "handbook §7.3",
   "impl": "own-geometry",
-  "tier": "default"
+  "tier": "default",
+  "note": "router.py 45-deg octilinear routing + verify_routes D8 check"
+ },
+ {
+  "id": "DS-1",
+  "area": "datasheet",
+  "title": "多引擎防乱码与目录/修订页过滤",
+  "check": "code",
+  "status": "done",
+  "source": "duxing_datasheet_pipeline",
+  "impl": "own-code",
+  "tier": "hard",
+  "note": "DatasheetSplitter"
+ },
+ {
+  "id": "DS-2",
+  "area": "datasheet",
+  "title": "隔离内部框图/模组内部原理图（INT-001..003，兼容 passive_magnetic）",
+  "check": "code",
+  "status": "done",
+  "source": "duxing_datasheet_pipeline",
+  "impl": "own-code",
+  "tier": "hard",
+  "note": "EngineeringValidator"
+ },
+ {
+  "id": "DS-3",
+  "area": "datasheet",
+  "title": "数据手册引脚存在性、电源短路与去耦 ERC",
+  "check": "code",
+  "status": "done",
+  "source": "duxing_datasheet_pipeline",
+  "impl": "own-code",
+  "tier": "hard",
+  "note": "EngineeringValidator"
+ },
+ {
+  "id": "DS-4",
+  "area": "datasheet",
+  "title": "封装焊盘间距与散热焊盘钢网比例",
+  "check": "code",
+  "status": "done",
+  "source": "duxing_datasheet_pipeline",
+  "impl": "own-code",
+  "tier": "hard",
+  "note": "EngineeringValidator"
+ },
+ {
+  "id": "DS-5",
+  "area": "datasheet",
+  "title": "工作电压与结温降额裕量",
+  "check": "code",
+  "status": "done",
+  "source": "duxing_datasheet_pipeline",
+  "impl": "own-code",
+  "tier": "hard",
+  "note": "EngineeringValidator"
+ },
+ {
+  "id": "DS-6",
+  "area": "datasheet",
+  "title": "2 阶段特性曲线提取（含无框矢量网格、科学计数对数刻度、色标图例）与 URI 仿真/CAD 采集",
+  "check": "code",
+  "status": "done",
+  "source": "duxing_datasheet_pipeline",
+  "impl": "own-code",
+  "tier": "default",
+  "note": "CharacteristicCurveExtractor"
  }
 ]

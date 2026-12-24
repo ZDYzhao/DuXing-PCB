@@ -1,1 +1,0 @@
-{"ok": true, "value": {"name": "ERelevanceLocation", "comment": "关联所在位置", "values": [{"name": "NONE", "value": "NONE", "writeAs": "ERelevanceLocation.NONE", "description": "不显示"}, {"name": "ZONE", "value": "ZONE", "writeAs": "ERelevanceLocation.ZONE", "description": "区域"}]}, "logs": [], "durationMs": 196}

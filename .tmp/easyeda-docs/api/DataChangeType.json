@@ -1,1 +1,0 @@
-{"ok": true, "value": {"name": "DataChangeType", "comment": "数据变更类型", "values": [{"value": "NORMAL", "writeAs": "NORMAL"}, {"value": "CHECKED", "writeAs": "CHECKED"}, {"value": "ASC_SORT", "writeAs": "ASC_SORT"}, {"value": "DESC_SORT", "writeAs": "DESC_SORT"}]}, "logs": [], "durationMs": 161}

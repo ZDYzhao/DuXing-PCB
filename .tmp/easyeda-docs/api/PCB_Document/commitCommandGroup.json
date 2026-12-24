@@ -1,1 +1,0 @@
-{"ok": true, "value": {"title": "提交命令组", "remarks": "提交后该组内的写操作固化为一个可撤销单元\n\nADD since EDA v4.1.93", "visibility": "beta", "params": [{"name": "groupId", "type": "string", "description": "命令组 ID", "required": true}], "returns": {"type": "boolean", "description": "是否提交成功"}, "isAsync": true}, "logs": [], "durationMs": 143}

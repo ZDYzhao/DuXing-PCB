@@ -1,1 +1,0 @@
-{"ok": true, "value": {"name": "TExpectedPhase", "comment": "预期范围（预期相位）", "fields": [{"name": "min", "type": "string", "required": false}, {"name": "max", "type": "string", "required": false}]}, "logs": [], "durationMs": 197}

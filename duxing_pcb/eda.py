@@ -1,14 +1,11 @@
 # -*- coding: utf-8 -*-
-"""Thin driver over the EasyEDA Pro CLI.
-
-The CLI runs an async function body inside the editor command space; the eda
-API is available there. Everything here keeps one rule: we only ever open our
-own session, and we always close what we open.
-"""
+"""Thin driver over the EasyEDA Pro CLI (lceda-pro v4.1.70+)."""
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -54,8 +51,11 @@ def sessions() -> list:
     return raw if isinstance(raw, list) else []
 
 
-def open_project(path: str = None, headless: bool = True) -> str:
+def open_project(path: str = None, headless: bool = True, ext_uuid: str = "eda") -> str:
+    """Open an isolated headless session; passes --ext-uuid eda for filesystem export permissions."""
     args = ["open", "--headless", "true" if headless else "false"]
+    if ext_uuid:
+        args += ["--ext-uuid", ext_uuid]
     if path:
         args += ["--path", path]
     value = run(args, timeout=180)
@@ -66,13 +66,11 @@ def open_project(path: str = None, headless: bool = True) -> str:
 
 
 def invoke(session: str, code: str, args: dict = None, timeout_ms: int = 60000) -> dict:
-    """Run an async function body in the editor and return its value."""
     fd, path = tempfile.mkstemp(suffix=".js", text=True)
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
             fh.write(code)
-        cmd = ["invoke", "--session", str(session), "--code-file", path,
-               "--timeout", str(timeout_ms)]
+        cmd = ["invoke", "--session", str(session), "--code-file", path, "--timeout", str(timeout_ms)]
         if args is not None:
             cmd += ["--args", json.dumps(args, ensure_ascii=False)]
         return run(cmd, timeout=int(timeout_ms / 1000) + 30)
@@ -92,6 +90,40 @@ def close(session: str, destroy: bool = True) -> None:
     except EdaError:
         pass
 
+
+def decode_eda_export_bytes(raw: bytes) -> str:
+    """Safely decode JLCEDA BOM/CPL exports (handles UTF-16LE b'\xff\xfe' magic per API remarks)."""
+    if raw.startswith(b"\xff\xfe") or raw.startswith(b"\xfe\xff"):
+        return raw.decode("utf-16")
+    if raw.startswith(b"\xef\xbb\xbf"):
+        return raw.decode("utf-8-sig")
+    return raw.decode("utf-8", errors="replace")
+
+
+def file_fingerprint(path: str | Path) -> dict:
+    """External disk verification fingerprint (mtime + size + MD5) for PCB_Document.save()."""
+    p = Path(path)
+    if not p.exists():
+        return {"exists": False, "mtime": None, "size": 0, "md5": None}
+    data = p.read_bytes()
+    return {
+        "exists": True,
+        "mtime": p.stat().st_mtime,
+        "size": len(data),
+        "md5": hashlib.md5(data).hexdigest(),
+    }
+
+
+def verify_disk_saved(before: dict, path: str | Path) -> tuple[bool, str]:
+    """Verify save() actually flushed to disk (both mtime and MD5 changed)."""
+    after = file_fingerprint(path)
+    if not after["exists"]:
+        return False, f"file does not exist on disk: {path}"
+    if before.get("exists") and before["md5"] == after["md5"] and before["mtime"] == after["mtime"]:
+        return False, f"file mtime & MD5 unchanged after save() — verify active tab is PCB and retry"
+    return True, f"verified disk flush: size={after['size']} md5={after['md5'][:12]}"
+
+
 CANDIDATE_ROOTS = [
     Path.home() / "Documents" / "LCEDA-Pro" / "projects",
     Path.home() / "Documents" / "lceda-pro" / "projects",
@@ -99,8 +131,6 @@ CANDIDATE_ROOTS = [
 
 
 def project_roots() -> list:
-    """Existing local project folders (the client keeps one directory per project)."""
-    import os
     out = [p for p in CANDIDATE_ROOTS if p.is_dir()]
     env = os.environ.get("LCEDA_PROJECTS_DIR")
     if env and Path(env).is_dir():
@@ -109,13 +139,6 @@ def project_roots() -> list:
 
 
 def remove_probe_project(friendly_name: str) -> list:
-    """Delete local directories whose name matches the probe project.
-
-    The API deleteProject returns False while the project is open, so probe
-    projects would otherwise pile up on disk (16 of them once did). Only
-    directories whose name matches exactly or starts with "<name>" are removed.
-    """
-    import shutil
     removed = []
     for base in project_roots():
         for entry in base.iterdir():
