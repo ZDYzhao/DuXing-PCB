@@ -1,0 +1,16 @@
+{
+  "root": ".",
+  "total_files_scanned": 241,
+  "registry_entries": 93,
+  "coverage_by_mode": {
+    "indirect_by_module": 5,
+    "direct_cli": 49,
+    "read_on_demand": 60,
+    "archive_snapshot": 14,
+    "test_fixture": 108,
+    "direct_import": 5
+  },
+  "unmapped_files": [],
+  "registry_missing_in_skill_docs": [],
+  "passed": true
+}

@@ -1,0 +1,230 @@
+{
+  "schema_version": 1,
+  "description": "12-class deterministic PCB topology & return-path rules (P2/P3/P4/P5/P6/P8/P9/P10/P13/D1)",
+  "default_class": "signal_std",
+  "net_classes": [
+    {
+      "id": "power_main",
+      "title": "主电源轨（直流供电）",
+      "priority": 2,
+      "patterns": [
+        "^\\+\\d+V\\d*$",
+        "^VBUS$",
+        "^VBAT$",
+        "^VIN$",
+        "^VCC$",
+        "^VDD(_\\w+)?$",
+        "^PWR_"
+      ],
+      "min_width_mm": 0.5,
+      "default_width_mm": 0.6,
+      "clearance_mult": 1.2,
+      "require_solid_ref": false,
+      "forbid_split_cross": false,
+      "max_return_via_mm": null,
+      "max_decouple_mm": 2.0,
+      "min_via_count_per_amp": 1,
+      "loop_domain": "power"
+    },
+    {
+      "id": "power_sw",
+      "title": "开关电源高 di/dt 节点（SW/BST/PHASE）",
+      "priority": 1,
+      "patterns": [
+        "^SW(_\\w+)?$",
+        "^LX(_\\w+)?$",
+        "^PHASE(_\\w+)?$",
+        "^BST(_\\w+)?$",
+        "^BUCK_SW"
+      ],
+      "min_width_mm": 0.6,
+      "default_width_mm": 1.0,
+      "clearance_mult": 2.0,
+      "require_solid_ref": false,
+      "forbid_split_cross": true,
+      "max_return_via_mm": 2.0,
+      "max_decouple_mm": 2.0,
+      "min_via_count_per_amp": 2,
+      "loop_domain": "power_noisy"
+    },
+    {
+      "id": "power_analog",
+      "title": "模拟低噪电源（AVDD/VREF）",
+      "priority": 2,
+      "patterns": [
+        "^AVDD(_\\w+)?$",
+        "^AVCC(_\\w+)?$",
+        "^VREF(_\\w+)?$",
+        "^VDDA$"
+      ],
+      "min_width_mm": 0.3,
+      "default_width_mm": 0.4,
+      "clearance_mult": 2.0,
+      "require_solid_ref": true,
+      "forbid_split_cross": true,
+      "max_return_via_mm": 2.5,
+      "max_decouple_mm": 2.0,
+      "min_via_count_per_amp": 1,
+      "loop_domain": "analog_quiet"
+    },
+    {
+      "id": "gnd_main",
+      "title": "主参考地（GND/DGND）",
+      "priority": 2,
+      "patterns": [
+        "^GND$",
+        "^DGND$",
+        "^VSS$",
+        "^GND_DIG$"
+      ],
+      "min_width_mm": 0.5,
+      "default_width_mm": 0.6,
+      "clearance_mult": 1.0,
+      "require_solid_ref": false,
+      "forbid_split_cross": false,
+      "max_return_via_mm": null,
+      "max_decouple_mm": null,
+      "min_via_count_per_amp": 1,
+      "loop_domain": "gnd"
+    },
+    {
+      "id": "gnd_power",
+      "title": "功率地（PGND/大电流回流）",
+      "priority": 1,
+      "patterns": [
+        "^PGND(_\\w+)?$",
+        "^GND_PWR$",
+        "^MOTOR_GND$"
+      ],
+      "min_width_mm": 0.8,
+      "default_width_mm": 1.2,
+      "clearance_mult": 1.5,
+      "require_solid_ref": false,
+      "forbid_split_cross": false,
+      "max_return_via_mm": null,
+      "max_decouple_mm": null,
+      "min_via_count_per_amp": 2,
+      "loop_domain": "power_noisy"
+    },
+    {
+      "id": "gnd_analog",
+      "title": "模拟参考地（AGND）",
+      "priority": 2,
+      "patterns": [
+        "^AGND(_\\w+)?$",
+        "^GND_ANA$",
+        "^VSSA$"
+      ],
+      "min_width_mm": 0.4,
+      "default_width_mm": 0.5,
+      "clearance_mult": 1.5,
+      "require_solid_ref": false,
+      "forbid_split_cross": false,
+      "max_return_via_mm": null,
+      "max_decouple_mm": null,
+      "min_via_count_per_amp": 1,
+      "loop_domain": "analog_quiet"
+    },
+    {
+      "id": "diff_usb",
+      "title": "USB 差分对（90 Ω 阻抗）",
+      "priority": 0,
+      "patterns": [
+        "^USB_D[PM]$",
+        "^USB\\d?_D[PN]$",
+        "^D[PM]_USB$"
+      ],
+      "min_width_mm": 0.2,
+      "default_width_mm": 0.25,
+      "clearance_mult": 3.0,
+      "target_impedance_ohm": 90.0,
+      "max_skew_mm": 0.5,
+      "require_solid_ref": true,
+      "forbid_split_cross": true,
+      "max_return_via_mm": 2.0,
+      "loop_domain": "high_speed"
+    },
+    {
+      "id": "diff_hs",
+      "title": "高速差分对（CAN/ETH/LVDS/MIPI/HDMI）",
+      "priority": 0,
+      "patterns": [
+        "^(ETH|LVDS|MIPI|HDMI|PCIE|CAN|RS485)_[A-Z0-9_]*[PN]$",
+        "^[A-Z0-9_]+_DIFF_[PN]$"
+      ],
+      "min_width_mm": 0.15,
+      "default_width_mm": 0.2,
+      "clearance_mult": 3.0,
+      "target_impedance_ohm": 100.0,
+      "max_skew_mm": 0.15,
+      "require_solid_ref": true,
+      "forbid_split_cross": true,
+      "max_return_via_mm": 2.0,
+      "loop_domain": "high_speed"
+    },
+    {
+      "id": "clock_xtal",
+      "title": "时钟与晶振（CLK/XTAL/OSC）",
+      "priority": 0,
+      "patterns": [
+        "^(XTAL|OSC|HSE|LSE|MCLK|SCLK|SYSCLK|REFCLK)",
+        "^[A-Z0-9_]+_CLK(_\\w+)?$"
+      ],
+      "min_width_mm": 0.15,
+      "default_width_mm": 0.2,
+      "clearance_mult": 3.0,
+      "require_solid_ref": true,
+      "forbid_split_cross": true,
+      "max_return_via_mm": 2.0,
+      "loop_domain": "high_speed"
+    },
+    {
+      "id": "high_speed",
+      "title": "高速单端总线（QSPI/SDIO/RMII/RGB）",
+      "priority": 1,
+      "patterns": [
+        "^(QSPI|SDIO|SDMMC|RMII|DDR|FMC)_",
+        "^SPI\\d?_(MOSI|MISO|SCK|IO\\d)$"
+      ],
+      "min_width_mm": 0.15,
+      "default_width_mm": 0.2,
+      "clearance_mult": 3.0,
+      "target_impedance_ohm": 50.0,
+      "require_solid_ref": true,
+      "forbid_split_cross": true,
+      "max_return_via_mm": 3.0,
+      "loop_domain": "high_speed"
+    },
+    {
+      "id": "analog_sense",
+      "title": "模拟采样与反馈（ADC/FB/VSENSE/ISENSE）",
+      "priority": 1,
+      "patterns": [
+        "^(ADC|AIN|VSENSE|ISENSE|CSENSE|FB|COMP|NTC)_",
+        "^[A-Z0-9_]+_(FB|SENSE|AIN)$"
+      ],
+      "min_width_mm": 0.15,
+      "default_width_mm": 0.2,
+      "clearance_mult": 3.0,
+      "require_solid_ref": true,
+      "forbid_split_cross": true,
+      "max_return_via_mm": 3.0,
+      "loop_domain": "analog_quiet"
+    },
+    {
+      "id": "signal_std",
+      "title": "常规数字控制/低速信号（UART/I2C/GPIO/LED）",
+      "priority": 3,
+      "patterns": [
+        "^[A-Z][A-Z0-9_]*$"
+      ],
+      "min_width_mm": 0.15,
+      "default_width_mm": 0.25,
+      "clearance_mult": 1.0,
+      "require_solid_ref": false,
+      "forbid_split_cross": false,
+      "max_return_via_mm": null,
+      "loop_domain": "digital"
+    }
+  ]
+}

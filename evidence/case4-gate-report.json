@@ -1,0 +1,95 @@
+{
+  "project": "case4-4layer-hs",
+  "verdict": "信息不足 / 有条件通过",
+  "hard_violations": [],
+  "risks": [
+    {
+      "rule": "BOM-PRICE",
+      "location": "bom.json",
+      "risk": "J1 price unknown",
+      "confirm": "price/BOM sync",
+      "action": "confirm with LCSC"
+    },
+    {
+      "rule": "BOM-PRICE",
+      "location": "bom.json",
+      "risk": "U2 price unknown",
+      "confirm": "price/BOM sync",
+      "action": "confirm with LCSC"
+    },
+    {
+      "rule": "BOM-PRICE",
+      "location": "bom.json",
+      "risk": "U1 price unknown",
+      "confirm": "price/BOM sync",
+      "action": "confirm with LCSC"
+    },
+    {
+      "rule": "BOM-PRICE",
+      "location": "bom.json",
+      "risk": "U3 price unknown",
+      "confirm": "price/BOM sync",
+      "action": "confirm with LCSC"
+    },
+    {
+      "rule": "BOM-PRICE",
+      "location": "bom.json",
+      "risk": "C1 price unknown",
+      "confirm": "price/BOM sync",
+      "action": "confirm with LCSC"
+    },
+    {
+      "rule": "BOM-PRICE",
+      "location": "bom.json",
+      "risk": "C2 price unknown",
+      "confirm": "price/BOM sync",
+      "action": "confirm with LCSC"
+    },
+    {
+      "rule": "BOM-PRICE",
+      "location": "bom.json",
+      "risk": "R1 price unknown",
+      "confirm": "price/BOM sync",
+      "action": "confirm with LCSC"
+    },
+    {
+      "rule": "BOM-PRICE",
+      "location": "bom.json",
+      "risk": "R2 price unknown",
+      "confirm": "price/BOM sync",
+      "action": "confirm with LCSC"
+    }
+  ],
+  "insufficient": [
+    {
+      "item": "L0 原生 DRC",
+      "missing": "local lceda-pro DRC run",
+      "ask": "run duxing-pcb sch-build + autoroute/build on desktop client"
+    },
+    {
+      "item": "L3b 场求解（SI/串扰/EMC/瞬态热）",
+      "missing": "not covered by closed-form code or CLI",
+      "ask": "external field solver or lab measurement"
+    }
+  ],
+  "passed": [
+    "物理契约 brief.json 已加载（[55.0, 40.0] mm, 4层）",
+    "BOM 校验通过（8 颗贴装，合计 0.00 元，DNP 0 颗）",
+    "原理图 S-1..S-6 可读性与 ERC 门禁通过",
+    "L2 数据手册核验通过（已核对 U2）",
+    "L3a 载流与压降计算通过（2 条走线 ΔT <= 10.0℃）",
+    "布局无重叠、不压安装孔（8/8）",
+    "网络命名规范与差分对称性检查通过（10 条网络）",
+    "P6 无浮岛铜（已检查 2 块铜皮）",
+    "P8 电源/地平面有效载流满足 10℃ 温升上限",
+    "P2 高速/敏感走线零跨分割",
+    "P3 高速/敏感走线正下方参考面连续（100% 覆盖）",
+    "DRC 规则防篡改锁核验通过（sha256=45a1bd6ae6f7）",
+    "R1 层命名体现用途（Top, GND1, PWR_3V3, Bottom）",
+    "R2 丝印间距 >= 0.15 mm 且位号/极性标记完整（2 颗器件）",
+    "D2 泪滴已启用且已完成生成后 DRC 复跑",
+    "D3 焊盘铜连接方式合规（2 处）",
+    "D4 实心/网格铺铜选型与等效载流合规（1 块铺铜）",
+    "D5 电源平面内缩 2.00 mm >= 20H (2.00 mm)"
+  ]
+}

@@ -96,3 +96,77 @@ def check_refdes(refdes: str, area_prefix: dict = None) -> dict:
     band = prefix + num[0] if len(num) >= 2 else prefix + "1"
     known = any(band == k for k in table)
     return {"id": "S-4.2", "ok": known, "detail": "band %s" % band}
+
+TOPOLOGY_PATH = Path(__file__).resolve().parent.parent / "rules" / "topology.json"
+
+
+def load_topology_rules(path: Path | None = None) -> dict:
+    """Load the 12-class topology rule table (rules/topology.json)."""
+    data = json.loads(Path(path or TOPOLOGY_PATH).read_text(encoding="utf-8"))
+    classes = data.get("net_classes") or []
+    seen = set()
+    for c in classes:
+        cid = c.get("id")
+        if not cid or cid in seen:
+            raise RuleError(f"invalid or duplicate net_class id: {cid!r}")
+        seen.add(cid)
+    return data
+
+
+def classify_net(name: str, explicit_class: str | None = None, topo: dict | None = None) -> dict:
+    """Classify a net into one of the 12 deterministic topology classes."""
+    data = topo or load_topology_rules()
+    by_id = {c["id"]: c for c in data.get("net_classes", [])}
+    if explicit_class and explicit_class in by_id:
+        return by_id[explicit_class]
+    alias_map = {
+        "power": "power_main",
+        "gnd": "gnd_main",
+        "diff_pair": "diff_hs",
+        "signal": "signal_std",
+    }
+    upper = (name or "").strip().upper()
+    for c in data.get("net_classes", []):
+        if c["id"] == data.get("default_class", "signal_std"):
+            continue
+        for pat in c.get("patterns", []):
+            if re.match(pat, upper):
+                return c
+    if explicit_class and explicit_class in alias_map and alias_map[explicit_class] in by_id:
+        return by_id[alias_map[explicit_class]]
+    return by_id[data.get("default_class", "signal_std")]
+
+
+def check_diff_pair_naming(p_name: str, n_name: str) -> dict:
+    """Verify differential pair naming symmetry (_P/_N, _DP/_DM, +/-, _H/_L)."""
+    p, n = (p_name or "").strip(), (n_name or "").strip()
+    pairs = [("_P", "_N"), ("_DP", "_DM"), ("+", "-"), ("_H", "_L")]
+    for sp, sn in pairs:
+        if p.endswith(sp) and n.endswith(sn) and p[:-len(sp)] == n[:-len(sn)]:
+            return {"id": "S-4.1", "ok": True, "detail": f"symmetric diff pair ({sp}/{sn})"}
+    return {"id": "S-4.1", "ok": False, "detail": f"asymmetric diff pair names: {p!r} vs {n!r}"}
+
+
+def check_net_conventions(nets: list[dict], diff_pairs: list[dict] | None = None) -> list[dict]:
+    """Check S-4.1 naming, S-4.3 alias/case collisions, and diff-pair symmetry across all nets."""
+    issues = []
+    canonical_seen: dict[str, str] = {}
+    for net in nets:
+        name = str(net.get("name", "")).strip()
+        chk = check_net_name(name)
+        if not chk["ok"]:
+            issues.append({"rule": "S-4.1", "net": name, "detail": chk["detail"]})
+        canon = re.sub(r"[^A-Z0-9]+", "", name.upper())
+        if canon and canon in canonical_seen and canonical_seen[canon] != name:
+            issues.append({
+                "rule": "S-4.3",
+                "net": name,
+                "detail": f"possible alias collision with {canonical_seen[canon]!r}",
+            })
+        elif canon:
+            canonical_seen[canon] = name
+    for dp in (diff_pairs or []):
+        dchk = check_diff_pair_naming(dp.get("p", ""), dp.get("n", ""))
+        if not dchk["ok"]:
+            issues.append({"rule": "S-4.1", "net": f"{dp.get('p')}/{dp.get('n')}", "detail": dchk["detail"]})
+    return issues

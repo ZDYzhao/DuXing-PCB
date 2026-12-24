@@ -1,0 +1,55 @@
+{
+  "refdes": "J1",
+  "device": "USB-C",
+  "package": "USB-C-6P",
+  "bbox": {
+    "minX": -4.5,
+    "minY": -3.5,
+    "w": 9.0,
+    "h": 7.0
+  },
+  "body": {
+    "minX": -4.4,
+    "minY": -3.2,
+    "w": 8.8,
+    "h": 6.4
+  },
+  "pads": [
+    {
+      "number": "1",
+      "x": 3.5,
+      "y": -2.5,
+      "w": 0.8,
+      "h": 0.8,
+      "shape": "rect",
+      "layer": 1
+    },
+    {
+      "number": "2",
+      "x": 3.5,
+      "y": -1.0,
+      "w": 0.8,
+      "h": 0.8,
+      "shape": "rect",
+      "layer": 1
+    },
+    {
+      "number": "3",
+      "x": 3.5,
+      "y": 0.5,
+      "w": 0.8,
+      "h": 0.8,
+      "shape": "rect",
+      "layer": 1
+    },
+    {
+      "number": "4",
+      "x": 3.5,
+      "y": 2.0,
+      "w": 0.8,
+      "h": 0.8,
+      "shape": "rect",
+      "layer": 1
+    }
+  ]
+}

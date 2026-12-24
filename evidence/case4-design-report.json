@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "hard_violations": [],
+  "risks": [],
+  "passed_checks": [
+    "R1 层命名体现用途（Top, GND1, PWR_3V3, Bottom）",
+    "R2 丝印间距 >= 0.15 mm 且位号/极性标记完整（2 颗器件）",
+    "D2 泪滴已启用且已完成生成后 DRC 复跑",
+    "D3 焊盘铜连接方式合规（2 处）",
+    "D4 实心/网格铺铜选型与等效载流合规（1 块铺铜）",
+    "D5 电源平面内缩 2.00 mm >= 20H (2.00 mm)"
+  ],
+  "passed": true
+}

@@ -1,0 +1,100 @@
+{
+  "version": 2,
+  "created": "2026-12-24",
+  "planner": "rule-based@1.3.0",
+  "requirement": "4 层 USB+SPI 高速高流基准板",
+  "brief": {
+    "size_mm": [
+      55.0,
+      40.0
+    ],
+    "layers": 4,
+    "mounting_holes": [
+      {
+        "count": 4,
+        "diameter_mm": 3.2
+      }
+    ],
+    "shape": "rect",
+    "thickness_mm": 1.6,
+    "connector_faces": "usb-c=left"
+  },
+  "locked_constraints": [
+    {
+      "id": "C1",
+      "text": "outline 55.0x40.0 mm",
+      "source": "brief"
+    },
+    {
+      "id": "C2",
+      "text": "4 layers",
+      "source": "brief"
+    },
+    {
+      "id": "C3",
+      "text": "thickness 1.6 mm",
+      "source": "brief"
+    },
+    {
+      "id": "C4",
+      "text": "shape rect",
+      "source": "brief"
+    },
+    {
+      "id": "C5",
+      "text": "4x hole 3.2 mm",
+      "source": "brief"
+    },
+    {
+      "id": "C6",
+      "text": "connector faces usb-c=left",
+      "source": "brief"
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "A1",
+      "text": "schematic passes S-1..S-6 readability & ERC gates",
+      "gate": "schematic.violations == 0"
+    },
+    {
+      "id": "A2",
+      "text": "no unconnected nets (native DRC / netlist closure)",
+      "gate": "drc.unconnected == 0"
+    },
+    {
+      "id": "A3",
+      "text": "no DRC violations (native DRC)",
+      "gate": "drc.violations == 0"
+    },
+    {
+      "id": "A4",
+      "text": "every physical constraint C1..C6 holds",
+      "gate": "brief.locked"
+    },
+    {
+      "id": "A5",
+      "text": "BOM has valid non-placeholder source URLs per populated part",
+      "gate": "bom.source_url all present"
+    },
+    {
+      "id": "A6",
+      "text": "BOM cost <= 50.0 CNY (single unit)",
+      "gate": "bom.cost <= budget"
+    }
+  ],
+  "budget_cny": 50.0,
+  "open_questions": [
+    "part selection not performed yet (run datasheet/BOM review or model adapter)",
+    "mechanical envelope vs C1 verified after footprint export"
+  ],
+  "workflow": [
+    "parse and verify datasheets (L2)",
+    "AI drafts schematic following S-1..S-6 rules",
+    "human reviews and confirms schematic",
+    "re-confirm physical brief",
+    "place components with exact footprints & mounting-hole keepouts",
+    "route via JLCEDA ULTRA_FAST or Freerouting DSN->SES",
+    "run gate (A1..A6 + tri-partite review report)"
+  ]
+}

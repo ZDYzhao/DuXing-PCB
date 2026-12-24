@@ -38,6 +38,20 @@
 | `duxing_pcb/js/probe.js` | `read_on_demand` | eda, audit | lceda-pro invoke --session <id> --code-file duxing_pcb/js/probe.js | 只读编辑器 API 探测脚本 |
 | `rules/catalog.json` | `indirect_by_module` | all, schematic, layout, datasheet, audit | rules.load_catalog() | 57 条机读规则总表（含 DS-1..DS-6） |
 | `README.md` | `read_on_demand` | all | SKILL.md 总览入口 | 项目总说明与快速开始 |
+| `ACCEPTANCE.md` | `read_on_demand` | all, audit, review | 评审验收总表（目标->证据路径->判定方法->状态） | 项目验收矩阵与诚实状态声明 |
+| `limitations.md` | `read_on_demand` | all, audit, review | 能力边界与受影响验收项清单 | 诚实边界说明（M1/DRC/L3b/桌面端限制） |
+| `CHANGELOG.md` | `read_on_demand` | audit, review | 版本变更日志 | 按版本号与提交记录整理的历史变更日志 |
+| `THIRD_PARTY_NOTICES.md` | `read_on_demand` | audit, review | 第三方许可与引用声明 | 开源依赖、公开标准与外部工具许可归属声明 |
+| `evidence/*` | `read_on_demand` | audit, review, sim, gate | evidence/README.md 单一真相源索引 | 实跑测试输出、布线/仿真/拓扑/设计规则/闸门与真机 DRC 原始证据目录 |
+| `.github/workflows/ci.yml` | `direct_cli` | test, audit | GitHub Actions CI | Python 3.8/3.10 自动测试、数字一致性守卫与案例复现 CI |
+| `rules/topology.json` | `indirect_by_module` | route, sim, gate, audit | rules.load_topology_rules() / router.py / placement.py / topology.py | 12 类确定性网类拓扑与回流面约束机读表 |
+| `docs/topology-rules.md` | `read_on_demand` | route, sim, gate, review | SKILL.md -> 拓扑与设计规则说明 | 12 类网类驱动布局布线、P2/P3/P6/P8/P9/P10 回流投影与 T2/T3/R1/R2/D2-D5 说明 |
+| `duxing_pcb/topology.py` | `direct_cli` | route, sim, gate | duxing-pcb topo-check | gate.py | P2/P3/P6/P8/P9/P10 2D 回流面投影与回路分离几何闸门 |
+| `duxing_pcb/design_rules.py` | `direct_cli` | route, gate, review | duxing-pcb design-check | gate.py | T2/T3/R1/R2/D2/D3/D4/D5 剩余 8 条确定性设计规则检查器 |
+| `duxing_pcb/drc_guard.py` | `direct_cli` | build, gate, audit | duxing-pcb drc-guard lock|verify|emit-js | gate.py | DRC 规则配置 SHA-256 防篡改与放松拦截护栏 |
+| `duxing_pcb/recipes.py` | `direct_cli` | build, route, schematic | duxing-pcb recipe --step 01..10|all | 10 步 L4 编排 EasyEDA Pro JS 脚本生成器 |
+| `duxing_pcb/js/recipes/*` | `read_on_demand` | build, route, schematic | lceda-pro invoke --code-file duxing_pcb/js/recipes/step*.js | 已导出的 10 步 L4 EasyEDA Pro 可审计 JS 配方脚本 |
+| `scripts/local_m1_verify.ps1` | `direct_cli` | build, audit | Windows 本地 PowerShell 一键联调与 M1 验收脚本 | 本机桌面端离线测试 + lceda-pro 桥接探测 + M1 联调引导脚本 |
 | `pyproject.toml` | `direct_cli` | all | pip install -e . | Python 包定义（动态绑定 duxing_pcb.__version__） |
 | `requirements.txt` | `direct_cli` | all, datasheet | pip install -r requirements.txt | 推荐依赖 |
 | `LICENSE` | `read_on_demand` | audit | 仓库合规说明 | MIT 开源许可 |
@@ -78,10 +92,10 @@
 | `cases/DUXING-TEST/*` | `test_fixture` | gate, audit, test | duxing-pcb gate cases/DUXING-TEST | 旧假网表反例 |
 | `cases/555呼吸灯板/*` | `archive_snapshot` | legacy, audit | 历史演示 | 555 演示 |
 | `cases/demo/*` | `test_fixture` | plan, test | README 示例 | 最小演示 |
-| `.duxing-projects.json` | `indirect_by_module` | build | duxing_pcb/builder.py -> _save_registry | 探针工程登记表（uuid/name） |
 | `docs/easyeda-api-4.1.123.zip` | `read_on_demand` | eda | docs/easyeda-cli/README.md | EasyEDA 官方 API 全量导出（728 类型 + 199 format，2 MB） |
 | `docs/easyeda-cli/cli-for-ai.md` | `read_on_demand` | eda | docs/easyeda-cli/README.md | 官方：写给 AI 的 CLI 用法（三级帮助发现） |
 | `docs/easyeda-cli/easyeda-cli.md` | `read_on_demand` | eda | docs/easyeda-cli/README.md | 官方：CLI 概念（session/bridge/invoke） |
 | `docs/easyeda-cli/easyeda-format.md` | `read_on_demand` | eda | docs/easyeda-cli/README.md | 官方：.eprj3 设计文件格式 |
 | `docs/easyeda-cli/README.md` | `read_on_demand` | eda | docs/HANDOVER.md §5 中的一条链接 | CLI 速查（命令、坑、怎么看 doc api） |
 | `scripts/migrate_versionless_names.py` | `direct_cli` | maintenance | python scripts/migrate_versionless_names.py | 把无版本号的流水线文件迁移为带版本名 |
+| `.duxing-projects.json` | `indirect_by_module` | build | duxing_pcb/builder.py -> _save_registry | 探针工程登记表（uuid/name） |

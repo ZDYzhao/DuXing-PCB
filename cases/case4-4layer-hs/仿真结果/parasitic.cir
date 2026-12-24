@@ -1,0 +1,50 @@
+* DuXing-PCB Lumped Trace Parasitic Netlist — case4-4layer-hs
+* Layers=4, Copper=1.0oz, Ta=25.0C
+* Models each routed net as series R_trace (Ohm) + L_trace (nH) from IPC/Ohm geometry.
+
+* Net +3V3 (power): len=32.607mm, minW=0.5mm, vias=1
+R__3V3_1 _3V3_SRC _3V3_MID 0.03205
+L__3V3_1 _3V3_MID _3V3_LOAD 26.59n
+V__3V3_1 _3V3_SRC 0 DC 3.300
+I__3V3_1 _3V3_LOAD 0 DC 0.3000
+
+* Net +5V (power): len=12.071mm, minW=1.2mm, vias=1
+R__5V_2 _5V_SRC _5V_MID 0.00494
+L__5V_2 _5V_MID _5V_LOAD 10.16n
+V__5V_2 _5V_SRC 0 DC 5.000
+I__5V_2 _5V_LOAD 0 DC 1.2000
+
+* Net GND (gnd): len=29.364mm, minW=0.6mm, vias=1
+R_GND_3 GND_SRC GND_MID 0.02405
+L_GND_3 GND_MID GND_LOAD 23.99n
+
+* Net LED_STAT (signal): len=4.621mm, minW=0.25mm, vias=0
+R_LED_STAT_4 LED_STAT_SRC LED_STAT_MID 0.00908
+L_LED_STAT_4 LED_STAT_MID LED_STAT_LOAD 3.70n
+
+* Net SPI_CLK (high_speed): len=2.0mm, minW=0.25mm, vias=0
+R_SPI_CLK_5 SPI_CLK_SRC SPI_CLK_MID 0.00393
+L_SPI_CLK_5 SPI_CLK_MID SPI_CLK_LOAD 1.60n
+
+* Net SPI_CS_N (signal): len=4.0mm, minW=0.25mm, vias=0
+R_SPI_CS_N_6 SPI_CS_N_SRC SPI_CS_N_MID 0.00786
+L_SPI_CS_N_6 SPI_CS_N_MID SPI_CS_N_LOAD 3.20n
+
+* Net SPI_MISO (signal): len=2.0mm, minW=0.25mm, vias=0
+R_SPI_MISO_7 SPI_MISO_SRC SPI_MISO_MID 0.00393
+L_SPI_MISO_7 SPI_MISO_MID SPI_MISO_LOAD 1.60n
+
+* Net SPI_MOSI (signal): len=2.0mm, minW=0.25mm, vias=0
+R_SPI_MOSI_8 SPI_MOSI_SRC SPI_MOSI_MID 0.00393
+L_SPI_MOSI_8 SPI_MOSI_MID SPI_MOSI_LOAD 1.60n
+
+* Net USB_DM (diff_pair): len=3.328mm, minW=0.25mm, vias=0
+R_USB_DM_9 USB_DM_SRC USB_DM_MID 0.00654
+L_USB_DM_9 USB_DM_MID USB_DM_LOAD 2.66n
+
+* Net USB_DP (diff_pair): len=3.707mm, minW=0.25mm, vias=0
+R_USB_DP_10 USB_DP_SRC USB_DP_MID 0.00729
+L_USB_DP_10 USB_DP_MID USB_DP_LOAD 2.97n
+
+.op
+.end

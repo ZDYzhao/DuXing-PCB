@@ -1,0 +1,652 @@
+{
+  "unit": "gu",
+  "sheet": {
+    "name": "Sheet1",
+    "version": "v1.0",
+    "width": 104.0,
+    "height": 37.5,
+    "net_font_pt": 9
+  },
+  "zones": [
+    {
+      "name": "接口",
+      "page": "Sheet1",
+      "x": 4.0,
+      "y": 4.5,
+      "w": 14.0,
+      "h": 12.0,
+      "style": "solid",
+      "fill": "none",
+      "line_width_mm": 0.15,
+      "title": "接口（J1）",
+      "title_font_pt": 14,
+      "title_box": {
+        "x": 4.0,
+        "y": 2.0,
+        "w": 8.0,
+        "h": 1.5
+      }
+    },
+    {
+      "name": "电源",
+      "page": "Sheet1",
+      "x": 24.0,
+      "y": 4.5,
+      "w": 23.0,
+      "h": 21.0,
+      "style": "solid",
+      "fill": "none",
+      "line_width_mm": 0.15,
+      "title": "电源（C1, C2, U2）",
+      "title_font_pt": 14,
+      "title_box": {
+        "x": 24.0,
+        "y": 2.0,
+        "w": 8.4,
+        "h": 1.5
+      }
+    },
+    {
+      "name": "定时器",
+      "page": "Sheet1",
+      "x": 53.0,
+      "y": 4.5,
+      "w": 16.0,
+      "h": 27.0,
+      "style": "solid",
+      "fill": "none",
+      "line_width_mm": 0.15,
+      "title": "定时器（R1, U1）",
+      "title_font_pt": 14,
+      "title_box": {
+        "x": 53.0,
+        "y": 2.0,
+        "w": 8.0,
+        "h": 1.5
+      }
+    },
+    {
+      "name": "驱动",
+      "page": "Sheet1",
+      "x": 75.0,
+      "y": 4.5,
+      "w": 23.0,
+      "h": 21.0,
+      "style": "solid",
+      "fill": "none",
+      "line_width_mm": 0.15,
+      "title": "驱动（D1, Q1, R2）",
+      "title_font_pt": 14,
+      "title_box": {
+        "x": 75.0,
+        "y": 2.0,
+        "w": 8.4,
+        "h": 1.5
+      }
+    }
+  ],
+  "components": [
+    {
+      "refdes": "J1",
+      "module": "接口",
+      "group": "connector",
+      "page": "Sheet1",
+      "value": "USB-C-16P",
+      "polarized": true,
+      "polarity_mark": true,
+      "x": 8.0,
+      "y": 8.5,
+      "w": 6,
+      "h": 4,
+      "pin_margin": 1.0,
+      "visual_bbox": {
+        "x": 7.0,
+        "y": 7.5,
+        "w": 8.0,
+        "h": 6.0
+      }
+    },
+    {
+      "refdes": "C1",
+      "module": "电源",
+      "group": "power",
+      "page": "Sheet1",
+      "value": "100nF",
+      "polarized": false,
+      "polarity_mark": false,
+      "x": 28.0,
+      "y": 8.5,
+      "w": 5,
+      "h": 4,
+      "pin_margin": 1.0,
+      "visual_bbox": {
+        "x": 27.0,
+        "y": 7.5,
+        "w": 7.0,
+        "h": 6.0
+      }
+    },
+    {
+      "refdes": "C2",
+      "module": "电源",
+      "group": "power",
+      "page": "Sheet1",
+      "value": "10uF",
+      "polarized": false,
+      "polarity_mark": false,
+      "x": 38.0,
+      "y": 8.5,
+      "w": 5,
+      "h": 4,
+      "pin_margin": 1.0,
+      "visual_bbox": {
+        "x": 37.0,
+        "y": 7.5,
+        "w": 7.0,
+        "h": 6.0
+      }
+    },
+    {
+      "refdes": "U2",
+      "module": "电源",
+      "group": "power",
+      "page": "Sheet1",
+      "value": "TP4056",
+      "polarized": true,
+      "polarity_mark": true,
+      "x": 28.0,
+      "y": 17.5,
+      "w": 5,
+      "h": 4,
+      "pin_margin": 1.0,
+      "visual_bbox": {
+        "x": 27.0,
+        "y": 16.5,
+        "w": 7.0,
+        "h": 6.0
+      }
+    },
+    {
+      "refdes": "R1",
+      "module": "定时器",
+      "group": "other",
+      "page": "Sheet1",
+      "value": "10k",
+      "polarized": false,
+      "polarity_mark": false,
+      "x": 57.0,
+      "y": 8.5,
+      "w": 3,
+      "h": 2,
+      "pin_margin": 1.0,
+      "visual_bbox": {
+        "x": 56.0,
+        "y": 7.5,
+        "w": 5.0,
+        "h": 4.0
+      }
+    },
+    {
+      "refdes": "U1",
+      "module": "定时器",
+      "group": "mcu",
+      "page": "Sheet1",
+      "value": "NE555DR",
+      "polarized": true,
+      "polarity_mark": true,
+      "x": 57.0,
+      "y": 20.5,
+      "w": 8,
+      "h": 7,
+      "pin_margin": 1.0,
+      "visual_bbox": {
+        "x": 56.0,
+        "y": 19.5,
+        "w": 10.0,
+        "h": 9.0
+      }
+    },
+    {
+      "refdes": "D1",
+      "module": "驱动",
+      "group": "driver",
+      "page": "Sheet1",
+      "value": "LED-GREEN",
+      "polarized": true,
+      "polarity_mark": true,
+      "x": 79.0,
+      "y": 8.5,
+      "w": 5,
+      "h": 4,
+      "pin_margin": 1.0,
+      "visual_bbox": {
+        "x": 78.0,
+        "y": 7.5,
+        "w": 7.0,
+        "h": 6.0
+      }
+    },
+    {
+      "refdes": "Q1",
+      "module": "驱动",
+      "group": "driver",
+      "page": "Sheet1",
+      "value": "AO3400A",
+      "polarized": true,
+      "polarity_mark": true,
+      "x": 89.0,
+      "y": 8.5,
+      "w": 5,
+      "h": 4,
+      "pin_margin": 1.0,
+      "visual_bbox": {
+        "x": 88.0,
+        "y": 7.5,
+        "w": 7.0,
+        "h": 6.0
+      }
+    },
+    {
+      "refdes": "R2",
+      "module": "驱动",
+      "group": "driver",
+      "page": "Sheet1",
+      "value": "330R",
+      "polarized": false,
+      "polarity_mark": false,
+      "x": 79.0,
+      "y": 17.5,
+      "w": 5,
+      "h": 4,
+      "pin_margin": 1.0,
+      "visual_bbox": {
+        "x": 78.0,
+        "y": 16.5,
+        "w": 7.0,
+        "h": 6.0
+      }
+    }
+  ],
+  "nets": [
+    {
+      "name": "+5V",
+      "net_class": "power",
+      "width_mm": 0.5,
+      "nodes": [
+        "J1.A4",
+        "C2.1",
+        "U2.4",
+        "C1.1",
+        "U1.8",
+        "U1.4",
+        "D1.1"
+      ]
+    },
+    {
+      "name": "GND",
+      "net_class": "gnd",
+      "width_mm": 0.5,
+      "nodes": [
+        "J1.A1",
+        "C2.2",
+        "U2.3",
+        "C1.2",
+        "U1.1",
+        "Q1.2"
+      ]
+    },
+    {
+      "name": "TIMER_OUT",
+      "net_class": "signal",
+      "nodes": [
+        "U1.3",
+        "Q1.1"
+      ]
+    },
+    {
+      "name": "TIMER_RC",
+      "net_class": "signal",
+      "nodes": [
+        "U1.2",
+        "U1.6",
+        "U1.7",
+        "R1.1"
+      ]
+    },
+    {
+      "name": "LED_DRV",
+      "net_class": "signal",
+      "nodes": [
+        "Q1.3",
+        "R2.1"
+      ]
+    },
+    {
+      "name": "LED_K",
+      "net_class": "signal",
+      "nodes": [
+        "R2.2",
+        "D1.2"
+      ]
+    }
+  ],
+  "wires": [
+    {
+      "net": "+5V",
+      "x1": 8.3,
+      "y1": 8.5,
+      "x2": 8.3,
+      "y2": 7.7,
+      "cross_zone": false
+    },
+    {
+      "net": "+5V",
+      "x1": 38.3,
+      "y1": 8.5,
+      "x2": 38.3,
+      "y2": 7.7,
+      "cross_zone": false
+    },
+    {
+      "net": "+5V",
+      "x1": 28.3,
+      "y1": 17.5,
+      "x2": 28.3,
+      "y2": 16.7,
+      "cross_zone": false
+    },
+    {
+      "net": "+5V",
+      "x1": 28.3,
+      "y1": 8.5,
+      "x2": 28.3,
+      "y2": 7.7,
+      "cross_zone": false
+    },
+    {
+      "net": "+5V",
+      "x1": 57.3,
+      "y1": 20.5,
+      "x2": 57.3,
+      "y2": 19.7,
+      "cross_zone": false
+    },
+    {
+      "net": "+5V",
+      "x1": 58.1,
+      "y1": 20.5,
+      "x2": 58.1,
+      "y2": 19.7,
+      "cross_zone": false
+    },
+    {
+      "net": "+5V",
+      "x1": 79.3,
+      "y1": 8.5,
+      "x2": 79.3,
+      "y2": 7.7,
+      "cross_zone": false
+    },
+    {
+      "net": "GND",
+      "x1": 8.3,
+      "y1": 12.5,
+      "x2": 8.3,
+      "y2": 13.3,
+      "cross_zone": false
+    },
+    {
+      "net": "GND",
+      "x1": 38.3,
+      "y1": 12.5,
+      "x2": 38.3,
+      "y2": 13.3,
+      "cross_zone": false
+    },
+    {
+      "net": "GND",
+      "x1": 28.3,
+      "y1": 21.5,
+      "x2": 28.3,
+      "y2": 22.3,
+      "cross_zone": false
+    },
+    {
+      "net": "GND",
+      "x1": 28.3,
+      "y1": 12.5,
+      "x2": 28.3,
+      "y2": 13.3,
+      "cross_zone": false
+    },
+    {
+      "net": "GND",
+      "x1": 57.3,
+      "y1": 27.5,
+      "x2": 57.3,
+      "y2": 28.3,
+      "cross_zone": false
+    },
+    {
+      "net": "GND",
+      "x1": 89.3,
+      "y1": 12.5,
+      "x2": 89.3,
+      "y2": 13.3,
+      "cross_zone": false
+    },
+    {
+      "net": "TIMER_OUT",
+      "x1": 65.0,
+      "y1": 20.7,
+      "x2": 65.9,
+      "y2": 20.7,
+      "cross_zone": false
+    },
+    {
+      "net": "TIMER_OUT",
+      "x1": 94.0,
+      "y1": 8.7,
+      "x2": 94.9,
+      "y2": 8.7,
+      "cross_zone": false
+    },
+    {
+      "net": "TIMER_RC",
+      "x1": 65.0,
+      "y1": 21.2,
+      "x2": 65.9,
+      "y2": 21.2,
+      "cross_zone": false
+    },
+    {
+      "net": "TIMER_RC",
+      "x1": 65.0,
+      "y1": 21.7,
+      "x2": 65.9,
+      "y2": 21.7,
+      "cross_zone": false
+    },
+    {
+      "net": "TIMER_RC",
+      "x1": 65.0,
+      "y1": 22.2,
+      "x2": 65.9,
+      "y2": 22.2,
+      "cross_zone": false
+    },
+    {
+      "net": "TIMER_RC",
+      "x1": 60.0,
+      "y1": 8.7,
+      "x2": 60.9,
+      "y2": 8.7,
+      "cross_zone": false
+    },
+    {
+      "net": "LED_DRV",
+      "x1": 94.0,
+      "y1": 9.2,
+      "x2": 94.9,
+      "y2": 9.2,
+      "cross_zone": false
+    },
+    {
+      "net": "LED_DRV",
+      "x1": 84.0,
+      "y1": 17.7,
+      "x2": 84.9,
+      "y2": 17.7,
+      "cross_zone": false
+    },
+    {
+      "net": "LED_K",
+      "x1": 84.0,
+      "y1": 18.2,
+      "x2": 84.9,
+      "y2": 18.2,
+      "cross_zone": false
+    },
+    {
+      "net": "LED_K",
+      "x1": 84.0,
+      "y1": 8.7,
+      "x2": 84.9,
+      "y2": 8.7,
+      "cross_zone": false
+    }
+  ],
+  "junctions": [],
+  "power_flags": [
+    {
+      "net": "+5V",
+      "kind": "power",
+      "direction": "up",
+      "x": 8.3,
+      "y": 7.7
+    },
+    {
+      "net": "+5V",
+      "kind": "power",
+      "direction": "up",
+      "x": 38.3,
+      "y": 7.7
+    },
+    {
+      "net": "+5V",
+      "kind": "power",
+      "direction": "up",
+      "x": 28.3,
+      "y": 16.7
+    },
+    {
+      "net": "+5V",
+      "kind": "power",
+      "direction": "up",
+      "x": 28.3,
+      "y": 7.7
+    },
+    {
+      "net": "+5V",
+      "kind": "power",
+      "direction": "up",
+      "x": 57.3,
+      "y": 19.7
+    },
+    {
+      "net": "+5V",
+      "kind": "power",
+      "direction": "up",
+      "x": 58.1,
+      "y": 19.7
+    },
+    {
+      "net": "+5V",
+      "kind": "power",
+      "direction": "up",
+      "x": 79.3,
+      "y": 7.7
+    },
+    {
+      "net": "GND",
+      "kind": "gnd",
+      "direction": "down",
+      "x": 8.3,
+      "y": 13.3
+    },
+    {
+      "net": "GND",
+      "kind": "gnd",
+      "direction": "down",
+      "x": 38.3,
+      "y": 13.3
+    },
+    {
+      "net": "GND",
+      "kind": "gnd",
+      "direction": "down",
+      "x": 28.3,
+      "y": 22.3
+    },
+    {
+      "net": "GND",
+      "kind": "gnd",
+      "direction": "down",
+      "x": 28.3,
+      "y": 13.3
+    },
+    {
+      "net": "GND",
+      "kind": "gnd",
+      "direction": "down",
+      "x": 57.3,
+      "y": 28.3
+    },
+    {
+      "net": "GND",
+      "kind": "gnd",
+      "direction": "down",
+      "x": 89.3,
+      "y": 13.3
+    }
+  ],
+  "texts": [
+    {
+      "kind": "zone_title",
+      "text": "接口（J1）",
+      "font_pt": 14,
+      "x": 4.0,
+      "y": 2.0,
+      "w": 8.0,
+      "h": 1.5
+    },
+    {
+      "kind": "zone_title",
+      "text": "电源（C1, C2, U2）",
+      "font_pt": 14,
+      "x": 24.0,
+      "y": 2.0,
+      "w": 8.4,
+      "h": 1.5
+    },
+    {
+      "kind": "zone_title",
+      "text": "定时器（R1, U1）",
+      "font_pt": 14,
+      "x": 53.0,
+      "y": 2.0,
+      "w": 8.0,
+      "h": 1.5
+    },
+    {
+      "kind": "zone_title",
+      "text": "驱动（D1, Q1, R2）",
+      "font_pt": 14,
+      "x": 75.0,
+      "y": 2.0,
+      "w": 8.4,
+      "h": 1.5
+    }
+  ],
+  "violations": []
+}

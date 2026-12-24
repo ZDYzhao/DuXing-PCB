@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.8", "3.10"]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run full unit tests (including portability, topology, design rules & number consistency guards)
+        env:
+          PYTHONPATH: .
+          PYTHONIOENCODING: utf-8
+        run: python -m unittest discover -s tests -v
+
+      - name: Run skill coverage audit
+        env:
+          PYTHONPATH: .
+          PYTHONIOENCODING: utf-8
+        run: python -m duxing_pcb skill-audit --root .
+
+      - name: Run datasheet pipeline offline selftest
+        env:
+          PYTHONPATH: .
+          PYTHONIOENCODING: utf-8
+        run: python -m duxing_pcb ds-validate --selftest
+
+      - name: Verify all 4 benchmark cases (case1, case2, case4) & guards
+        env:
+          PYTHONPATH: .
+          PYTHONIOENCODING: utf-8
+        run: |
+          python -m duxing_pcb rev-check --base-plan cases/case2-revision/base-plan.json --revised-brief cases/case2-revision/revised-brief.json
+          python -m duxing_pcb sim-export cases/case4-4layer-hs
+          python -m duxing_pcb topo-check cases/case4-4layer-hs
+          python -m duxing_pcb design-check cases/case4-4layer-hs
+          python -m duxing_pcb drc-guard verify --rules cases/case4-4layer-hs/drc-rules.json --lock cases/case4-4layer-hs/drc-rules.lock.json
+          python -m duxing_pcb gate cases/case1-end2end
+          python -m duxing_pcb gate cases/case4-4layer-hs

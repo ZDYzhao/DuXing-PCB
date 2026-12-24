@@ -1,0 +1,55 @@
+{
+  "layer_names": [
+    "Top",
+    "GND1",
+    "PWR_3V3",
+    "Bottom"
+  ],
+  "silkscreen": [
+    {
+      "refdes": "U1",
+      "has_designator": true,
+      "clearance_to_pad_mm": 0.2,
+      "polarized": true,
+      "has_polarity_mark": true
+    },
+    {
+      "refdes": "U2",
+      "has_designator": true,
+      "clearance_to_pad_mm": 0.2,
+      "polarized": true,
+      "has_polarity_mark": true
+    }
+  ],
+  "teardrops": {
+    "enabled": true,
+    "drc_rerun_after": true
+  },
+  "pad_connections": [
+    {
+      "refdes": "U2",
+      "high_current": true,
+      "style": "solid"
+    },
+    {
+      "refdes": "C1",
+      "high_current": false,
+      "style": "thermal_relief",
+      "spokes": 4
+    }
+  ],
+  "copper_pours": [
+    {
+      "net": "GND",
+      "layer": 1,
+      "fill": "solid",
+      "is_high_speed_ref": true,
+      "current_a": 1.5,
+      "width_mm": 38.0
+    }
+  ],
+  "power_plane_pullback": {
+    "dielectric_h_mm": 0.1,
+    "pullback_mm": 2.0
+  }
+}

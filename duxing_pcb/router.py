@@ -20,6 +20,8 @@ Key capabilities (replacing EasyEDA native auto-routing as primary engine):
 """
 from __future__ import annotations
 
+from . import rules as _rules
+
 import heapq
 import json
 import math
@@ -67,17 +69,25 @@ def classify_net(net: dict) -> str:
     return "signal"
 
 
+def _topo_class_for_net(net: dict) -> dict:
+    return _rules.classify_net(net.get("name", ""), net.get("net_class"))
+
+
 def _net_priority(net: dict) -> int:
-    cls = classify_net(net)
-    return {"diff_pair": 0, "high_speed": 1, "power": 2, "gnd": 3, "signal": 4}.get(cls, 4)
+    return int(_topo_class_for_net(net).get("priority", 3))
 
 
 def _net_width_mm(net: dict, default_w: float, net_classes: dict | None = None) -> float:
     if net.get("width_mm") is not None:
         return float(net["width_mm"])
     cls = classify_net(net)
+    tc = _topo_class_for_net(net)
+    if net_classes and tc["id"] in net_classes:
+        return float(net_classes[tc["id"]])
     if net_classes and cls in net_classes:
         return float(net_classes[cls])
+    if tc.get("default_width_mm") is not None and tc["id"] != "signal_std":
+        return max(default_w, float(tc["default_width_mm"]))
     if cls in ("power", "gnd"):
         return max(default_w, 0.4)
     return default_w
@@ -494,7 +504,7 @@ def route(board_w: float, board_h: float, placements: list, nets: list,
             node_layers[nd] = min(plyr, layers - 1)
         for na, nb in _mst_pairs(valid_nodes, coords, ncls):
             tasks.append({
-                "net": nname, "net_class": ncls, "width_mm": nw,
+                "net": nname, "net_class": ncls, "topology_class": _topo_class_for_net(net)["id"], "width_mm": nw,
                 "from": na, "to": nb,
                 "start_xy": coords[na], "goal_xy": coords[nb],
                 "start": grid.idx(*coords[na]), "goal": grid.idx(*coords[nb]),
@@ -654,7 +664,7 @@ def route(board_w: float, board_h: float, placements: list, nets: list,
         for lyr, simplified, _dense in segs:
             pts = [{"x": round(gx * grid_mm, 4), "y": round(gy * grid_mm, 4)} for gx, gy in simplified]
             segments.append({
-                "net": t["net"], "net_class": t["net_class"],
+                "net": t["net"], "net_class": t["net_class"], "topology_class": _topo_class_for_net({"name": t["net"], "net_class": t["net_class"]})["id"],
                 "layer": lyr, "width_mm": t["width_mm"], "points": pts,
             })
         for gx, gy, l1, l2 in vs:

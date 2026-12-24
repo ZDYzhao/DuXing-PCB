@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "layers": 4,
+  "net_classes": {
+    "+3V3": "power_main",
+    "+5V": "power_main",
+    "GND": "gnd_main",
+    "LED_STAT": "signal_std",
+    "SPI_CLK": "high_speed",
+    "SPI_CS_N": "signal_std",
+    "SPI_MISO": "high_speed",
+    "SPI_MOSI": "high_speed",
+    "USB_DM": "diff_usb",
+    "USB_DP": "diff_usb"
+  },
+  "planes_checked": 2,
+  "hard_violations": [],
+  "risks": [],
+  "passed_checks": [
+    "网络命名规范与差分对称性检查通过（10 条网络）",
+    "P6 无浮岛铜（已检查 2 块铜皮）",
+    "P8 电源/地平面有效载流满足 10℃ 温升上限",
+    "P2 高速/敏感走线零跨分割",
+    "P3 高速/敏感走线正下方参考面连续（100% 覆盖）"
+  ],
+  "passed": true
+}

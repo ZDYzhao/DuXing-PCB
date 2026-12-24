@@ -1,0 +1,15 @@
+{
+  "steps": [
+    "createProject",
+    "openProject",
+    "waitReady"
+  ],
+  "errors": [],
+  "openProject": false,
+  "waitReady": false,
+  "listPcbs": 0,
+  "fatal": "no pcb document after createPcb",
+  "cleanup": {
+    "note": "kept for reuse; run cleanup when the client is closed"
+  }
+}

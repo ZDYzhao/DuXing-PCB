@@ -1,0 +1,123 @@
+{
+  "board": {
+    "w": 55.0,
+    "h": 40.0,
+    "margin": 1.5
+  },
+  "mounting_holes": [
+    {
+      "x": 3.6,
+      "y": 3.6,
+      "diameter_mm": 3.2,
+      "keepout_r": 2.4
+    },
+    {
+      "x": 51.4,
+      "y": 3.6,
+      "diameter_mm": 3.2,
+      "keepout_r": 2.4
+    },
+    {
+      "x": 3.6,
+      "y": 36.4,
+      "diameter_mm": 3.2,
+      "keepout_r": 2.4
+    },
+    {
+      "x": 51.4,
+      "y": 36.4,
+      "diameter_mm": 3.2,
+      "keepout_r": 2.4
+    }
+  ],
+  "placements": [
+    {
+      "refdes": "J1",
+      "x": 1.5,
+      "y": 6.5,
+      "w": 9.0,
+      "h": 7.0,
+      "group": "connector",
+      "edge": "left",
+      "reason": "group=connector, hpwl=0.00, edge=left"
+    },
+    {
+      "refdes": "U2",
+      "x": 7.5,
+      "y": 14.5,
+      "w": 3.2,
+      "h": 3.0,
+      "group": "power",
+      "edge": "",
+      "reason": "group=power, hpwl=12.60"
+    },
+    {
+      "refdes": "C1",
+      "x": 11.5,
+      "y": 11.5,
+      "w": 2.0,
+      "h": 1.2,
+      "group": "power",
+      "edge": "",
+      "reason": "group=power, hpwl=18.05"
+    },
+    {
+      "refdes": "C2",
+      "x": 11.5,
+      "y": 14.5,
+      "w": 2.0,
+      "h": 1.2,
+      "group": "power",
+      "edge": "",
+      "reason": "group=power, hpwl=12.85"
+    },
+    {
+      "refdes": "U1",
+      "x": 11.5,
+      "y": 5.5,
+      "w": 6.2,
+      "h": 5.2,
+      "group": "mcu",
+      "edge": "",
+      "reason": "group=mcu, hpwl=32.90"
+    },
+    {
+      "refdes": "U3",
+      "x": 18.5,
+      "y": 5.5,
+      "w": 6.2,
+      "h": 5.2,
+      "group": "other",
+      "edge": "",
+      "reason": "group=other, hpwl=55.55"
+    },
+    {
+      "refdes": "R1",
+      "x": 15.5,
+      "y": 3.5,
+      "w": 2.0,
+      "h": 1.2,
+      "group": "other",
+      "edge": "",
+      "reason": "group=other, hpwl=33.15"
+    },
+    {
+      "refdes": "R2",
+      "x": 22.5,
+      "y": 11.5,
+      "w": 2.0,
+      "h": 1.2,
+      "group": "other",
+      "edge": "",
+      "reason": "group=other, hpwl=24.86"
+    }
+  ],
+  "stats": {
+    "requested": 8,
+    "placed": 8,
+    "solver": "greedy",
+    "total_hpwl": 84.31,
+    "coverage_ratio": 0.067
+  },
+  "violations": []
+}

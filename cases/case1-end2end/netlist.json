@@ -1,0 +1,147 @@
+{
+  "board": {
+    "w": 42,
+    "h": 30,
+    "margin": 1.5
+  },
+  "components": [
+    {
+      "refdes": "J1",
+      "value": "USB-C-16P",
+      "w": 9.0,
+      "h": 7.5,
+      "group": "connector",
+      "edge": "left",
+      "module": "接口"
+    },
+    {
+      "refdes": "U2",
+      "value": "TP4056",
+      "w": 5.0,
+      "h": 4.2,
+      "group": "power",
+      "module": "电源",
+      "power_w": 0.3
+    },
+    {
+      "refdes": "C1",
+      "value": "100nF",
+      "w": 2.0,
+      "h": 1.2,
+      "group": "power",
+      "module": "电源"
+    },
+    {
+      "refdes": "C2",
+      "value": "10uF",
+      "w": 2.0,
+      "h": 1.2,
+      "group": "power",
+      "module": "电源"
+    },
+    {
+      "refdes": "U1",
+      "value": "NE555DR",
+      "w": 6.0,
+      "h": 5.0,
+      "group": "mcu",
+      "module": "定时器",
+      "power_w": 0.1
+    },
+    {
+      "refdes": "R1",
+      "value": "10k",
+      "w": 2.0,
+      "h": 1.2,
+      "group": "other",
+      "module": "定时器"
+    },
+    {
+      "refdes": "Q1",
+      "value": "AO3400A",
+      "w": 3.0,
+      "h": 2.8,
+      "group": "driver",
+      "module": "驱动"
+    },
+    {
+      "refdes": "R2",
+      "value": "330R",
+      "w": 2.0,
+      "h": 1.2,
+      "group": "driver",
+      "module": "驱动"
+    },
+    {
+      "refdes": "D1",
+      "value": "LED-GREEN",
+      "w": 2.0,
+      "h": 1.2,
+      "group": "driver",
+      "module": "驱动"
+    }
+  ],
+  "nets": [
+    {
+      "name": "+5V",
+      "net_class": "power",
+      "width_mm": 0.5,
+      "nodes": [
+        "J1.A4",
+        "C2.1",
+        "U2.4",
+        "C1.1",
+        "U1.8",
+        "U1.4",
+        "D1.1"
+      ]
+    },
+    {
+      "name": "GND",
+      "net_class": "gnd",
+      "width_mm": 0.5,
+      "nodes": [
+        "J1.A1",
+        "C2.2",
+        "U2.3",
+        "C1.2",
+        "U1.1",
+        "Q1.2"
+      ]
+    },
+    {
+      "name": "TIMER_OUT",
+      "net_class": "signal",
+      "nodes": [
+        "U1.3",
+        "Q1.1"
+      ]
+    },
+    {
+      "name": "TIMER_RC",
+      "net_class": "signal",
+      "nodes": [
+        "U1.2",
+        "U1.6",
+        "U1.7",
+        "R1.1"
+      ]
+    },
+    {
+      "name": "LED_DRV",
+      "net_class": "signal",
+      "nodes": [
+        "Q1.3",
+        "R2.1"
+      ]
+    },
+    {
+      "name": "LED_K",
+      "net_class": "signal",
+      "nodes": [
+        "R2.2",
+        "D1.2"
+      ]
+    }
+  ]
+}

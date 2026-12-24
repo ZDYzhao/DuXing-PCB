@@ -1,0 +1,193 @@
+{
+  "board": {
+    "w": 55,
+    "h": 40,
+    "margin": 1.5
+  },
+  "diff_pairs": [
+    {
+      "p": "USB_DP",
+      "n": "USB_DM",
+      "max_skew_mm": 0.5
+    }
+  ],
+  "components": [
+    {
+      "refdes": "J1",
+      "value": "USB-C",
+      "w": 9.0,
+      "h": 7.0,
+      "group": "connector",
+      "edge": "left",
+      "module": "接口"
+    },
+    {
+      "refdes": "U2",
+      "value": "RS3236-3.3",
+      "w": 3.2,
+      "h": 3.0,
+      "group": "power",
+      "module": "电源",
+      "power_w": 0.25
+    },
+    {
+      "refdes": "C1",
+      "value": "10uF",
+      "w": 2.0,
+      "h": 1.2,
+      "group": "power",
+      "module": "电源"
+    },
+    {
+      "refdes": "C2",
+      "value": "100nF",
+      "w": 2.0,
+      "h": 1.2,
+      "group": "power",
+      "module": "电源"
+    },
+    {
+      "refdes": "U1",
+      "value": "MCU-HS",
+      "w": 6.2,
+      "h": 5.2,
+      "group": "mcu",
+      "module": "主控",
+      "power_w": 0.2
+    },
+    {
+      "refdes": "U3",
+      "value": "W25Q64JV",
+      "w": 6.2,
+      "h": 5.2,
+      "group": "other",
+      "module": "存储"
+    },
+    {
+      "refdes": "R1",
+      "value": "22R",
+      "w": 2.0,
+      "h": 1.2,
+      "group": "other",
+      "module": "接口"
+    },
+    {
+      "refdes": "R2",
+      "value": "22R",
+      "w": 2.0,
+      "h": 1.2,
+      "group": "other",
+      "module": "接口"
+    }
+  ],
+  "nets": [
+    {
+      "name": "+5V",
+      "net_class": "power",
+      "width_mm": 1.2,
+      "current_a": 1.2,
+      "voltage": 5.0,
+      "nodes": [
+        "J1.1",
+        "C1.1",
+        "U2.1",
+        "U2.3"
+      ]
+    },
+    {
+      "name": "+3V3",
+      "net_class": "power",
+      "width_mm": 0.5,
+      "current_a": 0.3,
+      "voltage": 3.3,
+      "nodes": [
+        "U2.5",
+        "C2.1",
+        "U1.1",
+        "U3.8",
+        "R1.1"
+      ]
+    },
+    {
+      "name": "GND",
+      "net_class": "gnd",
+      "width_mm": 0.6,
+      "nodes": [
+        "J1.4",
+        "C1.2",
+        "U2.2",
+        "C2.2",
+        "U1.4",
+        "U3.5",
+        "R2.2"
+      ]
+    },
+    {
+      "name": "USB_DP",
+      "net_class": "diff_pair",
+      "width_mm": 0.25,
+      "rise_time_ns": 2.0,
+      "nodes": [
+        "J1.2",
+        "U1.2"
+      ]
+    },
+    {
+      "name": "USB_DM",
+      "net_class": "diff_pair",
+      "width_mm": 0.25,
+      "rise_time_ns": 2.0,
+      "nodes": [
+        "J1.3",
+        "U1.3"
+      ]
+    },
+    {
+      "name": "SPI_CLK",
+      "net_class": "high_speed",
+      "width_mm": 0.25,
+      "rise_time_ns": 2.0,
+      "nodes": [
+        "U1.6",
+        "U3.3"
+      ]
+    },
+    {
+      "name": "SPI_MOSI",
+      "net_class": "signal",
+      "width_mm": 0.25,
+      "nodes": [
+        "U1.5",
+        "U3.4"
+      ]
+    },
+    {
+      "name": "SPI_MISO",
+      "net_class": "signal",
+      "width_mm": 0.25,
+      "nodes": [
+        "U1.7",
+        "U3.2"
+      ]
+    },
+    {
+      "name": "SPI_CS_N",
+      "net_class": "signal",
+      "width_mm": 0.25,
+      "nodes": [
+        "U1.8",
+        "U3.1",
+        "R1.2"
+      ]
+    },
+    {
+      "name": "LED_STAT",
+      "net_class": "signal",
+      "width_mm": 0.25,
+      "nodes": [
+        "U3.6",
+        "R2.1"
+      ]
+    }
+  ]
+}

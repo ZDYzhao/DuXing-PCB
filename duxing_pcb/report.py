@@ -54,13 +54,21 @@ def build_explanation(project: Path) -> dict:
 
     # DNP (do not populate) parts keep their pads but are not fitted, so they
     # must never be counted into unit cost and never block the missing-link check.
-    cost = sum(float(b.get("unit_cny", 0)) * int(b.get("qty", 1))
+    def _unit_val(raw):
+        if raw is None or str(raw).strip().lower() in ("", "unknown"):
+            return None
+        return float(raw)
+
+    unknown_price = [b.get("refdes", "?") for b in bom
+                     if not b.get("dnp", False) and _unit_val(b.get("unit_cny")) is None]
+    cost = sum((_unit_val(b.get("unit_cny")) or 0.0) * int(b.get("qty", 1))
                for b in bom if not b.get("dnp", False))
     missing_link = [b.get("refdes", "?") for b in bom
                     if not b.get("source_url") and not b.get("dnp", False)]
     dnp = [b.get("refdes", "?") for b in bom if b.get("dnp", False)]
     rows = trace_rows(traces)
     return {"brief": brief, "plan": plan, "bom": bom, "cost": cost,
+            "unknown_price": unknown_price,
             "missing_link": missing_link, "dnp": dnp, "traces": rows,
             "datasheets": sheets, "sim": sim_files, "lcda": proj_files}
 
@@ -98,11 +106,14 @@ def render_markdown(data: dict, project_name: str) -> str:
         L.append("|---|---|---|---|---|---|---|")
         for b in data["bom"]:
             qty = int(b.get("qty", 1))
-            unit = float(b.get("unit_cny", 0))
+            raw_u = b.get("unit_cny")
+            is_unk = raw_u is None or str(raw_u).strip().lower() in ("", "unknown")
+            unit = None if is_unk else float(raw_u)
             is_dnp = bool(b.get("dnp", False))
-            L.append("| %s | %s | %d | %.2f | %s | %s | %s |" % (
-                b.get("refdes", "?"), b.get("part", "?"), qty, unit,
-                "—" if is_dnp else "%.2f" % (unit * qty),
+            unit_s = "unknown" if unit is None else "%.2f" % unit
+            sub_s = "—" if is_dnp else ("unknown" if unit is None else "%.2f" % (unit * qty))
+            L.append("| %s | %s | %d | %s | %s | %s | %s |" % (
+                b.get("refdes", "?"), b.get("part", "?"), qty, unit_s, sub_s,
                 "不贴" if is_dnp else "贴",
                 b.get("source_url") or ("—" if is_dnp else "**缺失**")))
         L.append("")

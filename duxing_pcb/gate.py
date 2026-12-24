@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from ._io import atomic_write_json, atomic_write_text
+from . import design_rules, drc_guard, topology
 from .bom import validate_bom
 from .datasheet import get_pipeline_version, load_project_datasheets, load_v3_knowledge_packs, validate_v3_knowledge_pack_dict, verify_project_against_datasheets
 from .footprint import load_project_footprints
@@ -147,6 +148,39 @@ def run_gate(project: str | Path) -> dict[str, Any]:
                                     "basis": "brief.json physical contract", "fix": "re-run placement with --brief"})
         if not pl_data.get("violations"):
             passed_items.append(f"布局无重叠、不压安装孔（{pl_data['stats']['placed']}/{pl_data['stats']['requested']}）")
+
+    # 6b. Topology & reference-plane projection gate (P2/P3/P6/P8/P9/P10)
+    routes_data = _load(proj / "routes.json", None)
+    planes_data = _load(proj / "planes.json", None)
+    if netlist and routes_data and planes_data:
+        layers_n = int((brief or {}).get("layers", 2))
+        t_res = topology.evaluate_topology(netlist, routes_data, planes_data, layers=layers_n)
+        for v in t_res["hard_violations"]:
+            hard_violations.append({"rule": v["rule"], "location": v["location"], "problem": v["detail"], "basis": "rules/topology.json", "fix": "fix trace/plane geometry"})
+        for r in t_res["risks"]:
+            risks.append({"rule": r["rule"], "location": r["location"], "risk": r["detail"], "confirm": "net naming / topology", "action": "align with rules/topology.json"})
+        passed_items.extend(t_res["passed_checks"])
+
+    # 6c. DRC rule anti-tampering hash guard
+    drc_lock = _load(proj / "drc-rules.lock.json", None)
+    drc_cur = _load(proj / "drc-rules.json", None)
+    if drc_lock and drc_cur:
+        g_res = drc_guard.verify_drc_rules(drc_lock, drc_cur)
+        if g_res["passed"]:
+            passed_items.append(f"DRC 规则防篡改锁核验通过（sha256={g_res['actual_sha256'][:12]}）")
+        else:
+            for v in g_res["violations"]:
+                hard_violations.append({"rule": v["rule"], "location": v["param"], "problem": v["detail"], "basis": "drc-rules.lock.json", "fix": "restore locked DRC rules and fix layout/routing"})
+
+    # 6d. Remaining design rules (T2/T3/R1/R2/D2/D3/D4/D5)
+    board_meta = _load(proj / "board-meta.json", None)
+    if board_meta:
+        dr_res = design_rules.evaluate_design_rules(board_meta, placement=pl_data, netlist=netlist)
+        for v in dr_res["hard_violations"]:
+            hard_violations.append({"rule": v["rule"], "location": v["location"], "problem": v["detail"], "basis": "duxing_pcb/design_rules.py", "fix": "fix design rule violation"})
+        for r in dr_res["risks"]:
+            risks.append({"rule": r["rule"], "location": r["location"], "risk": r["detail"], "confirm": "design rule review", "action": "verify or record tradeoff"})
+        passed_items.extend(dr_res["passed_checks"])
 
     # 7. Native DRC status & L3b boundary
     if drc_report and drc_report.get("drc") is True and not drc_report.get("fatal"):

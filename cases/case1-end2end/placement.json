@@ -1,0 +1,133 @@
+{
+  "board": {
+    "w": 42.0,
+    "h": 30.0,
+    "margin": 1.5
+  },
+  "mounting_holes": [
+    {
+      "x": 3.6,
+      "y": 3.6,
+      "diameter_mm": 3.2,
+      "keepout_r": 2.4
+    },
+    {
+      "x": 38.4,
+      "y": 3.6,
+      "diameter_mm": 3.2,
+      "keepout_r": 2.4
+    },
+    {
+      "x": 3.6,
+      "y": 26.4,
+      "diameter_mm": 3.2,
+      "keepout_r": 2.4
+    },
+    {
+      "x": 38.4,
+      "y": 26.4,
+      "diameter_mm": 3.2,
+      "keepout_r": 2.4
+    }
+  ],
+  "placements": [
+    {
+      "refdes": "J1",
+      "x": 1.5,
+      "y": 6.5,
+      "w": 9.854,
+      "h": 5.05,
+      "group": "connector",
+      "edge": "left",
+      "reason": "group=connector, hpwl=0.00, edge=left"
+    },
+    {
+      "refdes": "U2",
+      "x": 1.5,
+      "y": 12.5,
+      "w": 6.0043,
+      "h": 7.0883,
+      "group": "power",
+      "edge": "",
+      "reason": "group=power, hpwl=9.58"
+    },
+    {
+      "refdes": "C1",
+      "x": 8.5,
+      "y": 12.5,
+      "w": 2.0,
+      "h": 1.2,
+      "group": "power",
+      "edge": "",
+      "reason": "group=power, hpwl=16.39"
+    },
+    {
+      "refdes": "C2",
+      "x": 8.5,
+      "y": 14.5,
+      "w": 2.0,
+      "h": 1.2,
+      "group": "power",
+      "edge": "",
+      "reason": "group=power, hpwl=20.25"
+    },
+    {
+      "refdes": "U1",
+      "x": 12.5,
+      "y": 8.5,
+      "w": 5.5469,
+      "h": 7.5712,
+      "group": "mcu",
+      "edge": "",
+      "reason": "group=mcu, hpwl=39.65"
+    },
+    {
+      "refdes": "R1",
+      "x": 15.5,
+      "y": 16.5,
+      "w": 2.0,
+      "h": 1.2,
+      "group": "other",
+      "edge": "",
+      "reason": "group=other, hpwl=8.85"
+    },
+    {
+      "refdes": "Q1",
+      "x": 18.5,
+      "y": 9.5,
+      "w": 3.0,
+      "h": 2.8,
+      "group": "driver",
+      "edge": "",
+      "reason": "group=driver, hpwl=25.86"
+    },
+    {
+      "refdes": "D1",
+      "x": 18.5,
+      "y": 13.5,
+      "w": 2.0,
+      "h": 1.2,
+      "group": "driver",
+      "edge": "",
+      "reason": "group=driver, hpwl=19.16"
+    },
+    {
+      "refdes": "R2",
+      "x": 21.5,
+      "y": 13.5,
+      "w": 2.0,
+      "h": 1.2,
+      "group": "driver",
+      "edge": "",
+      "reason": "group=driver, hpwl=6.95"
+    }
+  ],
+  "stats": {
+    "requested": 9,
+    "placed": 9,
+    "solver": "greedy",
+    "total_hpwl": 60.82,
+    "coverage_ratio": 0.123
+  },
+  "violations": []
+}

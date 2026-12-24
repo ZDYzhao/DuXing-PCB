@@ -1,0 +1,26 @@
+[
+  {
+    "refdes": "U1",
+    "part": "NE555DR",
+    "qty": 1,
+    "note": "baseline"
+  },
+  {
+    "refdes": "R1",
+    "part": "15k 0603",
+    "qty": 1,
+    "note": "agent proposed"
+  },
+  {
+    "refdes": "R2",
+    "part": "330R 0603",
+    "qty": 1,
+    "note": "baseline"
+  },
+  {
+    "refdes": "D2",
+    "part": "LED-BLUE 0603",
+    "qty": 1,
+    "note": "agent added power indicator"
+  }
+]

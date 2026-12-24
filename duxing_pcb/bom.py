@@ -1,17 +1,34 @@
 # -*- coding: utf-8 -*-
-"""BOM validation: refdes sync with netlist, non-placeholder URLs, DNP & budget gate."""
+"""BOM validation: refdes sync with netlist, non-placeholder URLs, optional reachability, DNP & budget gate."""
 from __future__ import annotations
 
 import re
-from typing import Any
+import urllib.request
+from typing import Any, Callable
 
 PLACEHOLDER_URL_RE = re.compile(r"(placeholder|/x\d+$|example\.com|todo|tbd)", re.I)
 VALID_URL_RE = re.compile(r"^https?://[^\s/$.?#].[^\s]*$", re.I)
 
 
-def validate_bom(bom: list[dict], netlist: dict | None = None,
-                 budget_cny: float | None = None) -> dict[str, Any]:
+def _default_url_probe(url: str, timeout: float = 5.0) -> tuple[bool, str]:
+    req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "DuXing-PCB-BOM-Checker/1.3"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            code = getattr(resp, "status", 200)
+            return (200 <= code < 400), f"HTTP {code}"
+    except Exception as exc:
+        return False, str(exc)
+
+
+def validate_bom(
+    bom: list[dict],
+    netlist: dict | None = None,
+    budget_cny: float | None = None,
+    check_url_reachable: bool = False,
+    probe_fn: Callable[[str], tuple[bool, str]] | None = None,
+) -> dict[str, Any]:
     violations, warnings, seen, total_cost, dnp_refs = [], [], set(), 0.0, []
+    prober = probe_fn or _default_url_probe
     for row in bom:
         ref = str(row.get("refdes", "")).strip()
         if not ref:
@@ -42,6 +59,10 @@ def validate_bom(bom: list[dict], netlist: dict | None = None,
             violations.append({"rule": "A5", "detail": f"{ref} invalid source_url {url!r}"})
         elif PLACEHOLDER_URL_RE.search(url):
             violations.append({"rule": "A5", "detail": f"{ref} uses placeholder URL {url!r}"})
+        elif check_url_reachable:
+            ok, msg = prober(url)
+            if not ok:
+                violations.append({"rule": "A5-HTTP", "detail": f"{ref} source_url unreachable ({msg}): {url}"})
 
     if netlist:
         nl_refs = {str(c["refdes"]) for c in netlist.get("components", [])}
@@ -56,7 +77,10 @@ def validate_bom(bom: list[dict], netlist: dict | None = None,
         violations.append({"rule": "A6", "detail": f"BOM cost {total_cost:.2f} CNY > budget {budget_cny:.2f} CNY"})
 
     return {
-        "total_cny": round(total_cost, 2), "dnp": dnp_refs,
+        "total_cny": round(total_cost, 2),
+        "dnp": dnp_refs,
         "populated_count": len(seen) - len(dnp_refs),
-        "violations": violations, "warnings": warnings, "passed": len(violations) == 0,
+        "violations": violations,
+        "warnings": warnings,
+        "passed": len(violations) == 0,
     }

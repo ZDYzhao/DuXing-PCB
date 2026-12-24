@@ -1,0 +1,20 @@
+[
+  {
+    "net": "+5V",
+    "current_a": 1.2,
+    "width_mm": 1.2,
+    "length_mm": 25.0,
+    "copper_oz": 1.0,
+    "voltage": 5.0,
+    "internal": false
+  },
+  {
+    "net": "+3V3",
+    "current_a": 0.3,
+    "width_mm": 0.5,
+    "length_mm": 20.0,
+    "copper_oz": 1.0,
+    "voltage": 3.3,
+    "internal": false
+  }
+]

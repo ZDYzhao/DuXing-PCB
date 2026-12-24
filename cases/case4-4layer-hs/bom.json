@@ -1,0 +1,58 @@
+[
+  {
+    "refdes": "J1",
+    "part": "USB-C-RECEPTACLE",
+    "qty": 1,
+    "unit_cny": "unknown",
+    "source_url": "https://www.usb.org/document-library/usb-type-cr-cable-and-connector-specification"
+  },
+  {
+    "refdes": "U2",
+    "part": "RS3236-3.3YF5",
+    "qty": 1,
+    "unit_cny": "unknown",
+    "source_url": "https://www.lcsc.com/product-detail/C379349.html"
+  },
+  {
+    "refdes": "U1",
+    "part": "STM32-HS-CTRL",
+    "qty": 1,
+    "unit_cny": "unknown",
+    "source_url": "https://www.st.com/en/microcontrollers-microprocessors/stm32f103c8.html"
+  },
+  {
+    "refdes": "U3",
+    "part": "W25Q64JVSSIQ",
+    "qty": 1,
+    "unit_cny": "unknown",
+    "source_url": "https://www.winbond.com/hq/product/code-storage-flash-memory/serial-nor-flash/"
+  },
+  {
+    "refdes": "C1",
+    "part": "10uF 0603 X5R",
+    "qty": 1,
+    "unit_cny": "unknown",
+    "source_url": "https://www.murata.com/en-us/products/capacitor/ceramiccapacitor"
+  },
+  {
+    "refdes": "C2",
+    "part": "100nF 0603 X7R",
+    "qty": 1,
+    "unit_cny": "unknown",
+    "source_url": "https://www.murata.com/en-us/products/capacitor/ceramiccapacitor"
+  },
+  {
+    "refdes": "R1",
+    "part": "22R 0603 1%",
+    "qty": 1,
+    "unit_cny": "unknown",
+    "source_url": "https://www.yageo.com/en/Product/Index/rchip"
+  },
+  {
+    "refdes": "R2",
+    "part": "22R 0603 1%",
+    "qty": 1,
+    "unit_cny": "unknown",
+    "source_url": "https://www.yageo.com/en/Product/Index/rchip"
+  }
+]

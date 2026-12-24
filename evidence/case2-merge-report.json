@@ -1,0 +1,53 @@
+{
+  "merged": [
+    {
+      "refdes": "D2",
+      "part": "LED-BLUE 0603",
+      "qty": 1,
+      "note": "agent added power indicator"
+    },
+    {
+      "refdes": "R1",
+      "part": "12k 0603",
+      "qty": 1,
+      "note": "human tuned frequency"
+    },
+    {
+      "refdes": "R2",
+      "part": "330R 0603",
+      "qty": 1,
+      "note": "baseline"
+    },
+    {
+      "refdes": "U1",
+      "part": "NE555DR",
+      "qty": 1,
+      "note": "baseline"
+    }
+  ],
+  "conflicts": [
+    {
+      "key": "R1",
+      "resolution": "human_kept",
+      "human": {
+        "refdes": "R1",
+        "part": "12k 0603",
+        "qty": 1,
+        "note": "human tuned frequency"
+      },
+      "agent": {
+        "refdes": "R1",
+        "part": "15k 0603",
+        "qty": 1,
+        "note": "agent proposed"
+      }
+    }
+  ],
+  "agent_applied": [
+    "D2"
+  ],
+  "human_preserved": [
+    "R1"
+  ],
+  "has_conflicts": true
+}

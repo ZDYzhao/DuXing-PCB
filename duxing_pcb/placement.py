@@ -6,6 +6,7 @@ from dataclasses import dataclass, replace
 import math
 import random
 
+from . import rules as _rules
 from .spec import parse_connector_faces
 
 GROUP_ORDER = ["connector", "power", "mcu", "analog", "digital", "other"]
@@ -135,6 +136,36 @@ def _hpwl(part: Part, placed: list, nets: list, footprints: dict = None) -> floa
         ys = [p[1] for p in pts]
         total += (max(xs) - min(xs)) + (max(ys) - min(ys))
     return total
+
+
+
+
+def _topology_penalty(part: Part, placed: list, nets: list) -> float:
+    """Compute P5 (decoupling proximity), T3 (thermal >= 5 mm) and P10 (power vs analog) penalty."""
+    pen = 0.0
+    cx, cy = part.x + part.w / 2.0, part.y + part.h / 2.0
+    is_cap = part.refdes.upper().startswith("C")
+    is_hot = part.group in ("power", "driver")
+    is_sens = part.group == "analog" or part.refdes.upper().startswith(("Y", "X"))
+    for q in placed:
+        if q.refdes == part.refdes:
+            continue
+        qx, qy = q.x + q.w / 2.0, q.y + q.h / 2.0
+        dist = math.hypot(cx - qx, cy - qy)
+        if is_cap and q.refdes.upper().startswith("U"):
+            shared_pwr = any(
+                any(n.split(".")[0] == part.refdes for n in net.get("nodes", []))
+                and any(n.split(".")[0] == q.refdes for n in net.get("nodes", []))
+                and _rules.classify_net(net.get("name", ""), net.get("net_class")).get("loop_domain") in ("power", "power_noisy", "analog_quiet")
+                for net in nets
+            )
+            if shared_pwr and dist > 2.5:
+                pen += (dist - 2.5) * 2.0
+        q_hot = q.group in ("power", "driver")
+        q_sens = q.group == "analog" or q.refdes.upper().startswith(("Y", "X"))
+        if ((is_sens and q_hot) or (is_hot and q_sens)) and dist < 5.0:
+            pen += (5.0 - dist) * 4.0
+    return pen
 
 
 def _total_hpwl(placed: list, nets: list, footprints: dict = None) -> float:

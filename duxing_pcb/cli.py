@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 from . import __version__
-from . import eda
+from . import design_rules, drc_guard, eda, recipes, revision, topology
 from ._io import atomic_write_json, atomic_write_text
 from .bom import validate_bom
 from .builder import build as build_board, probe_api
@@ -430,6 +430,81 @@ def cmd_cleanup(args) -> int:
     return 0
 
 
+
+
+def cmd_topo_check(args) -> int:
+    proj = Path(args.project)
+    netlist = json.loads((proj / "netlist.json").read_text(encoding="utf-8"))
+    routes = json.loads((proj / "routes.json").read_text(encoding="utf-8"))
+    planes_p = Path(args.planes) if args.planes else (proj / "planes.json")
+    planes = json.loads(planes_p.read_text(encoding="utf-8")) if planes_p.exists() else {}
+    brief_p = proj / "brief.json"
+    layers = int(json.loads(brief_p.read_text(encoding="utf-8")).get("layers", 2)) if brief_p.exists() else 2
+    res = topology.evaluate_topology(netlist, routes, planes, layers=layers)
+    if args.out:
+        atomic_write_json(args.out, res)
+    print(f"TOPO CHECK: passed={res['passed']} hard={len(res['hard_violations'])} risks={len(res['risks'])} planes={res['planes_checked']}")
+    return 0 if res["passed"] else 1
+
+
+def cmd_design_check(args) -> int:
+    proj = Path(args.project)
+    meta = json.loads((proj / "board-meta.json").read_text(encoding="utf-8"))
+    pl_p = proj / "placement.json"
+    nl_p = proj / "netlist.json"
+    pl = json.loads(pl_p.read_text(encoding="utf-8")) if pl_p.exists() else None
+    nl = json.loads(nl_p.read_text(encoding="utf-8")) if nl_p.exists() else None
+    res = design_rules.evaluate_design_rules(meta, placement=pl, netlist=nl)
+    if args.out:
+        atomic_write_json(args.out, res)
+    print(f"DESIGN CHECK: passed={res['passed']} hard={len(res['hard_violations'])} risks={len(res['risks'])}")
+    return 0 if res["passed"] else 1
+
+
+def cmd_drc_guard(args) -> int:
+    if args.action == "lock":
+        cfg = json.loads(Path(args.rules).read_text(encoding="utf-8"))
+        lock = drc_guard.create_drc_lock(cfg, source=str(args.rules))
+        drc_guard.save_drc_lock(lock, args.lock)
+        print(f"OK DRC rules locked: {args.lock} sha256={lock['sha256'][:12]}")
+        return 0
+    if args.action == "verify":
+        lock = json.loads(Path(args.lock).read_text(encoding="utf-8"))
+        cur = json.loads(Path(args.rules).read_text(encoding="utf-8"))
+        res = drc_guard.verify_drc_rules(lock, cur)
+        print(f"DRC GUARD: passed={res['passed']} violations={len(res['violations'])}")
+        return 0 if res["passed"] else 1
+    print(drc_guard.build_drc_snapshot_js())
+    return 0
+
+
+def cmd_recipe(args) -> int:
+    if args.step == "all":
+        written = recipes.export_all_recipes(args.out, project_name=args.project_name)
+        print(f"OK exported {len(written)} L4 recipes to {args.out}")
+        return 0
+    js = recipes.render_recipe_js(args.step, project_name=args.project_name)
+    if args.out:
+        p = Path(args.out)
+        if p.is_dir():
+            p = p / f"step{str(args.step).zfill(2)}.js"
+        atomic_write_text(p, js)
+    else:
+        print(js)
+    return 0
+
+
+def cmd_rev_merge(args) -> int:
+    base = json.loads(Path(args.base).read_text(encoding="utf-8"))
+    human = json.loads(Path(args.human).read_text(encoding="utf-8"))
+    agent = json.loads(Path(args.agent).read_text(encoding="utf-8"))
+    res = revision.three_way_merge_records(base, human, agent, key=args.key)
+    if args.out:
+        atomic_write_json(args.out, res)
+    print(f"REV MERGE: merged={len(res['merged'])} human_preserved={len(res['human_preserved'])} agent_applied={len(res['agent_applied'])} conflicts={len(res['conflicts'])}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="duxing-pcb", description="Contract-first PCB agent")
     p.add_argument("--version", action="version", version=__version__)
@@ -605,6 +680,37 @@ def build_parser() -> argparse.ArgumentParser:
     sa.add_argument("--root", default="."); sa.add_argument("--route", default=None)
     sa.add_argument("--json", action="store_true"); sa.add_argument("--out", default=None)
     sa.set_defaults(func=cmd_skill_audit)
+    tc = sub.add_parser("topo-check", help="run 12-class topology & reference-plane projection gate (P2/P3/P6/P8/P9/P10)")
+    tc.add_argument("project")
+    tc.add_argument("--planes", default="")
+    tc.add_argument("--out", default="")
+    tc.set_defaults(func=cmd_topo_check)
+
+    dc = sub.add_parser("design-check", help="run T2/T3/R1/R2/D2/D3/D4/D5 deterministic design rule checks")
+    dc.add_argument("project")
+    dc.add_argument("--out", default="")
+    dc.set_defaults(func=cmd_design_check)
+
+    dg = sub.add_parser("drc-guard", help="lock or verify DRC rule configuration SHA-256 anti-tamper guard")
+    dg.add_argument("action", choices=["lock", "verify", "emit-js"])
+    dg.add_argument("--rules", default="drc-rules.json")
+    dg.add_argument("--lock", default="drc-rules.lock.json")
+    dg.set_defaults(func=cmd_drc_guard)
+
+    rcp = sub.add_parser("recipe", help="export 10-step L4 orchestration EasyEDA Pro JS recipes")
+    rcp.add_argument("--step", default="all", help="01..10 or all")
+    rcp.add_argument("--project-name", default="DuXing-Board")
+    rcp.add_argument("--out", default="")
+    rcp.set_defaults(func=cmd_recipe)
+
+    rm = sub.add_parser("rev-merge", help="3-way merge base/human/agent records (human wins conflicts)")
+    rm.add_argument("--base", required=True)
+    rm.add_argument("--human", required=True)
+    rm.add_argument("--agent", required=True)
+    rm.add_argument("--key", default="refdes")
+    rm.add_argument("--out", default="")
+    rm.set_defaults(func=cmd_rev_merge)
+
     return p
 
 

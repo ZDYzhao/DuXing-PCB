@@ -1,0 +1,1 @@
+[SELFTEST v3.2.1 PASS] Garble guard, TOC filter, Outline quarantine, URI STEP/DXF harvest, Visual-only detection, and Anti-leak guard all verified.

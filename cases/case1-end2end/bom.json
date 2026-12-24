@@ -1,0 +1,65 @@
+[
+  {
+    "refdes": "J1",
+    "part": "USB-C-16P",
+    "qty": 1,
+    "unit_cny": "unknown",
+    "source_url": "https://www.usb.org/document-library/usb-type-cr-cable-and-connector-specification"
+  },
+  {
+    "refdes": "U2",
+    "part": "TP4056",
+    "qty": 1,
+    "unit_cny": "unknown",
+    "source_url": "https://www.lcsc.com/datasheet/lcsc_datasheet_1809261820_TPOWER-TP4056_C16581.pdf"
+  },
+  {
+    "refdes": "U1",
+    "part": "NE555DR",
+    "qty": 1,
+    "unit_cny": "unknown",
+    "source_url": "https://www.ti.com/product/NE555"
+  },
+  {
+    "refdes": "Q1",
+    "part": "AO3400A",
+    "qty": 1,
+    "unit_cny": "unknown",
+    "source_url": "https://www.aosmd.com/res/datasheets/AO3400A.pdf"
+  },
+  {
+    "refdes": "C1",
+    "part": "100nF 0603 X7R",
+    "qty": 1,
+    "unit_cny": "unknown",
+    "source_url": "https://www.murata.com/en-us/products/capacitor/ceramiccapacitor"
+  },
+  {
+    "refdes": "C2",
+    "part": "10uF 0603 X5R",
+    "qty": 1,
+    "unit_cny": "unknown",
+    "source_url": "https://www.murata.com/en-us/products/capacitor/ceramiccapacitor"
+  },
+  {
+    "refdes": "R1",
+    "part": "10k 0603 1%",
+    "qty": 1,
+    "unit_cny": "unknown",
+    "source_url": "https://www.yageo.com/en/Product/Index/rchip"
+  },
+  {
+    "refdes": "R2",
+    "part": "330R 0603 1%",
+    "qty": 1,
+    "unit_cny": "unknown",
+    "source_url": "https://www.yageo.com/en/Product/Index/rchip"
+  },
+  {
+    "refdes": "D1",
+    "part": "LED-GREEN 0603",
+    "qty": 1,
+    "unit_cny": "unknown",
+    "source_url": "https://www.everlight.com/en/"
+  }
+]

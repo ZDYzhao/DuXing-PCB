@@ -1,0 +1,3 @@
+﻿net,current_a,width_mm,copper_oz,internal,length_mm,delta_t_c,ir_drop_v,ir_drop_pct,ok_temp,formula
++5V,1.2,1.2,1.0,False,25.0,1.54,0.0123,0.25,True,I = k*dT^0.44*A^0.725 (k=0.048); R = rho*L/A
++3V3,0.3,0.5,1.0,False,20.0,0.28,0.0059,0.18,True,I = k*dT^0.44*A^0.725 (k=0.048); R = rho*L/A

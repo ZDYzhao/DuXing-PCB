@@ -1,0 +1,541 @@
+{
+  "engine": "duxing-pathfinder-45",
+  "segments": [
+    {
+      "net": "GND",
+      "net_class": "gnd",
+      "topology_class": "gnd_main",
+      "layer": 0,
+      "width_mm": 0.5,
+      "points": [
+        {
+          "x": 10.0,
+          "y": 13.0
+        },
+        {
+          "x": 10.0,
+          "y": 15.0
+        }
+      ]
+    },
+    {
+      "net": "GND",
+      "net_class": "gnd",
+      "topology_class": "gnd_main",
+      "layer": 0,
+      "width_mm": 0.5,
+      "points": [
+        {
+          "x": 10.0,
+          "y": 13.0
+        },
+        {
+          "x": 9.5,
+          "y": 13.0
+        }
+      ]
+    },
+    {
+      "net": "GND",
+      "net_class": "gnd",
+      "topology_class": "gnd_main",
+      "layer": 1,
+      "width_mm": 0.5,
+      "points": [
+        {
+          "x": 9.5,
+          "y": 13.0
+        },
+        {
+          "x": 5.5,
+          "y": 13.0
+        }
+      ]
+    },
+    {
+      "net": "GND",
+      "net_class": "gnd",
+      "topology_class": "gnd_main",
+      "layer": 0,
+      "width_mm": 0.5,
+      "points": [
+        {
+          "x": 5.5,
+          "y": 13.0
+        },
+        {
+          "x": 4.5,
+          "y": 12.0
+        }
+      ]
+    },
+    {
+      "net": "GND",
+      "net_class": "gnd",
+      "topology_class": "gnd_main",
+      "layer": 1,
+      "width_mm": 0.5,
+      "points": [
+        {
+          "x": 4.5,
+          "y": 12.0
+        },
+        {
+          "x": 4.5,
+          "y": 10.5
+        },
+        {
+          "x": 4.0,
+          "y": 10.0
+        }
+      ]
+    },
+    {
+      "net": "GND",
+      "net_class": "gnd",
+      "topology_class": "gnd_main",
+      "layer": 0,
+      "width_mm": 0.5,
+      "points": [
+        {
+          "x": 10.0,
+          "y": 13.0
+        },
+        {
+          "x": 13.5,
+          "y": 9.5
+        }
+      ]
+    },
+    {
+      "net": "GND",
+      "net_class": "gnd",
+      "topology_class": "gnd_main",
+      "layer": 0,
+      "width_mm": 0.5,
+      "points": [
+        {
+          "x": 13.5,
+          "y": 9.5
+        },
+        {
+          "x": 14.5,
+          "y": 8.5
+        },
+        {
+          "x": 14.5,
+          "y": 7.5
+        },
+        {
+          "x": 18.5,
+          "y": 7.5
+        },
+        {
+          "x": 19.5,
+          "y": 8.5
+        },
+        {
+          "x": 20.0,
+          "y": 8.5
+        },
+        {
+          "x": 21.0,
+          "y": 9.5
+        },
+        {
+          "x": 21.0,
+          "y": 10.0
+        }
+      ]
+    },
+    {
+      "net": "+5V",
+      "net_class": "power",
+      "topology_class": "power_main",
+      "layer": 0,
+      "width_mm": 0.5,
+      "points": [
+        {
+          "x": 5.0,
+          "y": 10.0
+        },
+        {
+          "x": 6.0,
+          "y": 11.0
+        },
+        {
+          "x": 6.0,
+          "y": 11.5
+        },
+        {
+          "x": 6.5,
+          "y": 12.0
+        },
+        {
+          "x": 6.5,
+          "y": 13.0
+        }
+      ]
+    },
+    {
+      "net": "+5V",
+      "net_class": "power",
+      "topology_class": "power_main",
+      "layer": 0,
+      "width_mm": 0.5,
+      "points": [
+        {
+          "x": 6.5,
+          "y": 13.0
+        },
+        {
+          "x": 9.0,
+          "y": 13.0
+        }
+      ]
+    },
+    {
+      "net": "+5V",
+      "net_class": "power",
+      "topology_class": "power_main",
+      "layer": 0,
+      "width_mm": 0.5,
+      "points": [
+        {
+          "x": 9.0,
+          "y": 13.0
+        },
+        {
+          "x": 8.5,
+          "y": 13.5
+        },
+        {
+          "x": 8.5,
+          "y": 14.0
+        },
+        {
+          "x": 9.0,
+          "y": 14.5
+        },
+        {
+          "x": 9.0,
+          "y": 15.0
+        }
+      ]
+    },
+    {
+      "net": "+5V",
+      "net_class": "power",
+      "topology_class": "power_main",
+      "layer": 0,
+      "width_mm": 0.5,
+      "points": [
+        {
+          "x": 9.0,
+          "y": 15.0
+        },
+        {
+          "x": 9.0,
+          "y": 16.0
+        },
+        {
+          "x": 9.5,
+          "y": 16.5
+        },
+        {
+          "x": 12.0,
+          "y": 16.5
+        },
+        {
+          "x": 13.5,
+          "y": 15.0
+        }
+      ]
+    },
+    {
+      "net": "+5V",
+      "net_class": "power",
+      "topology_class": "power_main",
+      "layer": 0,
+      "width_mm": 0.5,
+      "points": [
+        {
+          "x": 13.5,
+          "y": 15.0
+        },
+        {
+          "x": 14.5,
+          "y": 14.0
+        },
+        {
+          "x": 14.5,
+          "y": 13.0
+        },
+        {
+          "x": 18.0,
+          "y": 13.0
+        },
+        {
+          "x": 19.0,
+          "y": 14.0
+        }
+      ]
+    },
+    {
+      "net": "+5V",
+      "net_class": "power",
+      "topology_class": "power_main",
+      "layer": 0,
+      "width_mm": 0.5,
+      "points": [
+        {
+          "x": 19.0,
+          "y": 14.0
+        },
+        {
+          "x": 17.5,
+          "y": 12.5
+        },
+        {
+          "x": 17.5,
+          "y": 9.5
+        }
+      ]
+    },
+    {
+      "net": "LED_DRV",
+      "net_class": "signal",
+      "topology_class": "signal_std",
+      "layer": 0,
+      "width_mm": 0.25,
+      "points": [
+        {
+          "x": 20.0,
+          "y": 12.0
+        },
+        {
+          "x": 22.0,
+          "y": 14.0
+        }
+      ]
+    },
+    {
+      "net": "LED_K",
+      "net_class": "signal",
+      "topology_class": "signal_std",
+      "layer": 0,
+      "width_mm": 0.25,
+      "points": [
+        {
+          "x": 20.0,
+          "y": 14.0
+        },
+        {
+          "x": 21.0,
+          "y": 15.0
+        },
+        {
+          "x": 21.0,
+          "y": 15.5
+        },
+        {
+          "x": 22.5,
+          "y": 15.5
+        },
+        {
+          "x": 23.0,
+          "y": 15.0
+        },
+        {
+          "x": 23.0,
+          "y": 14.0
+        }
+      ]
+    },
+    {
+      "net": "TIMER_OUT",
+      "net_class": "signal",
+      "topology_class": "signal_std",
+      "layer": 0,
+      "width_mm": 0.25,
+      "points": [
+        {
+          "x": 19.0,
+          "y": 10.0
+        },
+        {
+          "x": 18.5,
+          "y": 10.0
+        }
+      ]
+    },
+    {
+      "net": "TIMER_OUT",
+      "net_class": "signal",
+      "topology_class": "signal_std",
+      "layer": 1,
+      "width_mm": 0.25,
+      "points": [
+        {
+          "x": 18.5,
+          "y": 10.0
+        },
+        {
+          "x": 18.0,
+          "y": 9.5
+        },
+        {
+          "x": 16.0,
+          "y": 9.5
+        }
+      ]
+    },
+    {
+      "net": "TIMER_RC",
+      "net_class": "signal",
+      "topology_class": "signal_std",
+      "layer": 0,
+      "width_mm": 0.25,
+      "points": [
+        {
+          "x": 16.0,
+          "y": 17.0
+        },
+        {
+          "x": 16.0,
+          "y": 15.0
+        }
+      ]
+    },
+    {
+      "net": "TIMER_RC",
+      "net_class": "signal",
+      "topology_class": "signal_std",
+      "layer": 0,
+      "width_mm": 0.25,
+      "points": [
+        {
+          "x": 16.0,
+          "y": 15.0
+        },
+        {
+          "x": 15.0,
+          "y": 15.0
+        }
+      ]
+    },
+    {
+      "net": "TIMER_RC",
+      "net_class": "signal",
+      "topology_class": "signal_std",
+      "layer": 0,
+      "width_mm": 0.25,
+      "points": [
+        {
+          "x": 15.0,
+          "y": 15.0
+        },
+        {
+          "x": 15.5,
+          "y": 15.0
+        }
+      ]
+    },
+    {
+      "net": "TIMER_RC",
+      "net_class": "signal",
+      "topology_class": "signal_std",
+      "layer": 1,
+      "width_mm": 0.25,
+      "points": [
+        {
+          "x": 15.5,
+          "y": 15.0
+        },
+        {
+          "x": 15.5,
+          "y": 11.0
+        },
+        {
+          "x": 15.0,
+          "y": 10.5
+        },
+        {
+          "x": 15.0,
+          "y": 9.5
+        }
+      ]
+    }
+  ],
+  "vias": [
+    {
+      "net": "GND",
+      "net_class": "gnd",
+      "x": 9.5,
+      "y": 13.0,
+      "from_layer": 0,
+      "to_layer": 1,
+      "drill_mm": 0.3,
+      "outer_mm": 0.61,
+      "kind": "signal"
+    },
+    {
+      "net": "GND",
+      "net_class": "gnd",
+      "x": 4.5,
+      "y": 12.0,
+      "from_layer": 0,
+      "to_layer": 1,
+      "drill_mm": 0.3,
+      "outer_mm": 0.61,
+      "kind": "signal"
+    },
+    {
+      "net": "TIMER_OUT",
+      "net_class": "signal",
+      "x": 18.5,
+      "y": 10.0,
+      "from_layer": 0,
+      "to_layer": 1,
+      "drill_mm": 0.3,
+      "outer_mm": 0.61,
+      "kind": "signal"
+    },
+    {
+      "net": "GND",
+      "net_class": "gnd",
+      "x": 19.5,
+      "y": 8.5,
+      "from_layer": 0,
+      "to_layer": 1,
+      "drill_mm": 0.3,
+      "outer_mm": 0.61,
+      "kind": "return_gnd"
+    },
+    {
+      "net": "TIMER_RC",
+      "net_class": "signal",
+      "x": 15.5,
+      "y": 15.0,
+      "from_layer": 0,
+      "to_layer": 1,
+      "drill_mm": 0.3,
+      "outer_mm": 0.61,
+      "kind": "signal"
+    }
+  ],
+  "unrouted": [],
+  "stats": {
+    "nets": 6,
+    "connections_total": 17,
+    "connections_routed": 17,
+    "segments": 21,
+    "vias": 5,
+    "return_gnd_vias": 1,
+    "unrouted": 0,
+    "grid_mm": 0.5,
+    "layers": 2,
+    "allow_45": true
+  },
+  "violations": []
+}

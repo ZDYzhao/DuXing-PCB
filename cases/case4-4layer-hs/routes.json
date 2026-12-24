@@ -1,0 +1,614 @@
+{
+  "engine": "duxing-pathfinder-45",
+  "segments": [
+    {
+      "net": "USB_DM",
+      "net_class": "diff_pair",
+      "topology_class": "diff_usb",
+      "layer": 0,
+      "width_mm": 0.25,
+      "points": [
+        {
+          "x": 9.5,
+          "y": 10.5
+        },
+        {
+          "x": 10.5,
+          "y": 9.5
+        },
+        {
+          "x": 11.0,
+          "y": 9.5
+        },
+        {
+          "x": 12.0,
+          "y": 8.5
+        }
+      ]
+    },
+    {
+      "net": "USB_DP",
+      "net_class": "diff_pair",
+      "topology_class": "diff_usb",
+      "layer": 0,
+      "width_mm": 0.25,
+      "points": [
+        {
+          "x": 9.5,
+          "y": 9.0
+        },
+        {
+          "x": 9.5,
+          "y": 8.5
+        },
+        {
+          "x": 10.0,
+          "y": 8.5
+        },
+        {
+          "x": 10.5,
+          "y": 8.0
+        },
+        {
+          "x": 11.0,
+          "y": 8.0
+        },
+        {
+          "x": 11.0,
+          "y": 7.5
+        },
+        {
+          "x": 12.0,
+          "y": 7.5
+        }
+      ]
+    },
+    {
+      "net": "SPI_CLK",
+      "net_class": "high_speed",
+      "topology_class": "high_speed",
+      "layer": 0,
+      "width_mm": 0.25,
+      "points": [
+        {
+          "x": 17.0,
+          "y": 8.5
+        },
+        {
+          "x": 19.0,
+          "y": 8.5
+        }
+      ]
+    },
+    {
+      "net": "SPI_MISO",
+      "net_class": "signal",
+      "topology_class": "high_speed",
+      "layer": 0,
+      "width_mm": 0.25,
+      "points": [
+        {
+          "x": 17.0,
+          "y": 7.5
+        },
+        {
+          "x": 19.0,
+          "y": 7.5
+        }
+      ]
+    },
+    {
+      "net": "SPI_MOSI",
+      "net_class": "signal",
+      "topology_class": "high_speed",
+      "layer": 0,
+      "width_mm": 0.25,
+      "points": [
+        {
+          "x": 17.0,
+          "y": 10.0
+        },
+        {
+          "x": 19.0,
+          "y": 10.0
+        }
+      ]
+    },
+    {
+      "net": "+5V",
+      "net_class": "power",
+      "topology_class": "power_main",
+      "layer": 0,
+      "width_mm": 1.2,
+      "points": [
+        {
+          "x": 9.5,
+          "y": 7.5
+        },
+        {
+          "x": 9.0,
+          "y": 7.5
+        }
+      ]
+    },
+    {
+      "net": "+5V",
+      "net_class": "power",
+      "topology_class": "power_main",
+      "layer": 1,
+      "width_mm": 1.2,
+      "points": [
+        {
+          "x": 9.0,
+          "y": 7.5
+        },
+        {
+          "x": 9.0,
+          "y": 9.0
+        },
+        {
+          "x": 12.0,
+          "y": 12.0
+        }
+      ]
+    },
+    {
+      "net": "+5V",
+      "net_class": "power",
+      "topology_class": "power_main",
+      "layer": 0,
+      "width_mm": 1.2,
+      "points": [
+        {
+          "x": 12.0,
+          "y": 12.0
+        },
+        {
+          "x": 11.0,
+          "y": 13.0
+        },
+        {
+          "x": 11.0,
+          "y": 13.5
+        },
+        {
+          "x": 10.0,
+          "y": 14.5
+        },
+        {
+          "x": 10.0,
+          "y": 15.0
+        }
+      ]
+    },
+    {
+      "net": "+5V",
+      "net_class": "power",
+      "topology_class": "power_main",
+      "layer": 0,
+      "width_mm": 1.2,
+      "points": [
+        {
+          "x": 10.0,
+          "y": 15.0
+        },
+        {
+          "x": 8.0,
+          "y": 15.0
+        }
+      ]
+    },
+    {
+      "net": "+3V3",
+      "net_class": "power",
+      "topology_class": "power_main",
+      "layer": 0,
+      "width_mm": 0.5,
+      "points": [
+        {
+          "x": 12.0,
+          "y": 15.0
+        },
+        {
+          "x": 11.5,
+          "y": 15.5
+        },
+        {
+          "x": 11.5,
+          "y": 18.5
+        },
+        {
+          "x": 9.0,
+          "y": 18.5
+        },
+        {
+          "x": 8.0,
+          "y": 17.5
+        },
+        {
+          "x": 8.0,
+          "y": 17.0
+        }
+      ]
+    },
+    {
+      "net": "+3V3",
+      "net_class": "power",
+      "topology_class": "power_main",
+      "layer": 0,
+      "width_mm": 0.5,
+      "points": [
+        {
+          "x": 12.0,
+          "y": 15.0
+        },
+        {
+          "x": 12.0,
+          "y": 14.5
+        }
+      ]
+    },
+    {
+      "net": "+3V3",
+      "net_class": "power",
+      "topology_class": "power_main",
+      "layer": 2,
+      "width_mm": 0.5,
+      "points": [
+        {
+          "x": 12.0,
+          "y": 14.5
+        },
+        {
+          "x": 12.0,
+          "y": 6.0
+        }
+      ]
+    },
+    {
+      "net": "+3V3",
+      "net_class": "power",
+      "topology_class": "power_main",
+      "layer": 0,
+      "width_mm": 0.5,
+      "points": [
+        {
+          "x": 12.0,
+          "y": 6.0
+        },
+        {
+          "x": 13.5,
+          "y": 6.0
+        },
+        {
+          "x": 15.0,
+          "y": 4.5
+        },
+        {
+          "x": 15.5,
+          "y": 4.5
+        },
+        {
+          "x": 16.0,
+          "y": 4.0
+        }
+      ]
+    },
+    {
+      "net": "+3V3",
+      "net_class": "power",
+      "topology_class": "power_main",
+      "layer": 0,
+      "width_mm": 0.5,
+      "points": [
+        {
+          "x": 16.0,
+          "y": 4.0
+        },
+        {
+          "x": 16.5,
+          "y": 3.5
+        },
+        {
+          "x": 16.5,
+          "y": 2.5
+        },
+        {
+          "x": 20.5,
+          "y": 2.5
+        },
+        {
+          "x": 24.0,
+          "y": 6.0
+        }
+      ]
+    },
+    {
+      "net": "GND",
+      "net_class": "gnd",
+      "topology_class": "gnd_main",
+      "layer": 0,
+      "width_mm": 0.6,
+      "points": [
+        {
+          "x": 13.0,
+          "y": 12.0
+        },
+        {
+          "x": 13.0,
+          "y": 13.0
+        },
+        {
+          "x": 13.5,
+          "y": 13.5
+        },
+        {
+          "x": 13.5,
+          "y": 15.0
+        },
+        {
+          "x": 13.0,
+          "y": 15.0
+        }
+      ]
+    },
+    {
+      "net": "GND",
+      "net_class": "gnd",
+      "topology_class": "gnd_main",
+      "layer": 0,
+      "width_mm": 0.6,
+      "points": [
+        {
+          "x": 13.0,
+          "y": 12.0
+        },
+        {
+          "x": 13.0,
+          "y": 11.0
+        },
+        {
+          "x": 12.0,
+          "y": 10.0
+        }
+      ]
+    },
+    {
+      "net": "GND",
+      "net_class": "gnd",
+      "topology_class": "gnd_main",
+      "layer": 0,
+      "width_mm": 0.6,
+      "points": [
+        {
+          "x": 13.0,
+          "y": 12.0
+        },
+        {
+          "x": 13.0,
+          "y": 11.0
+        },
+        {
+          "x": 10.5,
+          "y": 11.0
+        },
+        {
+          "x": 10.5,
+          "y": 11.5
+        },
+        {
+          "x": 10.0,
+          "y": 11.5
+        },
+        {
+          "x": 9.5,
+          "y": 12.0
+        }
+      ]
+    },
+    {
+      "net": "GND",
+      "net_class": "gnd",
+      "topology_class": "gnd_main",
+      "layer": 0,
+      "width_mm": 0.6,
+      "points": [
+        {
+          "x": 9.5,
+          "y": 12.0
+        },
+        {
+          "x": 9.0,
+          "y": 12.5
+        }
+      ]
+    },
+    {
+      "net": "GND",
+      "net_class": "gnd",
+      "topology_class": "gnd_main",
+      "layer": 1,
+      "width_mm": 0.6,
+      "points": [
+        {
+          "x": 9.0,
+          "y": 12.5
+        },
+        {
+          "x": 9.0,
+          "y": 15.0
+        }
+      ]
+    },
+    {
+      "net": "GND",
+      "net_class": "gnd",
+      "topology_class": "gnd_main",
+      "layer": 0,
+      "width_mm": 0.6,
+      "points": [
+        {
+          "x": 13.0,
+          "y": 12.0
+        },
+        {
+          "x": 16.0,
+          "y": 12.0
+        },
+        {
+          "x": 17.0,
+          "y": 13.0
+        },
+        {
+          "x": 20.5,
+          "y": 13.0
+        },
+        {
+          "x": 21.0,
+          "y": 13.5
+        },
+        {
+          "x": 23.5,
+          "y": 13.5
+        },
+        {
+          "x": 24.0,
+          "y": 13.0
+        },
+        {
+          "x": 24.0,
+          "y": 12.0
+        }
+      ]
+    },
+    {
+      "net": "GND",
+      "net_class": "gnd",
+      "topology_class": "gnd_main",
+      "layer": 0,
+      "width_mm": 0.6,
+      "points": [
+        {
+          "x": 24.0,
+          "y": 12.0
+        },
+        {
+          "x": 24.0,
+          "y": 10.0
+        }
+      ]
+    },
+    {
+      "net": "LED_STAT",
+      "net_class": "signal",
+      "topology_class": "signal_std",
+      "layer": 0,
+      "width_mm": 0.25,
+      "points": [
+        {
+          "x": 23.0,
+          "y": 12.0
+        },
+        {
+          "x": 22.5,
+          "y": 11.5
+        },
+        {
+          "x": 22.5,
+          "y": 9.5
+        },
+        {
+          "x": 23.5,
+          "y": 8.5
+        },
+        {
+          "x": 24.0,
+          "y": 8.5
+        }
+      ]
+    },
+    {
+      "net": "SPI_CS_N",
+      "net_class": "signal",
+      "topology_class": "signal_std",
+      "layer": 0,
+      "width_mm": 0.25,
+      "points": [
+        {
+          "x": 17.0,
+          "y": 4.0
+        },
+        {
+          "x": 17.0,
+          "y": 6.0
+        }
+      ]
+    },
+    {
+      "net": "SPI_CS_N",
+      "net_class": "signal",
+      "topology_class": "signal_std",
+      "layer": 0,
+      "width_mm": 0.25,
+      "points": [
+        {
+          "x": 17.0,
+          "y": 6.0
+        },
+        {
+          "x": 19.0,
+          "y": 6.0
+        }
+      ]
+    }
+  ],
+  "vias": [
+    {
+      "net": "+5V",
+      "net_class": "power",
+      "x": 9.0,
+      "y": 7.5,
+      "from_layer": 0,
+      "to_layer": 1,
+      "drill_mm": 0.3,
+      "outer_mm": 0.61,
+      "kind": "signal"
+    },
+    {
+      "net": "+3V3",
+      "net_class": "power",
+      "x": 12.0,
+      "y": 14.5,
+      "from_layer": 0,
+      "to_layer": 2,
+      "drill_mm": 0.3,
+      "outer_mm": 0.61,
+      "kind": "signal"
+    },
+    {
+      "net": "GND",
+      "net_class": "gnd",
+      "x": 9.0,
+      "y": 12.5,
+      "from_layer": 0,
+      "to_layer": 1,
+      "drill_mm": 0.3,
+      "outer_mm": 0.61,
+      "kind": "signal"
+    }
+  ],
+  "unrouted": [],
+  "stats": {
+    "nets": 10,
+    "connections_total": 21,
+    "connections_routed": 21,
+    "segments": 24,
+    "vias": 3,
+    "return_gnd_vias": 0,
+    "unrouted": 0,
+    "grid_mm": 0.5,
+    "layers": 4,
+    "allow_45": true
+  },
+  "violations": []
+}

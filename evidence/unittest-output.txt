@@ -1,0 +1,140 @@
+SKILL ROUTE [datasheet] — 数据手册解析流水线（动态版本路由） (27 assets)
+  - [read_on_demand] skills/duxing-pcb/SKILL.md -> AI Skill Loader / DuXing-PCB 唯一入口
+  - [read_on_demand] skills/duxing-pcb/ASSET_MAP.md -> SKILL.md -> ASSET_MAP.md / skill_index.render_asset_map_md()
+  - [direct_import] duxing_pcb/__init__.py -> import duxing_pcb
+  - [direct_cli] duxing_pcb/__main__.py -> python -m duxing_pcb
+  - [indirect_by_module] duxing_pcb/_io.py -> spec/plan/builder/datasheet/gate/sim_pack/cli
+  - [direct_cli] duxing_pcb/cli.py -> duxing-pcb <subcommand>
+  - [direct_cli] duxing_pcb/duxing_datasheet_pipeline.py -> duxing-datasheet | duxing-pcb ds-handoff / ds-analyze / ds-validate | datasheet.py
+  - [direct_cli] duxing_pcb/datasheet.py -> duxing-pcb datasheet | ds-handoff | ds-analyze | ds-validate | gate.py | sim_pack.py
+  - [direct_cli] duxing_pcb/sch_build.py -> duxing-pcb sch-build [--from-plan <jlceda_plan.json>]
+  - [direct_import] duxing_pcb/footprint.py -> placement.py / router.py / schematic.py / datasheet.py / sim_pack.py / gate.py
+  - [direct_import] duxing_pcb/physics.py -> report.py / sim_pack.py / datasheet.py
+  - [direct_cli] duxing_pcb/sim_pack.py -> duxing-pcb sim-export <project>
+  - [direct_cli] duxing_pcb/gate.py -> duxing-pcb gate <project>
+  - [direct_cli] duxing_pcb/skill_index.py -> duxing-pcb skill-audit [--route <task>]
+  - [indirect_by_module] rules/catalog.json -> rules.load_catalog()
+  - [read_on_demand] README.md -> SKILL.md 总览入口
+  - [read_on_demand] ACCEPTANCE.md -> 评审验收总表（目标->证据路径->判定方法->状态）
+  - [read_on_demand] limitations.md -> 能力边界与受影响验收项清单
+  - [direct_cli] pyproject.toml -> pip install -e .
+  - [direct_cli] requirements.txt -> pip install -r requirements.txt
+  - [read_on_demand] docs/SKILL_INTEGRATION.md -> SKILL.md -> 固定文件名集成架构说明
+  - [read_on_demand] docs/rules-ai.md -> AI 行为约束
+  - [read_on_demand] docs/technical-path.md -> 五层技术路径对齐稿
+  - [indirect_by_module] duxing_datasheet_pipeline.py -> datasheet.py 按固定名回退加载（直接替换原文件即可升级）
+  - [read_on_demand] batch*_verified/* -> 真实 PDF 实跑验证基线目录
+  - [read_on_demand] *_real_run_log.md -> 实跑基线日志
+  - [test_fixture] cases/case1-end2end/* -> duxing-pcb gate|sim-export cases/case1-end2end
+SKILL AUDIT: pkg=1.3.0 files=240 registry=93 unmapped=0 missing_in_docs=0 passed=True v3_pipeline=3.2.1
+[MOCK SELFTEST v9.9.9 PASS]
+
+test_disconnected_bridge_fails (test_check.CheckTests) ... ok
+test_missing_cli_fails_with_fix (test_check.CheckTests) ... ok
+test_unparsable_output_fails (test_check.CheckTests) ... ok
+test_cli_skill_audit_route_works (test_datasheet_pipeline_integration.DatasheetPipelineDynamicRoutingTests) ... ok
+test_fixed_filename_takes_priority_over_legacy_versioned_files (test_datasheet_pipeline_integration.DatasheetPipelineDynamicRoutingTests) ... ok
+test_gate_catches_internal_block_leak_in_knowledge_pack (test_datasheet_pipeline_integration.DatasheetPipelineDynamicRoutingTests) ... ok
+test_hot_swap_version_9_9_9_propagates_without_code_changes (test_datasheet_pipeline_integration.DatasheetPipelineDynamicRoutingTests) ... ok
+test_legacy_semver_fallback_orders_descending (test_datasheet_pipeline_integration.DatasheetPipelineDynamicRoutingTests) ... ok
+test_passive_magnetic_missing_typical_circuit_is_warn_not_hard_fail (test_datasheet_pipeline_integration.DatasheetPipelineDynamicRoutingTests) ... ok
+test_plan_to_sch_inputs_converts_valid_plan_and_blocks_failed_plan (test_datasheet_pipeline_integration.DatasheetPipelineDynamicRoutingTests) ... ok
+test_sim_pack_ingests_curves_csv_and_spice_assets (test_datasheet_pipeline_integration.DatasheetPipelineDynamicRoutingTests) ... ok
+test_case2_revision_benchmark_passes_and_preserves_human_edits (test_design_rules_and_revision.DesignRulesTests) ... ok
+test_remaining_8_rules_catch_violations_and_risks (test_design_rules_and_revision.DesignRulesTests) ... ok
+test_absolute_pads_use_bbox_offset (test_footprint.FootprintTests) ... ok
+test_load_exact_bbox_and_pads (test_footprint.FootprintTests) ... ok
+test_project_footprints_by_refdes (test_footprint.FootprintTests) ... ok
+test_courtyard_overrides_netlist_size (test_footprint.PlacementWithFootprintTests) ... ok
+test_case1_and_case4_metrics_match_evidence (test_numbers_consistency.NumbersConsistencyTests) ... ok
+test_unittest_count_matches_evidence_across_docs (test_numbers_consistency.NumbersConsistencyTests) ... ok
+test_creates_all_five_subfolders (test_package.PackageTests) ... ok
+test_rejects_duplicate_project (test_package.PackageTests) ... ok
+test_status_counts_files (test_package.PackageTests) ... ok
+test_dnp_excluded_from_cost_and_listed (test_package.ReportTests) ... ok
+test_missing_link_is_flagged (test_package.ReportTests) ... ok
+test_report_contains_cost_and_formula (test_package.ReportTests) ... ok
+test_delta_t_is_inverse_of_current (test_physics.CurrentTests) ... ok
+test_double_width_allows_more_current (test_physics.CurrentTests) ... ok
+test_internal_is_half_of_external (test_physics.CurrentTests) ... ok
+test_ipc2221_100mil_external (test_physics.CurrentTests) ... ok
+test_ir_drop_grows_with_length (test_physics.IrDropTests) ... ok
+test_margin_shape (test_physics.IrDropTests) ... ok
+test_width_for_current_matches_kicad_tools_golden (test_physics.IrDropTests) ... ok
+test_junction_temp_linear (test_physics.ThermalTests) ... ok
+test_junction_temp_rejects_bad_theta (test_physics.ThermalTests) ... ok
+test_all_parts_placed (test_placement.PlacementTests) ... ok
+test_anneal_is_legal_and_deterministic (test_placement.PlacementTests) ... ok
+test_anneal_not_worse_than_greedy (test_placement.PlacementTests) ... ok
+test_connector_placed_first (test_placement.PlacementTests) ... ok
+test_deterministic (test_placement.PlacementTests) ... ok
+test_inside_board (test_placement.PlacementTests) ... ok
+test_no_overlap (test_placement.PlacementTests) ... ok
+test_too_small_board_reports_violation (test_placement.PlacementTests) ... ok
+test_budget_adds_acceptance_gate (test_plan.PlanTests) ... ok
+test_empty_requirement_is_rejected (test_plan.PlanTests) ... ok
+test_locks_every_physical_constraint (test_plan.PlanTests) ... ok
+test_plan_is_json_serialisable (test_plan.PlanTests) ... ok
+test_filenames_are_nfc (test_portability.PortabilityTests) ... ok
+test_no_bom_outside_csv (test_portability.PortabilityTests) ... ok
+test_no_case_only_collisions (test_portability.PortabilityTests) ... ok
+test_text_files_use_lf (test_portability.PortabilityTests) ... ok
+test_bom_url_reachability_probe_catches_dead_links (test_report_unknown_price.ReportUnknownPriceTests) ... ok
+test_explain_handles_unknown_unit_price_without_crashing (test_report_unknown_price.ReportUnknownPriceTests) ... ok
+test_explain_still_rejects_corrupt_price_string (test_report_unknown_price.ReportUnknownPriceTests) ... ok
+test_deterministic (test_router.RouterTests) ... ok
+test_eda_js_uses_easyeeda_primitive_api (test_router.RouterTests) ... ok
+test_mil_conversion (test_router.RouterTests) ... ok
+test_points_inside_board (test_router.RouterTests) ... ok
+test_reports_unrouted_when_blocked (test_router.RouterTests) ... ok
+test_route_uses_pad_positions_when_footprints_given (test_router.RouterTests) ... ok
+test_router_still_routes_when_space_is_tight (test_router.RouterTests) ... ok
+test_routes_a_two_pin_net (test_router.RouterTests) ... ok
+test_second_net_keeps_clearance_from_first (test_router.RouterTests) ... ok
+test_catalog_loads_and_validates (test_rules.CatalogTests) ... ok
+test_done_but_not_code_is_rejected (test_rules.CatalogTests) ... ok
+test_duplicate_id_is_rejected (test_rules.CatalogTests) ... ok
+test_enforceable_only_returns_done (test_rules.CatalogTests) ... ok
+test_lowercase_signal_fails (test_rules.NetNameTests) ... ok
+test_power_rails_pass (test_rules.NetNameTests) ... ok
+test_upper_snake_passes (test_rules.NetNameTests) ... ok
+test_bad_format_fails (test_rules.RefdesTests) ... ok
+test_mcu_band (test_rules.RefdesTests) ... ok
+test_unknown_band_fails (test_rules.RefdesTests) ... ok
+test_every_part_placed_once (test_schematic.SchematicLayoutTests) ... ok
+test_gate_detects_overlap (test_schematic.SchematicLayoutTests) ... ok
+test_parts_stay_inside_their_zone (test_schematic.SchematicLayoutTests) ... ok
+test_readability_gate_passes (test_schematic.SchematicLayoutTests) ... ok
+test_zones_have_titles_and_do_not_overlap (test_schematic.SchematicLayoutTests) ... ok
+test_creates_three_spec_files (test_sdd.SddTests) ... ok
+test_existing_spec_is_not_overwritten (test_sdd.SddTests) ... ok
+test_force_overwrites (test_sdd.SddTests) ... ok
+test_requirements_contains_constraints_and_acceptance (test_sdd.SddTests) ... ok
+test_tasks_mark_dnp_and_acceptance (test_sdd.SddTests) ... ok
+test_active_modules_catalog_and_docs_contain_no_hardcoded_v3_versions (test_skill_coverage.SkillCoverageTests) ... ok
+test_adversarial_orphan_file_triggers_failure (test_skill_coverage.SkillCoverageTests) ... ok
+test_archive_wildcard_maps_historical_files_cleanly (test_skill_coverage.SkillCoverageTests) ... ok
+test_every_file_in_repo_is_mapped_and_documented_in_skill (test_skill_coverage.SkillCoverageTests) ... ok
+test_task_routing_uses_fixed_filenames_and_excludes_archives (test_skill_coverage.SkillCoverageTests) ... ok
+test_diff_brief_reports_changes (test_spec.BriefTests) ... ok
+test_missing_layers_is_rejected_with_fix (test_spec.BriefTests) ... ok
+test_normalises_size_and_holes (test_spec.BriefTests) ... ok
+test_odd_layer_count_is_rejected (test_spec.BriefTests) ... ok
+test_10_step_recipes_export_cleanly (test_topology_and_guard.DrcGuardGateAndRecipesTests) ... ok
+test_drc_guard_catches_rule_relaxation (test_topology_and_guard.DrcGuardGateAndRecipesTests) ... ok
+test_gate_integrates_topology_and_drc_guard (test_topology_and_guard.DrcGuardGateAndRecipesTests) ... ok
+test_p10_power_sw_and_analog_loop_overlap_is_hard_violation (test_topology_and_guard.TopologyGeometryGateTests) ... ok
+test_p2_split_crossing_is_hard_violation (test_topology_and_guard.TopologyGeometryGateTests) ... ok
+test_p3_reference_void_under_clock_is_hard_violation (test_topology_and_guard.TopologyGeometryGateTests) ... ok
+test_p6_floating_copper_island_is_hard_violation (test_topology_and_guard.TopologyGeometryGateTests) ... ok
+test_p8_narrow_plane_neck_for_high_current_is_hard_violation (test_topology_and_guard.TopologyGeometryGateTests) ... ok
+test_p9_unbridged_split_ground_is_hard_violation_and_bridged_passes (test_topology_and_guard.TopologyGeometryGateTests) ... ok
+test_diff_pair_naming_and_alias_detection (test_topology_and_guard.TopologyRulesAndNamingTests) ... ok
+test_net_classification_matches_all_12_classes (test_topology_and_guard.TopologyRulesAndNamingTests) ... ok
+test_router_uses_12_class_topology_metadata (test_topology_and_guard.TopologyRulesAndNamingTests) ... ok
+test_topology_catalog_has_12_unique_classes (test_topology_and_guard.TopologyRulesAndNamingTests) ... ok
+
+----------------------------------------------------------------------
+Ran 104 tests in 1.710s
+
+OK
