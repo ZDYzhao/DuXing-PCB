@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""DRC rule anti-tampering hash guard."""
+"""DRC rule anti-tampering hash guard (supports both flat JSON and EasyEDA Pro native nested config)."""
 from __future__ import annotations
 
 import hashlib
@@ -28,16 +28,48 @@ def hash_drc_rules(config: dict[str, Any]) -> str:
     return hashlib.sha256(canonical_json_bytes(config)).hexdigest()
 
 
+def extract_floors(config: dict[str, Any]) -> dict[str, float]:
+    """Extract monotonic minimum-floor thresholds from either flat config or EasyEDA Pro native config."""
+    floors: dict[str, float] = {}
+    for k in MONOTONIC_MIN_KEYS:
+        if k in config and config[k] is not None:
+            floors[k] = float(config[k])
+
+    # EasyEDA Pro native getCurrentRuleConfiguration() nested structure
+    cfg = config.get("config") if isinstance(config.get("config"), dict) else None
+    if cfg:
+        try:
+            sp_tbl = cfg["Spacing"]["Safe Spacing"]["copperThickness1oz"]["tables"]["1"]["content"]
+            if isinstance(sp_tbl, list) and len(sp_tbl) >= 2:
+                floors.setdefault("eda_1oz_track_to_track_mm", float(sp_tbl[0][0]))
+                floors.setdefault("eda_1oz_smd_to_track_mm", float(sp_tbl[1][0]))
+        except (KeyError, IndexError, TypeError, ValueError):
+            pass
+        try:
+            trk = cfg["Physics"]["Track"]["copperThickness1oz"]["form"]["data"]["1"]["minValue"]
+            floors.setdefault("eda_1oz_min_track_width_mm", float(trk))
+        except (KeyError, TypeError, ValueError):
+            pass
+        try:
+            via = cfg["Physics"]["Via Size"]["viaSize"]["form"]
+            if via.get("viaInnerdiameterMin") is not None:
+                floors.setdefault("eda_min_via_drill_mm", float(via["viaInnerdiameterMin"]))
+            if via.get("viaOuterdiameterMin") is not None:
+                floors.setdefault("eda_min_via_outer_mm", float(via["viaOuterdiameterMin"]))
+        except (KeyError, TypeError, ValueError):
+            pass
+    return floors
+
+
 def create_drc_lock(config: dict[str, Any], source: str = "manual-or-eda") -> dict[str, Any]:
     if not isinstance(config, dict) or not config:
         raise ValueError("DRC rule configuration must be a non-empty JSON object")
-    floors = {k: float(config[k]) for k in MONOTONIC_MIN_KEYS if k in config and config[k] is not None}
     return {
         "schema_version": 1,
         "locked_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "source": source,
         "sha256": hash_drc_rules(config),
-        "floors": floors,
+        "floors": extract_floors(config),
         "rules_snapshot": config,
     }
 
@@ -49,12 +81,13 @@ def save_drc_lock(lock: dict[str, Any], path: str | Path) -> Path:
 def verify_drc_rules(lock: dict[str, Any], current_config: dict[str, Any]) -> dict[str, Any]:
     expected_hash = str(lock.get("sha256") or "")
     actual_hash = hash_drc_rules(current_config)
+    cur_floors = extract_floors(current_config)
     violations: list[dict[str, Any]] = []
     for k, baseline_val in (lock.get("floors") or {}).items():
-        if k not in current_config or current_config[k] is None:
+        if k not in cur_floors:
             violations.append({"rule": "DRC-TAMPER", "param": k, "detail": f"DRC floor parameter {k} removed (was {baseline_val} mm)"})
             continue
-        cur_val = float(current_config[k])
+        cur_val = float(cur_floors[k])
         if cur_val < float(baseline_val) - 1e-9:
             violations.append({"rule": "DRC-TAMPER", "param": k, "detail": f"DRC rule relaxed: {k} lowered from {baseline_val} mm to {cur_val} mm"})
     if actual_hash != expected_hash and not violations:

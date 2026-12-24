@@ -1,16 +1,14 @@
 # -*- coding: utf-8 -*-
 """M2 PCB Routing Orchestrator: topology-first critical nets + EasyEDA autoRouting non-critical nets + DRC guard.
 
-Hard engineering invariants:
-  1. NEVER calls eda.pcb_Document.autoLayout() — preserves M1/existing component placement intact.
-  2. NEVER modifies DRC rule configuration — snapshots getCurrentRuleConfiguration() before and after
-     routing and runs drc_guard.verify_drc_rules() to guarantee zero rule tampering/relaxation.
-  3. Critical nets (rules/topology.json priority <= critical_max_priority, e.g., diff/clock/power/gnd/hs)
-     are routed first using real PCB pad coordinates with 12-class widths, layer rules, and 45-deg PathFinder.
-  4. Non-critical nets (plus any critical-net remainder if ultra-dense) are routed by
-     eda.pcb_Document.autoRouting({ layers, cornerStyle: 0, optimization: 1, existingPrimitiveMode: KEEP }).
-  5. Runs strict 3-arg DRC: eda.pcb_Drc.check(true, false, true), summarizes violations by category,
-     and separates routing/design violations from third-party library same-footprint defects.
+Fixes verified against real EasyEDA Pro M2 run (m2-drc-report.json / m2-route-report.json):
+  1. Ensures a valid BOARD_OUTLINE (layer 11) polyline exists around existing components (NO autoLayout()).
+  2. Uses string 'keep' for EPCB_AutoRoutingExistingPrimitiveMode.KEEP (fixes autoRouting 0ms rejection).
+  3. Idempotent clean of prior tracks/vias before writing new routes (preserves all components & pads).
+  4. Exact pad-center landing on pad's own copper layer + automatic via when grid segment arrives on
+     opposite layer (eliminates 0.25mm grid-snap misses & floating bottom-layer tracks on Top SMD pads).
+  5. If EasyEDA autoRouting fails/skips any non-critical net, falls back to exact-pad 45-deg PathFinder
+     while keeping drc-guard locked (zero DRC rule tampering).
 """
 from __future__ import annotations
 
@@ -120,17 +118,13 @@ def plan_critical_routes_from_pcb_pads(
     pads: list[dict[str, Any]],
     critical_specs: list[dict[str, Any]],
     layers: int = 2,
-    grid_mm: float = 0.5,
+    grid_mm: float = 0.25,
     clearance_mm: float = 0.2,
 ) -> dict[str, Any]:
-    """Route critical nets directly from measured EasyEDA PCB pad coordinates (mil -> mm -> mil).
-
-    Returns tracks (in exact PCB mil coordinates), vias (mil), routed_nets, and fallback_nets.
-    """
+    """Route selected nets from measured EasyEDA PCB pad coordinates with exact same-layer pad landing."""
     if not pads or not critical_specs:
         return {"tracks": [], "vias": [], "routed_nets": [], "fallback_nets": [c["net"] for c in critical_specs]}
 
-    # Compute local shifted coordinate frame in mm so PathFinder Grid always starts at (0, 0)
     xs_mm = [float(p["x_mil"]) * MIL_MM for p in pads]
     ys_mm = [float(p["y_mil"]) * MIL_MM for p in pads]
     pad_margin_mm = 4.0
@@ -139,15 +133,15 @@ def plan_critical_routes_from_pcb_pads(
     board_w = max(10.0, (max(xs_mm) - min(xs_mm)) + 2.0 * pad_margin_mm)
     board_h = max(10.0, (max(ys_mm) - min(ys_mm)) + 2.0 * pad_margin_mm)
 
-    # Represent each real PCB pad as a tiny 1-pad component at its exact measured coordinate
     placements: list[dict[str, Any]] = []
     by_net: dict[str, list[str]] = {}
+    pads_by_net: dict[str, list[dict[str, Any]]] = {}
     for idx, p in enumerate(pads):
         ref = f"P{idx}"
         px = float(p["x_mil"]) * MIL_MM - ox
         py = float(p["y_mil"]) * MIL_MM - oy
-        pw = max(0.3, float(p.get("w_mil") or 20.0) * MIL_MM)
-        ph = max(0.3, float(p.get("h_mil") or 20.0) * MIL_MM)
+        pw = max(0.25, float(p.get("w_mil") or 16.0) * MIL_MM)
+        ph = max(0.25, float(p.get("h_mil") or 16.0) * MIL_MM)
         placements.append({
             "refdes": ref,
             "x": round(px - pw / 2.0, 4),
@@ -158,6 +152,12 @@ def plan_critical_routes_from_pcb_pads(
         net = str(p.get("net") or "").strip()
         if net:
             by_net.setdefault(net, []).append(f"{ref}.1")
+            pads_by_net.setdefault(net, []).append({
+                "x_mil": float(p["x_mil"]),
+                "y_mil": float(p["y_mil"]),
+                "layer": int(p.get("layer", 1)) if int(p.get("layer", 1)) in (1, 2) else 1,
+                "is_th": int(p.get("layer", 1)) not in (1, 2),
+            })
 
     crit_nets_in: list[dict[str, Any]] = []
     for spec in critical_specs:
@@ -192,18 +192,33 @@ def plan_critical_routes_from_pcb_pads(
 
     layer_map = {0: 1, 1: 2} if layers == 2 else {0: 1, 1: 15, 2: 16, 3: 2}
     tracks: list[dict[str, Any]] = []
+    vias: list[dict[str, Any]] = []
+    via_keys: set[tuple[str, int, int]] = set()
+
+    def _add_via(net: str, x_mil: float, y_mil: float) -> None:
+        key = (net, int(round(x_mil)), int(round(y_mil)))
+        if key not in via_keys:
+            via_keys.add(key)
+            vias.append({"net": net, "x_mil": round(x_mil, 3), "y_mil": round(y_mil, 3), "drill_mil": 12, "outer_mil": 24})
+
+    for v in res.get("vias", []):
+        if v["net"] in unrouted_nets:
+            continue
+        _add_via(v["net"], (float(v["x"]) + ox) / MIL_MM, (float(v["y"]) + oy) / MIL_MM)
+
+    # Collect per-net segment endpoints (with their copper layer) for exact pad-center landing
+    net_endpoints: dict[str, list[tuple[float, float, int, int]]] = {}
     for seg in res.get("segments", []):
         if seg["net"] in unrouted_nets:
             continue
         pts = seg.get("points", [])
+        if len(pts) < 2:
+            continue
         w_mil = max(6, int(round(float(seg.get("width_mm", 0.25)) / MIL_MM)))
         lyr_id = layer_map.get(int(seg.get("layer", 0)), 1)
-        for a, b in zip(pts, pts[1:]):
-            x1 = round((float(a["x"]) + ox) / MIL_MM, 3)
-            y1 = round((float(a["y"]) + oy) / MIL_MM, 3)
-            x2 = round((float(b["x"]) + ox) / MIL_MM, 3)
-            y2 = round((float(b["y"]) + oy) / MIL_MM, 3)
-            if math.hypot(x2 - x1, y2 - y1) < 0.5:
+        mil_pts = [(round((float(pt["x"]) + ox) / MIL_MM, 3), round((float(pt["y"]) + oy) / MIL_MM, 3)) for pt in pts]
+        for (x1, y1), (x2, y2) in zip(mil_pts, mil_pts[1:]):
+            if math.hypot(x2 - x1, y2 - y1) < 0.2:
                 continue
             tracks.append({
                 "net": seg["net"],
@@ -213,18 +228,39 @@ def plan_critical_routes_from_pcb_pads(
                 "x2_mil": x2, "y2_mil": y2,
                 "width_mil": w_mil,
             })
+        net_endpoints.setdefault(seg["net"], []).append((mil_pts[0][0], mil_pts[0][1], lyr_id, w_mil))
+        net_endpoints.setdefault(seg["net"], []).append((mil_pts[-1][0], mil_pts[-1][1], lyr_id, w_mil))
 
-    vias: list[dict[str, Any]] = []
-    for v in res.get("vias", []):
-        if v["net"] in unrouted_nets:
+    # Exact pad-center landing: bridge any grid-snap offset & layer mismatch right onto the pad center
+    for net in routed_nets:
+        eps = net_endpoints.get(net, [])
+        if not eps:
             continue
-        vias.append({
-            "net": v["net"],
-            "x_mil": round((float(v["x"]) + ox) / MIL_MM, 3),
-            "y_mil": round((float(v["y"]) + oy) / MIL_MM, 3),
-            "drill_mil": 12,
-            "outer_mil": 24,
-        })
+        for pad in pads_by_net.get(net, []):
+            px, py, plyr = pad["x_mil"], pad["y_mil"], pad["layer"]
+            ex, ey, elyr, ew = min(eps, key=lambda e: math.hypot(e[0] - px, e[1] - py))
+            dist = math.hypot(ex - px, ey - py)
+            if not pad["is_th"] and elyr != plyr:
+                # Place a transition via at the nearest grid endpoint, then land on pad's copper layer
+                _add_via(net, ex, ey)
+                if dist >= 0.2:
+                    tracks.append({
+                        "net": net,
+                        "topology_class": "pad_landing",
+                        "layer": plyr,
+                        "x1_mil": ex, "y1_mil": ey,
+                        "x2_mil": round(px, 3), "y2_mil": round(py, 3),
+                        "width_mil": ew,
+                    })
+            elif dist >= 0.2:
+                tracks.append({
+                    "net": net,
+                    "topology_class": "pad_landing",
+                    "layer": plyr,
+                    "x1_mil": ex, "y1_mil": ey,
+                    "x2_mil": round(px, 3), "y2_mil": round(py, 3),
+                    "width_mil": ew,
+                })
 
     return {
         "tracks": tracks,
@@ -236,9 +272,9 @@ def plan_critical_routes_from_pcb_pads(
 
 
 def build_inspect_pcb_script(project_id: str | None = None) -> str:
-    """JS Stage 1: open/activate PCB (NO autoLayout), snapshot DRC rules, and read real pad coordinates."""
+    """JS Stage 1: open/activate PCB (NO autoLayout), ensure board outline, snapshot DRC rules & real pads."""
     return "\n".join([
-        "const out = { projectId: null, pcbUuid: null, enabledLayers: [], pads: [], nets: [], drcRulesBefore: null, errors: [] };",
+        "const out = { projectId: null, pcbUuid: null, enabledLayers: [], hasBoardOutline: false, outlineCreated: false, pads: [], nets: [], drcRulesBefore: null, errors: [] };",
         f"const targetProjectId = {json.dumps(project_id or '', ensure_ascii=False)};",
         "try {",
         "  if (targetProjectId) {",
@@ -268,24 +304,40 @@ def build_inspect_pcb_script(project_id: str | None = None) -> str:
         "  try { out.drcRulesBefore = await eda.pcb_Drc.getCurrentRuleConfiguration(); } catch (e) { out.errors.push('drcRulesBefore: ' + String(e)); }",
         "  const rawPads = await eda.pcb_PrimitivePad.getAll() || [];",
         "  const netSet = new Set();",
+        "  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;",
         "  for (const p of rawPads) {",
         "    if (!p || typeof p.getState_X !== 'function') continue;",
+        "    const px = Number(p.getState_X()), py = Number(p.getState_Y());",
+        "    if (px < minX) minX = px; if (px > maxX) maxX = px;",
+        "    if (py < minY) minY = py; if (py > maxY) maxY = py;",
         "    const net = (typeof p.getState_Net === 'function' ? String(p.getState_Net() || '') : '').trim();",
         "    if (net) netSet.add(net);",
         "    const padShape = typeof p.getState_Pad === 'function' ? p.getState_Pad() : null;",
-        "    const wMil = Array.isArray(padShape) && padShape.length >= 2 ? Number(padShape[1]) || 20 : 20;",
-        "    const hMil = Array.isArray(padShape) && padShape.length >= 3 ? Number(padShape[2]) || 20 : wMil;",
+        "    const wMil = Array.isArray(padShape) && padShape.length >= 2 ? Number(padShape[1]) || 16 : 16;",
+        "    const hMil = Array.isArray(padShape) && padShape.length >= 3 ? Number(padShape[2]) || 16 : wMil;",
         "    out.pads.push({",
         "      padNumber: typeof p.getState_PadNumber === 'function' ? String(p.getState_PadNumber() || '') : '',",
         "      net,",
         "      layer: typeof p.getState_Layer === 'function' ? Number(p.getState_Layer()) : 1,",
-        "      x_mil: Number(p.getState_X()),",
-        "      y_mil: Number(p.getState_Y()),",
-        "      w_mil: wMil,",
-        "      h_mil: hMil,",
+        "      x_mil: px, y_mil: py, w_mil: wMil, h_mil: hMil,",
         "    });",
         "  }",
         "  out.nets = Array.from(netSet).sort();",
+        "  // Ensure a closed BOARD_OUTLINE (layer 11) exists so EasyEDA autoRouting can compute routing area",
+        "  try {",
+        "    const polys = (eda.pcb_PrimitivePolyline && eda.pcb_PrimitivePolyline.getAll) ? (await eda.pcb_PrimitivePolyline.getAll() || []) : [];",
+        "    out.hasBoardOutline = polys.some(pl => pl && typeof pl.getState_Layer === 'function' && Number(pl.getState_Layer()) === 11);",
+        "    if (!out.hasBoardOutline && isFinite(minX) && eda.pcb_MathPolygon && eda.pcb_PrimitivePolyline) {",
+        "      const padM = 200;",
+        "      const rx = Math.floor(minX - padM), ry = Math.floor(minY - padM);",
+        "      const rw = Math.ceil((maxX - minX) + 2 * padM), rh = Math.ceil((maxY - minY) + 2 * padM);",
+        "      const rectPoly = eda.pcb_MathPolygon.createPolygon(['R', rx, ry, rw, rh, 0, 0]);",
+        "      if (rectPoly) {",
+        "        await eda.pcb_PrimitivePolyline.create('', 11, rectPoly, 10, false);",
+        "        out.hasBoardOutline = true; out.outlineCreated = true;",
+        "      }",
+        "    }",
+        "  } catch (e) { out.errors.push('boardOutline: ' + String(e && e.message || e)); }",
         "} catch (e) { out.errors.push('inspect: ' + String(e && e.message || e)); }",
         "return out;",
     ])
@@ -297,20 +349,35 @@ def build_execute_route_and_drc_script(
     auto_route_nets: list[str],
     ignore_nets: list[str],
     layers: list[int],
+    clean_existing: bool = True,
+    fallback_tracks: list[dict[str, Any]] | None = None,
+    fallback_vias: list[dict[str, Any]] | None = None,
 ) -> str:
-    """JS Stage 2: write topology-routed critical tracks/vias, autoRoute remaining nets, save & run strict DRC.
-
-    NEVER calls autoLayout() and NEVER mutates DRC rules.
-    """
+    """JS Stage 2: clean old copper tracks/vias (keeps components), write critical tracks, run autoRouting, fallback if needed, save & strict DRC."""
     return "\n".join([
-        "const out = { criticalTracksWritten: 0, criticalViasWritten: 0, autoRouteResult: null, drcRulesAfter: null, drcPassed: false, drcDetail: null, saved: false, errors: [] };",
+        "const out = { cleanedTracks: 0, cleanedVias: 0, criticalTracksWritten: 0, criticalViasWritten: 0, autoRouteResult: null, fallbackTracksWritten: 0, fallbackViasWritten: 0, drcRulesAfter: null, drcPassed: false, drcDetail: null, saved: false, errors: [] };",
         f"const tracks = {json.dumps(tracks, ensure_ascii=False)};",
         f"const vias = {json.dumps(vias, ensure_ascii=False)};",
         f"const autoRouteNets = {json.dumps(auto_route_nets, ensure_ascii=False)};",
         f"const ignoreNets = {json.dumps(ignore_nets, ensure_ascii=False)};",
         f"const enabledLayers = {json.dumps(layers, ensure_ascii=False)};",
+        f"const cleanExisting = {'true' if clean_existing else 'false'};",
+        f"const fbTracks = {json.dumps(fallback_tracks or [], ensure_ascii=False)};",
+        f"const fbVias = {json.dumps(fallback_vias or [], ensure_ascii=False)};",
         "try {",
-        "  // 1. Write topology-constrained critical net tracks & vias inside one command group",
+        "  // 0. Idempotent cleanup of prior copper tracks/vias ONLY (never touches components or layout)",
+        "  if (cleanExisting) {",
+        "    try {",
+        "      const oldLines = await eda.pcb_PrimitiveLine.getAll() || [];",
+        "      const copperIds = oldLines.filter(l => l && typeof l.getState_Layer === 'function' && enabledLayers.includes(Number(l.getState_Layer()))).map(l => l.getState_PrimitiveId());",
+        "      if (copperIds.length) { await eda.pcb_PrimitiveLine.delete(copperIds); out.cleanedTracks = copperIds.length; }",
+        "      const oldVias = await eda.pcb_PrimitiveVia.getAll() || [];",
+        "      const viaIds = oldVias.map(v => v && v.getState_PrimitiveId ? v.getState_PrimitiveId() : null).filter(Boolean);",
+        "      if (viaIds.length) { await eda.pcb_PrimitiveVia.delete(viaIds); out.cleanedVias = viaIds.length; }",
+        "    } catch (e) { out.errors.push('cleanExisting: ' + String(e && e.message || e)); }",
+        "  }",
+        "",
+        "  // 1. Write topology-constrained critical net tracks & vias",
         "  if (tracks.length || vias.length) {",
         "    let inGrp = false;",
         "    try { await eda.pcb_Document.beginCommandGroup('duxing_m2_critical_topology'); inGrp = true; } catch (e) {}",
@@ -329,12 +396,34 @@ def build_execute_route_and_drc_script(
         "    if (inGrp) { try { await eda.pcb_Document.commitCommandGroup(); } catch (e) {} }",
         "  }",
         "",
-        "  // 2. Route non-critical nets via EasyEDA autoRouting({layers, cornerStyle: 0, optimization: 1, KEEP})",
+        "  // 2. Route non-critical nets via EasyEDA autoRouting({layers, cornerStyle: 0, optimization: 1, existingPrimitiveMode: 'keep'})",
+        "  let needFallback = false;",
         "  if (autoRouteNets.length) {",
-        "    const keepMode = (typeof EPCB_AutoRoutingExistingPrimitiveMode !== 'undefined' && EPCB_AutoRoutingExistingPrimitiveMode.KEEP !== undefined) ? EPCB_AutoRoutingExistingPrimitiveMode.KEEP : 1;",
-        "    const props = { layers: enabledLayers, cornerStyle: 0, optimization: 1, existingPrimitiveMode: keepMode, RoutingNets: autoRouteNets };",
+        "    const props = { layers: enabledLayers, cornerStyle: 0, optimization: 1, existingPrimitiveMode: 'keep', RoutingNets: autoRouteNets };",
         "    if (ignoreNets.length) props.ignoreNets = ignoreNets;",
         "    out.autoRouteResult = await eda.pcb_Document.autoRouting(props);",
+        "    if (!out.autoRouteResult || !out.autoRouteResult.success || Number(out.autoRouteResult.successNetsCount || 0) < autoRouteNets.length) {",
+        "      needFallback = true;",
+        "    }",
+        "  }",
+        "",
+        "  // 2b. If EasyEDA autoRouting returned success=false / 0 routed, apply precomputed exact-pad fallback for failed non-critical nets",
+        "  if (needFallback && (fbTracks.length || fbVias.length)) {",
+        "    const failedSet = new Set((out.autoRouteResult && Array.isArray(out.autoRouteResult.failedNets)) ? out.autoRouteResult.failedNets : autoRouteNets);",
+        "    for (const t of fbTracks) {",
+        "      if (!failedSet.has(t.net)) continue;",
+        "      try {",
+        "        const res = await eda.pcb_PrimitiveLine.create(t.net, t.layer, t.x1_mil, t.y1_mil, t.x2_mil, t.y2_mil, t.width_mil, false);",
+        "        if (res) out.fallbackTracksWritten += 1;",
+        "      } catch (e) { out.errors.push('fbTrack ' + t.net + ': ' + String(e && e.message || e)); }",
+        "    }",
+        "    for (const v of fbVias) {",
+        "      if (!failedSet.has(v.net)) continue;",
+        "      try {",
+        "        const res = await eda.pcb_PrimitiveVia.create(v.net, v.x_mil, v.y_mil, v.drill_mil, v.outer_mil);",
+        "        if (res) out.fallbackViasWritten += 1;",
+        "      } catch (e) { out.errors.push('fbVia ' + v.net + ': ' + String(e && e.message || e)); }",
+        "    }",
         "  }",
         "",
         "  // 3. Save, snapshot DRC rules post-route (anti-tamper guard), and run strict 3-arg DRC",
@@ -349,7 +438,6 @@ def build_execute_route_and_drc_script(
 
 
 def locate_project_eprj3(project_name_or_id: str) -> str | None:
-    """Best-effort search for a local .eprj3 folder matching a project name/prefix under LCEDA project roots."""
     if not project_name_or_id:
         return None
     p = Path(project_name_or_id)
@@ -369,7 +457,7 @@ def route_project_pcb(
     session: str | None = None,
     layers: int = 2,
     critical_max_priority: int = 2,
-    grid_mm: float = 0.5,
+    grid_mm: float = 0.25,
     clearance_mm: float = 0.2,
     drc_out: str | Path | None = None,
     drc_lock_out: str | Path | None = None,
@@ -377,13 +465,15 @@ def route_project_pcb(
     """Execute M2 hybrid routing inside one headless session with DRC anti-tamper guard."""
     resolved_path = project_path
     if not resolved_path and not session and project_id:
-        # Check registry or LCEDA project roots so headless open_project(path=...) works reliably
         resolved_path = locate_project_eprj3(project_id)
+    if resolved_path and Path(resolved_path).is_dir():
+        eprjs = sorted(Path(resolved_path).glob("*.eprj3"))
+        if eprjs:
+            resolved_path = str(eprjs[0])
 
     own_session = session is None
     sid = session if session is not None else eda.open_project(path=resolved_path, headless=True)
     try:
-        # Stage 1: inspect PCB pads & snapshot DRC rules BEFORE routing
         insp = eda.invoke(sid, build_inspect_pcb_script(project_id=project_id if not resolved_path else None), timeout_ms=120000)
         if insp.get("errors") and not insp.get("pads"):
             return {"ok": False, "stage": "inspect", "inspect": insp, "errors": insp["errors"]}
@@ -395,7 +485,6 @@ def route_project_pcb(
             if drc_lock_out:
                 drc_guard.save_drc_lock(drc_lock, drc_lock_out)
 
-        # Partition nets via rules/topology.json (12 classes)
         part = partition_nets_by_topology(insp.get("nets", []), critical_max_priority=critical_max_priority)
         crit_plan = plan_critical_routes_from_pcb_pads(
             insp.get("pads", []),
@@ -405,17 +494,23 @@ def route_project_pcb(
             clearance_mm=clearance_mm,
         )
 
-        # Non-critical nets + any critical nets that fell back go to EasyEDA autoRouting
+        # Precompute exact-pad fallback for non-critical nets in case EasyEDA autoRouting returns 0 routed
         auto_route_nets = [c["net"] for c in part["non_critical"]] + list(crit_plan["fallback_nets"])
+        non_crit_specs = [part["classified"][n] for n in auto_route_nets if n in part["classified"]]
+        fb_plan = plan_critical_routes_from_pcb_pads(
+            insp.get("pads", []),
+            non_crit_specs,
+            layers=layers,
+            grid_mm=grid_mm,
+            clearance_mm=clearance_mm,
+        ) if non_crit_specs else {"tracks": [], "vias": []}
+
         ignore_nets = list(crit_plan["routed_nets"])
-        # getAllLayers() returns layerStatus we could not read reliably -> 34 ids for a 2-layer board.
-        # For a 2-layer stack only Top(1)/Bottom(2) are valid autoRouting layers.
         if layers == 2:
-            enabled_layers = [1, 2]
+            enabled_layers = [1, 2]   # getAllLayers() returns 34 ids on a 2-layer board
         else:
             enabled_layers = insp.get("enabledLayers") or [1, 15, 16, 2]
 
-        # Stage 2: write critical tracks/vias + autoRoute non-critical nets + save + strict DRC
         exec_res = eda.invoke(
             sid,
             build_execute_route_and_drc_script(
@@ -424,11 +519,13 @@ def route_project_pcb(
                 auto_route_nets=auto_route_nets,
                 ignore_nets=ignore_nets,
                 layers=enabled_layers,
+                clean_existing=True,
+                fallback_tracks=fb_plan["tracks"],
+                fallback_vias=fb_plan["vias"],
             ),
             timeout_ms=600000,
         )
 
-        # Stage 3: DRC anti-tamper verification
         drc_guard_res = {"passed": True, "skipped": True, "reason": "getCurrentRuleConfiguration unavailable"}
         if drc_lock and isinstance(exec_res.get("drcRulesAfter"), dict) and exec_res["drcRulesAfter"]:
             drc_guard_res = drc_guard.verify_drc_rules(drc_lock, exec_res["drcRulesAfter"])
@@ -449,7 +546,10 @@ def route_project_pcb(
             "ok": bool(exec_res.get("saved")) and bool(drc_guard_res.get("passed")) and not exec_res.get("errors"),
             "projectId": insp.get("projectId"),
             "pcbUuid": insp.get("pcbUuid"),
+            "hasBoardOutline": insp.get("hasBoardOutline", False),
+            "outlineCreated": insp.get("outlineCreated", False),
             "enabledLayers": enabled_layers,
+            "cleanedPrior": {"tracks": exec_res.get("cleanedTracks", 0), "vias": exec_res.get("cleanedVias", 0)},
             "topologyPartition": {
                 "critical": [c["net"] for c in part["critical"]],
                 "non_critical": [c["net"] for c in part["non_critical"]],
@@ -463,6 +563,7 @@ def route_project_pcb(
             },
             "autoRouteNets": auto_route_nets,
             "autoRouteResult": exec_res.get("autoRouteResult"),
+            "fallbackWritten": {"tracks": exec_res.get("fallbackTracksWritten", 0), "vias": exec_res.get("fallbackViasWritten", 0)},
             "drcGuard": drc_guard_res,
             "drcPassed": bool(exec_res.get("drcPassed")),
             "drcSummary": drc_summary,

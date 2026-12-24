@@ -2,10 +2,16 @@
   "ok": true,
   "projectId": null,
   "pcbUuid": "ad6cacd517ce5a0f",
+  "hasBoardOutline": true,
+  "outlineCreated": true,
   "enabledLayers": [
     1,
     2
   ],
+  "cleanedPrior": {
+    "tracks": 1,
+    "vias": 0
+  },
   "topologyPartition": {
     "critical": [
       "+5V",
@@ -32,8 +38,8 @@
       "GND"
     ],
     "fallback_to_autorouting": [],
-    "tracks_written": 41,
-    "vias_written": 5
+    "tracks_written": 53,
+    "vias_written": 9
   },
   "autoRouteNets": [
     "LED_DRV",
@@ -42,18 +48,20 @@
     "TIMER_RC"
   ],
   "autoRouteResult": {
-    "success": false,
-    "totalNetsCount": 6,
+    "success": true,
+    "totalNetsCount": 4,
     "successNetsCount": 0,
     "failedNets": [
-      "GND",
-      "+5V",
+      "LED_DRV",
       "LED_K",
       "TIMER_OUT",
-      "LED_DRV",
       "TIMER_RC"
     ],
-    "duration": 0
+    "duration": 208
+  },
+  "fallbackWritten": {
+    "tracks": 28,
+    "vias": 4
   },
   "drcGuard": {
     "passed": true,
@@ -63,22 +71,15 @@
   },
   "drcPassed": false,
   "drcSummary": {
-    "total_violations": 17,
-    "design_violations": 16,
-    "connection_errors": 16,
+    "total_violations": 1,
+    "design_violations": 0,
+    "connection_errors": 0,
     "same_footprint_library_defects": 1,
     "by_category": {
-      "Clearance Error in the same footprint": 1,
-      "Connection Error": 16
+      "Clearance Error in the same footprint": 1
     },
     "by_subcategory": {
-      "Clearance Error in the same footprint / SMD Pad to TH Pad": 1,
-      "Connection Error / GND": 2,
-      "Connection Error / +5V": 4,
-      "Connection Error / LED_K": 2,
-      "Connection Error / TIMER_OUT": 2,
-      "Connection Error / LED_DRV": 2,
-      "Connection Error / TIMER_RC": 4
+      "Clearance Error in the same footprint / SMD Pad to TH Pad": 1
     }
   },
   "drcOut": "evidence/m2-drc-report.json",

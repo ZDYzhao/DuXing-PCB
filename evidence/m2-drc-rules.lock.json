@@ -1,9 +1,15 @@
 {
   "schema_version": 1,
-  "locked_at": "2026-12-24T16:39:49Z",
+  "locked_at": "2026-12-24T16:53:32Z",
   "source": "lceda-pro:pre-m2-route",
   "sha256": "67e6e20eaf033633cc442b2c295ed94ef4153293e78dd80b7472438dbae72c99",
-  "floors": {},
+  "floors": {
+    "eda_1oz_track_to_track_mm": 0.10199878,
+    "eda_1oz_smd_to_track_mm": 0.15200122,
+    "eda_1oz_min_track_width_mm": 0.127,
+    "eda_min_via_drill_mm": 0.29999939999999997,
+    "eda_min_via_outer_mm": 0.49999899999999997
+  },
   "rules_snapshot": {
     "config": {
       "Spacing": {
